@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ScrollView, Text, TextInput, Alert } from "react-native";
+import { ScrollView, Text, TextInput, Switch, View, Alert } from "react-native";
 import { router } from "expo-router";
 import { Btn, Card, Muted, s } from "@/ui/components";
 import { colors } from "@/ui/theme";
@@ -19,11 +19,19 @@ export default function Settings() {
   const [range, setRange] = useState("");
   const [reserve, setReserve] = useState("");
   const [idle, setIdle] = useState("");
+  const [autoTrip, setAutoTrip] = useState(false);
+  const [autoSpeed, setAutoSpeed] = useState("6");
+  const [autoDist, setAutoDist] = useState("150");
+  const [autoStop, setAutoStop] = useState("5");
   useEffect(() => {
     if (set) {
       setRange(String(set.rangeKm));
       setReserve(String(Math.round(set.reserve * 100)));
       setIdle(String(set.idleDays));
+      setAutoTrip(set.autoTrip);
+      setAutoSpeed(String(set.autoStartSpeedKmh));
+      setAutoDist(String(set.autoStartDistanceM));
+      setAutoStop(String(set.autoStopMinutes));
     }
   }, [set]);
 
@@ -32,6 +40,13 @@ export default function Settings() {
     await saveSetting("rangeKm", Number(range) || 60);
     await saveSetting("reserve", Math.min(0.5, (Number(reserve) || 15) / 100));
     await saveSetting("idleDays", days);
+    await saveSetting("autoTrip", autoTrip);
+    await saveSetting("autoStartSpeedKmh", Math.max(1, Number(autoSpeed) || 6));
+    await saveSetting(
+      "autoStartDistanceM",
+      Math.max(10, Number(autoDist) || 150),
+    );
+    await saveSetting("autoStopMinutes", Math.max(1, Number(autoStop) || 5));
     await scheduleIdleReminder(days);
     refresh();
     Alert.alert("Guardado");
@@ -96,6 +111,46 @@ export default function Settings() {
         <Btn label="Guardar" onPress={save} />
         <Muted>
           Empieza con un valor conservador y deja que la calibración lo ajuste.
+        </Muted>
+      </Card>
+      <Card>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}>
+          <Text style={s.text}>Detección automática de viaje</Text>
+          <Switch value={autoTrip} onValueChange={setAutoTrip} />
+        </View>
+        <Muted>
+          Arranca el viaje solo al detectar movimiento y lo cierra tras la
+          inactividad. Consume más batería porque exige ubicación siempre
+          activa.
+        </Muted>
+        <Text style={s.text}>Velocidad para arrancar (km/h)</Text>
+        <TextInput
+          value={autoSpeed}
+          onChangeText={setAutoSpeed}
+          keyboardType="numeric"
+          style={input}
+        />
+        <Text style={s.text}>Distancia para arrancar (m)</Text>
+        <TextInput
+          value={autoDist}
+          onChangeText={setAutoDist}
+          keyboardType="numeric"
+          style={input}
+        />
+        <Text style={s.text}>Minutos en reposo para cerrar</Text>
+        <TextInput
+          value={autoStop}
+          onChangeText={setAutoStop}
+          keyboardType="numeric"
+          style={input}
+        />
+        <Muted>
+          Estos valores se guardan con el botón «Guardar» de arriba.
         </Muted>
       </Card>
       <Btn label="Exportar viajes a CSV" kind="ghost" onPress={exportCsv} />
