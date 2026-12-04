@@ -1,56 +1,119 @@
-# Welcome to your Expo app 👋
+# EvoRange
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación móvil para el **seguimiento de la autonomía de bicimotos** (referencia:
+TOPMAQ Evolution 2025). Registra viajes por GPS, estima los kilómetros restantes
+según la carga actual y permite calibrar la autonomía con datos reales.
 
-## Get started
+Desarrollada con **React Native + Expo** y almacenamiento local (**SQLite**).
+Los datos son 100 % del usuario y permanecen en el dispositivo.
 
-1. Install dependencies
+Sistema creado por **Achadev**.
 
-   ```bash
-   npm install
-   ```
+---
 
-2. Start the app
+## Características
 
-   ```bash
-   npx expo start
-   ```
+- **Seguimiento de viajes**: registro de kilómetros y velocidad máxima por GPS.
+- **Autonomía estimada**: km restantes con reserva de seguridad configurable.
+- **Calibración**: ajuste de la autonomía a partir de las barras de batería restantes.
+- **Cargas (charges)**: marcado de carga completa y reinicio del ciclo de kilometraje.
+- **Historial**: listado de viajes y cargas, con edición manual de viajes.
+- **Estadísticas**: promedio de km por carga, velocidad media y tendencia de autonomía.
+- **Mantenimiento**: tareas por intervalo de kilometraje con aviso de vencimiento.
+- **Respaldo**: exportación a CSV (viajes/cargas) y respaldo/restauración en JSON con
+  validación de integridad.
+- **Detección automática de viaje**: máquina de estados de bajo consumo (opcional).
+- **Recordatorios**: notificación por inactividad configurable en días.
+- **Diagnóstico**: pantalla para verificar que los datos se registran correctamente.
 
-In the output, you'll find options to open the app in a
+## Stack tecnológico
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+| Área | Tecnología |
+| --- | --- |
+| Framework | Expo SDK 58, React Native 0.88 |
+| Lenguaje | TypeScript |
+| Navegación | Expo Router (file-based routing) |
+| Datos | expo-sqlite + Drizzle ORM |
+| Estado remoto | TanStack Query |
+| Ubicación | expo-location + expo-task-manager |
+| UI | expo-blur, expo-linear-gradient, glassmorphism híbrido |
+| Pruebas | Jest + jest-expo |
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Estructura del proyecto
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+evorange/
+├── index.ts                 # Punto de entrada (registra la tarea de ubicación)
+├── app.json                 # Configuración de Expo
+├── drizzle/                 # Migraciones de la base de datos
+├── Docs/                    # Documentación, planes y documentos legales
+└── src/
+    ├── app/                 # Rutas y pantallas (Expo Router)
+    ├── data/                # Base de datos (SQLite/Drizzle), repositorios y exportación
+    ├── domain/              # Lógica pura: distancia, movimiento, autonomía
+    ├── platform/            # Tracking GPS, notificaciones, permisos
+    ├── state/               # Consultas (TanStack Query)
+    └── ui/                  # Componentes y tema visual
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+La lógica de negocio vive en `src/domain` y `src/data`; la UI solo renderiza.
 
-### Other setup steps
+## Requisitos
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+- Node.js y npm.
+- Un dispositivo Android/iOS o un emulador/simulador.
+- Un **development build** de la app (no es compatible con Expo Go, porque usa
+  ubicación en segundo plano y módulos nativos).
 
-## Learn more
+## Puesta en marcha
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm install
+npx expo run:android   # o: npx expo run:ios
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Para el flujo de desarrollo con el servidor:
 
-## Join the community
+```bash
+npm start
+```
 
-Join our community of developers creating universal apps.
+> Antes de publicar, reemplaza los identificadores de ejemplo `com.CAMBIAR.evorange`
+> en `app.json` por los definitivos.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Scripts
+
+| Comando | Descripción |
+| --- | --- |
+| `npm start` | Inicia el servidor de desarrollo de Expo. |
+| `npm run android` | Inicia en Android. |
+| `npm run ios` | Inicia en iOS. |
+| `npm run lint` | Ejecuta ESLint. |
+| `npm run typecheck` | Verifica los tipos con TypeScript. |
+| `npm test` | Ejecuta las pruebas (Jest). |
+
+## Privacidad
+
+EvoRange **no envía datos a ningún servidor**. No hay cuentas ni publicidad. Toda la
+información se guarda localmente en el dispositivo. La ubicación se usa solo para
+calcular los kilómetros recorridos, también en segundo plano mientras hay un viaje
+activo.
+
+Consulta [Docs/PRIVACIDAD.md](Docs/PRIVACIDAD.md) para la política completa.
+
+## Limitaciones
+
+- **Sin soporte para web** (por diseño).
+- La autonomía mostrada es una **estimación**, no un valor garantizado.
+- La detección automática de viaje consume más batería (requiere ubicación siempre activa).
+
+Ver [Docs/PENDIENTES.md](Docs/PENDIENTES.md) para el estado de lo pendiente.
+
+## Licencia
+
+Software propietario. Copyright © 2026 Achadev. Todos los derechos reservados.
+Ver [LICENSE](LICENSE) y los avisos en [Docs/LICENCIAS-DE-TERCEROS.md](Docs/LICENCIAS-DE-TERCEROS.md).
+
+## Changelog
+
+Ver [CHANGELOG.md](CHANGELOG.md).

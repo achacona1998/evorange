@@ -1,21 +1,45 @@
-The MIT License (MIT)
+Licencia de Software Propietario — EvoRange
+Copyright © 2026 Achadev. Todos los derechos reservados.
 
-Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)
+Titular: Achadev
+Producto: EvoRange (aplicación móvil de seguimiento de autonomía para bicimotos)
+Versión: 1.0.0
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Este software, junto con su código fuente, diseño de interfaz, textos, imágenes,
+logotipos, iconos, documentación y demás componentes (en adelante, el «Software»),
+es propiedad exclusiva de Achadev y está protegido por las leyes de propiedad
+intelectual y de derechos de autor aplicables.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Queda PROHIBIDO, salvo autorización previa y por escrito del titular:
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+1. Copiar, reproducir, distribuir, publicar, comunicar públicamente o poner a
+   disposición el Software o cualquier parte de él.
+2. Modificar, adaptar, traducir, transformar o crear obras derivadas.
+3. Realizar ingeniería inversa, descompilar, desensamblar o intentar obtener el
+   código fuente por cualquier medio.
+4. Sublicenciar, alquilar, arrendar, vender, ceder o transferir el Software a
+   terceros.
+5. Eliminar, ocultar o alterar los avisos de copyright, marcas o avisos de
+   propiedad presentes en el Software.
+
+Alcance de la licencia de uso: se concede al usuario final una licencia limitada,
+no exclusiva, no transferible y revocable para instalar y usar la aplicación
+compilada únicamente en sus dispositivos personales y para su uso propio, conforme
+a los Términos y Condiciones de Uso. Esta licencia no transfiere la titularidad de
+ningún derecho de propiedad intelectual.
+
+Componentes de terceros: el Software utiliza librerías y componentes de código
+abierto cuya titularidad y licencias corresponden a sus respectivos autores. Dichas
+licencias se detallan en Docs/LICENCIAS-DE-TERCEROS.md y prevalecen sobre esta
+licencia únicamente respecto de esos componentes.
+
+Garantías: el Software se proporciona «TAL CUAL» y «SEGÚN DISPONIBILIDAD», sin
+garantías de ningún tipo, expresas o implícitas, incluyendo, entre otras, las
+garantías de comerciabilidad, idoneidad para un fin concreto y no infracción.
+
+Limitación de responsabilidad: en ningún caso el titular será responsable de daños
+directos, indirectos, incidentales, especiales o consecuentes derivados del uso o
+de la imposibilidad de uso del Software.
+
+Para solicitar autorizaciones o licencias adicionales, contactar en:
+achacona1998@gmail.com
