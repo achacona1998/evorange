@@ -5,7 +5,12 @@ import { Btn, Card, Muted, s } from "@/ui/components";
 import { colors } from "@/ui/theme";
 import { useSettings, useRefresh } from "@/state/queries";
 import { saveSetting } from "@/data/repositories/settingsRepo";
-import { exportCsv, exportBackup, importBackup } from "@/data/export/backup";
+import {
+  exportCsv,
+  exportChargesCsv,
+  exportBackup,
+  importBackup,
+} from "@/data/export/backup";
 import { scheduleIdleReminder } from "@/platform/notifications";
 
 export default function Settings() {
@@ -94,6 +99,11 @@ export default function Settings() {
         </Muted>
       </Card>
       <Btn label="Exportar viajes a CSV" kind="ghost" onPress={exportCsv} />
+      <Btn
+        label="Exportar cargas a CSV"
+        kind="ghost"
+        onPress={exportChargesCsv}
+      />
       <Btn label="Crear respaldo (JSON)" kind="ghost" onPress={exportBackup} />
       <Btn label="Importar respaldo" kind="ghost" onPress={restore} />
       <Btn

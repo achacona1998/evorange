@@ -8,14 +8,18 @@ import {
   editTripDistance,
   deleteTrip,
   getTrip,
+  getChargeById,
+  restoreTrip,
 } from "@/data/repositories/chargeRepo";
 import { useRefresh } from "@/state/queries";
+import { useSnackbar } from "@/ui/Snackbar";
 
 export default function TripEdit() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const tid = Number(id);
   const refresh = useRefresh();
+  const { show } = useSnackbar();
   const [km, setKm] = useState("");
   useEffect(() => {
     getTrip(tid).then((t) => t && setKm(t.distanceKm.toFixed(2)));
@@ -28,7 +32,12 @@ export default function TripEdit() {
     refresh();
     router.back();
   };
-  const del = () =>
+  const del = async () => {
+    const t = await getTrip(tid);
+    if (!t) return;
+    const c = await getChargeById(t.chargeId);
+    const prevKm = c?.kmTotal ?? 0;
+    const snapshot = { ...t };
     Alert.alert("Borrar viaje", "Se restarán sus km de la carga. ¿Continuar?", [
       { text: "Cancelar", style: "cancel" },
       {
@@ -38,9 +47,18 @@ export default function TripEdit() {
           await deleteTrip(tid);
           refresh();
           router.back();
+          show({
+            message: "Viaje borrado",
+            actionLabel: "Deshacer",
+            onAction: async () => {
+              await restoreTrip(snapshot, prevKm);
+              refresh();
+            },
+          });
         },
       },
     ]);
+  };
   return (
     <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>
       <Card>
