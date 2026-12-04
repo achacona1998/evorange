@@ -26,7 +26,8 @@ export default function Root() {
           <SnackbarProvider>
             <Stack
               screenOptions={{
-                headerTransparent: true,
+                headerStyle: { backgroundColor: 'transparent' },
+                headerShadowVisible: false,
                 headerTintColor: '#fff',
                 contentStyle: { backgroundColor: 'transparent' },
               }}
