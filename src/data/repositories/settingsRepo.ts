@@ -1,0 +1,18 @@
+import { db } from '@/data/db/client';
+import { settings } from '@/data/db/schema';
+
+export type AppSettings = { rangeKm: number; reserve: number; thresholds: number[]; idleDays: number };
+const DEFAULTS: AppSettings = { rangeKm: 60, reserve: 0.15, thresholds: [0.7, 0.85, 0.95], idleDays: 14 };
+
+export async function getSettings(): Promise<AppSettings> {
+  const rows = await db.select().from(settings);
+  const m: Record<string, unknown> = {};
+  for (const r of rows) { try { m[r.key] = JSON.parse(r.value); } catch { /* valor corrupto: se ignora */ } }
+  return { ...DEFAULTS, ...(m as Partial<AppSettings>) };
+}
+
+export async function saveSetting(key: string, value: unknown) {
+  const v = JSON.stringify(value);
+  await db.insert(settings).values({ key, value: v })
+    .onConflictDoUpdate({ target: settings.key, set: { value: v } });
+}

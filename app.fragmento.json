@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "EvoRange",
+    "slug": "evorange",
+    "scheme": "evorange",
+    "android": { "package": "com.tuusuario.evorange" },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      ["expo-location", {
+        "isAndroidBackgroundLocationEnabled": true,
+        "isAndroidForegroundServiceEnabled": true,
+        "locationAlwaysAndWhenInUsePermission": "EvoRange usa tu ubicacion para contar los km recorridos."
+      }],
+      "expo-notifications"
+    ]
+  }
+}
