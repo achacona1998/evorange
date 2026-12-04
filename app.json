@@ -6,17 +6,25 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "android": { "package": "com.CAMBIAR.evorange" },
-    "ios": { "bundleIdentifier": "com.CAMBIAR.evorange" },
+    "android": {
+      "package": "com.CAMBIAR.evorange"
+    },
+    "ios": {
+      "bundleIdentifier": "com.CAMBIAR.evorange"
+    },
     "plugins": [
       "expo-router",
       "expo-sqlite",
-      ["expo-location", {
-        "isAndroidBackgroundLocationEnabled": true,
-        "isAndroidForegroundServiceEnabled": true,
-        "locationAlwaysAndWhenInUsePermission": "EvoRange usa tu ubicación para contar los km recorridos."
-      }],
-      "expo-notifications"
+      [
+        "expo-location",
+        {
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "locationAlwaysAndWhenInUsePermission": "EvoRange usa tu ubicación para contar los km recorridos."
+        }
+      ],
+      "expo-notifications",
+      "expo-sharing"
     ]
   }
 }

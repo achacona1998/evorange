@@ -31,3 +31,12 @@ export const maintenance = sqliteTable('maintenance', {
   intervalKm: real('interval_km').notNull(),
   lastDoneKm: real('last_done_km').notNull().default(0),
 });
+
+export const calibrations = sqliteTable('calibrations', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  at: integer('at').notNull(),
+  chargeId: integer('charge_id'),
+  kmCycle: real('km_cycle').notNull(),
+  fractionUsed: real('fraction_used').notNull(),
+  rangeResult: real('range_result').notNull(),
+});
