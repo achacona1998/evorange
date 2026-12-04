@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { getOpenCharge, getActiveTrip, listCharges, listTrips } from '@/data/repositories/chargeRepo';
+import { getOpenCharge, getActiveTrip, listCalibrations, listCharges, listTrips } from '@/data/repositories/chargeRepo';
 import { getSettings } from '@/data/repositories/settingsRepo';
 import { remainingKm, usableRange } from '@/domain/range';
 
@@ -8,6 +8,7 @@ export const useCharge = () => useQuery({ queryKey: ['charge'], queryFn: getOpen
 export const useActiveTrip = () => useQuery({ queryKey: ['trip'], queryFn: getActiveTrip, refetchInterval: 3000 });
 export const useCharges = () => useQuery({ queryKey: ['charges'], queryFn: listCharges });
 export const useTrips = () => useQuery({ queryKey: ['trips'], queryFn: listTrips });
+export const useCalibrations = () => useQuery({ queryKey: ['calibrations'], queryFn: listCalibrations });
 export const useRefresh = () => { const q = useQueryClient(); return () => q.invalidateQueries(); };
 
 export function useRange() {

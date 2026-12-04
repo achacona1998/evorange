@@ -1,12 +1,15 @@
 import React from "react";
 import { View } from "react-native";
-import { Card, Muted, StatTile, s } from "@/ui/components";
+import { Card, EmptyState, Muted, StatTile, s } from "@/ui/components";
 import { Skeleton } from "@/ui/Skeleton";
 import { colors } from "@/ui/theme";
-import { useCharges } from "@/state/queries";
+import { useCalibrations, useCharges, useTrips } from "@/state/queries";
 
 export default function Stats() {
   const { data: charges = [], isLoading } = useCharges();
+  const { data: calibrations = [] } = useCalibrations();
+  const { data: trips = [] } = useTrips();
+
   const closed = charges
     .filter((c) => c.closedAt)
     .slice(0, 10)
@@ -16,10 +19,25 @@ export default function Stats() {
     ? closed.reduce((a, c) => a + c.kmTotal, 0) / closed.length
     : 0;
 
+  const speeds = trips
+    .filter((t) => t.endedAt != null && t.distanceKm > 0)
+    .map((t) => t.distanceKm / ((t.endedAt! - t.startedAt) / 3_600_000))
+    .filter((v) => Number.isFinite(v) && v > 0 && v < 200);
+  const avgSpeed = speeds.length
+    ? speeds.reduce((a, v) => a + v, 0) / speeds.length
+    : 0;
+
+  const trend = calibrations.slice(0, 10).reverse();
+  const tMin = trend.length ? Math.min(...trend.map((c) => c.rangeResult)) : 0;
+  const tMax = trend.length ? Math.max(...trend.map((c) => c.rangeResult)) : 0;
+  const tSpan = Math.max(0.1, tMax - tMin);
+
   if (isLoading) {
     return (
       <View style={s.screen}>
         <Skeleton height={96} />
+        <Skeleton height={96} />
+        <Skeleton height={180} />
         <Skeleton height={180} />
       </View>
     );
@@ -30,6 +48,10 @@ export default function Stats() {
       <StatTile
         label={"Promedio de km por carga (últimas " + closed.length + ")"}
         value={avg.toFixed(1) + " km"}
+      />
+      <StatTile
+        label={"Velocidad media (" + speeds.length + " viajes)"}
+        value={speeds.length ? avgSpeed.toFixed(1) + " km/h" : "—"}
       />
       <Card>
         <Muted>Km por carga</Muted>
@@ -53,6 +75,37 @@ export default function Stats() {
           ))}
         </View>
       </Card>
+      {trend.length ? (
+        <Card>
+          <Muted>Tendencia de autonomía estimada</Muted>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "flex-end",
+              height: 120,
+              gap: 8,
+            }}>
+            {trend.map((c) => (
+              <View key={c.id} style={{ flex: 1, alignItems: "center" }}>
+                <View
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: 5,
+                    backgroundColor: colors.accent2,
+                    marginBottom: ((c.rangeResult - tMin) / tSpan) * 90,
+                  }}
+                />
+              </View>
+            ))}
+          </View>
+          <Muted>
+            {tMin.toFixed(1)} – {tMax.toFixed(1)} km ({trend.length} muestras)
+          </Muted>
+        </Card>
+      ) : (
+        <EmptyState text="Aún no hay calibraciones registradas." />
+      )}
     </View>
   );
 }

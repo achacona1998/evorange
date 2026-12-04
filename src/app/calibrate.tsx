@@ -6,7 +6,7 @@ import { Btn, Card, Chip, Muted, s } from "@/ui/components";
 import { useCharge, useSettings, useRefresh } from "@/state/queries";
 import { saveSetting } from "@/data/repositories/settingsRepo";
 import { updateRange } from "@/domain/range";
-import { setLevelEnd } from "@/data/repositories/chargeRepo";
+import { logCalibration, setLevelEnd } from "@/data/repositories/chargeRepo";
 
 export default function Calibrate() {
   const insets = useSafeAreaInsets();
@@ -18,10 +18,20 @@ export default function Calibrate() {
   const apply = async () => {
     if (bars == null || !c || !set) return;
     const run = async () => {
-      const next = updateRange(set.rangeKm, c.kmTotal, 1 - bars / 4);
+      const fractionUsed = 1 - bars / 4;
+      const next = updateRange(set.rangeKm, c.kmTotal, fractionUsed);
       await saveSetting("rangeKm", Math.round(next * 10) / 10);
       // CORRECCION: ya no se cierra la carga aquí; solo se guarda el nivel final.
       await setLevelEnd(c.id, bars);
+      // Solo se registra la muestra fiable (>= 20 % de batería usada).
+      if (fractionUsed >= 0.2)
+        await logCalibration({
+          at: Date.now(),
+          chargeId: c.id,
+          kmCycle: c.kmTotal,
+          fractionUsed,
+          rangeResult: next,
+        });
       refresh();
       Alert.alert("Listo", "Autonomía estimada: " + next.toFixed(1) + " km");
       router.back();
