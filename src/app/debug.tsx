@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
+import { Redirect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { eq } from "drizzle-orm";
@@ -27,6 +28,9 @@ export default function Debug() {
       };
     },
   });
+  // Pantalla de diagnóstico: solo disponible en desarrollo. En producción
+  // (build de tienda) se redirige al inicio para no exponer datos internos.
+  if (!__DEV__) return <Redirect href="/" />;
   return (
     <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>
       <Card>

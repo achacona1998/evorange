@@ -60,8 +60,8 @@ Para el flujo de desarrollo con el servidor:
 npm start
 ```
 
-> Antes de publicar, reemplaza los identificadores de ejemplo `com.CAMBIAR.evorange`
-> en `app.json` por los definitivos.
+> El identificador de la app es `com.achadev.evorange` (definido en `app.json`).
+> Debe ser único en cada tienda y **no se puede cambiar tras la primera publicación**.
 
 ## Scripts
 
