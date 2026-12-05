@@ -11,7 +11,7 @@ import {
   useSettings,
 } from "@/state/queries";
 import { endTrip } from "@/data/repositories/chargeRepo";
-import { stopTracking } from "@/platform/tracking/service";
+import { startWatch, stopTracking } from "@/platform/tracking/service";
 import { scheduleIdleReminder } from "@/platform/notifications";
 
 const fmt = (ms: number) => {
@@ -34,6 +34,8 @@ export default function Trip() {
   const stop = async () => {
     await stopTracking();
     await endTrip();
+    // Con la detección automática activa, se vuelve a vigilar tras cerrar el viaje.
+    if (set?.autoTrip) await startWatch();
     await scheduleIdleReminder(set?.idleDays ?? 14);
     refresh();
     router.replace("/");

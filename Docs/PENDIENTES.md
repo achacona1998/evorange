@@ -1,7 +1,7 @@
 # Lo que NO esta resuelto
 
 - Web: no soportado (a proposito). `expo-sqlite` en web exige worker asincrono + binario WASM que Metro no resuelve por defecto, y `openDatabaseSync` en ambito global lanza hasta que el worker carga. Ademas `expo-task-manager`, ubicacion en segundo plano y notificaciones no operan en web. Ejecutar solo Android/iOS.
-- Deteccion automatica de viaje: NO implementada. Exige ubicacion en segundo plano siempre activa (gasto de bateria y privacidad). Se deja el inicio manual.
+- Deteccion automatica de viaje: implementada como vigilancia pasiva (maquina de estados en engine.ts, activada desde ajustes o al abrir la app si ya hay permisos). Mantiene una notificacion de servicio y exige ubicacion "todo el tiempo". Falta validar el consumo real de bateria en campo; el perfil de vigilancia (accuracy, distanceInterval, timeInterval) se puede afinar en src/platform/tracking/service.ts.
 - Validar en campo que la tarea escribe en SQLite con la app cerrada (usa /debug).
 - Afinar maxAccM, minSpeedKmh, distanceInterval y alpha con un trayecto de 10 km y un odometro de referencia.
 - Probar en 3 marcas de Android con ahorro de energia agresivo.

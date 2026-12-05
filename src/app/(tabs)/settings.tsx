@@ -12,6 +12,7 @@ import {
   importBackup,
 } from "@/data/export/backup";
 import { scheduleIdleReminder } from "@/platform/notifications";
+import { enableWatch, stopWatch } from "@/platform/tracking/service";
 
 export default function Settings() {
   const { data: set } = useSettings();
@@ -42,13 +43,31 @@ export default function Settings() {
     await saveSetting("rangeKm", Number(range) || 60);
     await saveSetting("reserve", Math.min(0.5, (Number(reserve) || 15) / 100));
     await saveSetting("idleDays", days);
-    await saveSetting("autoTrip", autoTrip);
     await saveSetting("autoStartSpeedKmh", Math.max(1, Number(autoSpeed) || 6));
     await saveSetting(
       "autoStartDistanceM",
       Math.max(10, Number(autoDist) || 150),
     );
     await saveSetting("autoStopMinutes", Math.max(1, Number(autoStop) || 5));
+    await saveSetting("autoTrip", autoTrip);
+    if (autoTrip) {
+      try {
+        await enableWatch();
+      } catch (e) {
+        // Sin permisos de ubicación en segundo plano no hay vigilancia posible:
+        // se revierte el ajuste y se guía al usuario a concederlos.
+        if (String((e as Error).message).startsWith("PERMISO")) {
+          await saveSetting("autoTrip", false);
+          setAutoTrip(false);
+          refresh();
+          router.push("/permissions");
+          return;
+        }
+        throw e;
+      }
+    } else {
+      await stopWatch();
+    }
     await scheduleIdleReminder(days);
     refresh();
     Alert.alert("Guardado");

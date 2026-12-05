@@ -14,7 +14,11 @@ import {
   startTrip,
   endTrip,
 } from "@/data/repositories/chargeRepo";
-import { startTracking, stopTracking } from "@/platform/tracking/service";
+import {
+  startTracking,
+  startWatch,
+  stopTracking,
+} from "@/platform/tracking/service";
 import { scheduleIdleReminder } from "@/platform/notifications";
 
 export default function Home() {
@@ -48,6 +52,8 @@ export default function Home() {
             await stopTracking();
             await endTrip();
             await markFullCharge();
+            // Con la detección automática activa, se sigue vigilando tras la carga.
+            if (set?.autoTrip) await startWatch();
             await scheduleIdleReminder(set?.idleDays ?? 14);
             refresh();
           },

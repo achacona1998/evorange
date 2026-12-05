@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { db } from '@/data/db/client';
 import migrations from '../../drizzle/migrations';
 import { setupChannel } from '@/platform/notifications';
+import { resumeIfNeeded } from '@/platform/tracking/service';
 import { GradientBackground } from '@/ui/Background';
 import { SnackbarProvider } from '@/ui/Snackbar';
 
@@ -16,6 +17,12 @@ export default function Root() {
   const { success, error } = useMigrations(db, migrations);
   // CORRECCION: se crea el canal de notificaciones de Android al arrancar.
   useEffect(() => { setupChannel(); }, []);
+  // Reanuda el registro si había un viaje en curso, o activa la vigilancia si el
+  // auto-viaje está habilitado (sin pedir permisos: solo si ya se concedieron).
+  useEffect(() => {
+    if (!success) return;
+    resumeIfNeeded().catch(() => {});
+  }, [success]);
   if (error) return <Text>Error de base de datos: {error.message}</Text>;
   if (!success) return null;
   return (
