@@ -9,4 +9,5 @@
 - Iconos, splash, firma y build de produccion (eas.json incluido como base).
 - iOS: no probado.
 - Legal: haz revisar PRIVACIDAD.md, TERMINOS-Y-CONDICIONES.md y AVISO-DE-COPYRIGHT.md por un profesional antes de publicar (correo de contacto y jurisdiccion ya definidos).
-- Si tienes un indicador de bateria real (BMS por Bluetooth o medidor con shunt), la app no lo usa todavia.
+- BMS Bluetooth (JBD / Xiaoxiang): integrado (lectura de SOC, voltaje y temperatura; calibracion por SOC real y alertas de 70/85/95% con fallback a km). Falta validar con la bateria real: confirmar el modelo, que no pida contrasena y afinar el parser ante variantes de firmware (cola /10). iOS sin probar.
+- La vinculacion y la lectura del BMS son manuales (con la app abierta); no hay lectura continua en segundo plano.

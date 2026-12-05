@@ -1,6 +1,6 @@
 # Política de Privacidad de EvoRange
 
-**Última actualización:** 4 de diciembre de 2026
+**Última actualización:** 5 de diciembre de 2026
 
 Esta política describe cómo la aplicación **EvoRange** (en adelante, «la App»)
 trata la información del usuario. EvoRange está diseñada para funcionar **sin
@@ -18,6 +18,9 @@ servidores**: toda la información permanece en el dispositivo.
   mientras hay un viaje activo.
 - **Datos de uso generados por la App:** viajes, distancias, cargas, calibraciones,
   tareas de mantenimiento y preferencias (configuración).
+- **Estado de la batería (BMS):** porcentaje de carga (SOC), voltaje, corriente y
+  temperatura, leídos del BMS por Bluetooth **solo si el usuario vincula su batería**.
+  Estos datos se guardan localmente y no se envían a ningún servidor.
 - **Datos técnicos mínimos:** los que el sistema operativo o las librerías de la App
   generan localmente para su funcionamiento.
 
@@ -46,6 +49,8 @@ importando un respaldo vacío.
   continuar contando los kilómetros mientras el viaje está en curso y la App no está
   en primer plano.
 - **Notificaciones:** para los recordatorios de inactividad (opcional).
+- **Bluetooth (dispositivos cercanos):** para vincular y leer el estado de la batería
+  (BMS) por Bluetooth (opcional).
 
 El usuario puede revocar estos permisos en cualquier momento desde los ajustes del
 sistema operativo; algunas funciones dejarán de operar.

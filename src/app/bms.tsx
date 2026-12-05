@@ -13,6 +13,7 @@ import {
   setBmsUseForRange,
 } from "@/data/repositories/bmsRepo";
 import {
+  describeBleError,
   readBasicInfo,
   requestBlePermissions,
   scanDevices,
@@ -51,7 +52,7 @@ export default function Bms() {
       );
       setDevices(found);
     } catch (e) {
-      setError(String((e as Error).message));
+      setError(describeBleError(e));
     } finally {
       setScanning(false);
     }
@@ -69,7 +70,7 @@ export default function Bms() {
       Alert.alert("Batería vinculada", "SOC actual: " + reading.soc + "%");
     } catch (e) {
       // La vinculación se guarda aunque falle la lectura, para poder reintentar.
-      setError(String((e as Error).message));
+      setError(describeBleError(e));
     } finally {
       setScanning(false);
       setBusy(false);
@@ -86,7 +87,7 @@ export default function Bms() {
       await saveBattery(reading);
       refresh();
     } catch (e) {
-      setError(String((e as Error).message));
+      setError(describeBleError(e));
     } finally {
       setBusy(false);
     }

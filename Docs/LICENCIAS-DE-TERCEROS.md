@@ -37,6 +37,7 @@ las dependencias transitivas conservan asimismo sus licencias originales.
 | react | 19.3.0 | MIT |
 | react-dom | 19.3.0 | MIT |
 | react-native | 0.88.1 | MIT |
+| react-native-ble-plx | 3.5.1 | MIT |
 | react-native-gesture-handler | 3.3.0 | MIT |
 | react-native-reanimated | 4.7.1 | MIT |
 | react-native-safe-area-context | 5.11.1 | MIT |

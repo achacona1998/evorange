@@ -1,5 +1,6 @@
 import {
   BleManager,
+  State,
   type Device,
   type Subscription,
 } from "react-native-ble-plx";
@@ -23,6 +24,48 @@ const getManager = (): BleManager => {
   return manager;
 };
 
+const OFF_STATES = [State.PoweredOff, State.Unauthorized, State.Unsupported];
+
+/** Espera a que el Bluetooth esté encendido; lanza un error claro si no lo está. */
+const ensureBluetoothOn = async (timeoutMs = 4000): Promise<void> => {
+  const m = getManager();
+  const current = await m.state().catch(() => null);
+  if (current === State.PoweredOn) return;
+  const ok = await new Promise<boolean>((resolve) => {
+    let done = false;
+    const finish = (v: boolean) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      sub?.remove();
+      resolve(v);
+    };
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    const sub = m.onStateChange((s) => {
+      if (s === State.PoweredOn) finish(true);
+      else if (OFF_STATES.includes(s)) finish(false);
+    }, true);
+  });
+  if (!ok)
+    throw new Error(
+      "El Bluetooth está apagado o no disponible. Actívalo para leer la batería.",
+    );
+};
+
+/** Traduce los errores típicos de BLE a mensajes claros para el usuario. */
+export const describeBleError = (e: unknown): string => {
+  const msg = e instanceof Error ? e.message : String(e);
+  if (/powered off|not powered|bluetooth.*(off|disabled)/i.test(msg))
+    return "El Bluetooth está apagado. Actívalo para leer la batería.";
+  if (/permission|not authorized|unauthorized/i.test(msg))
+    return "Sin permiso de Bluetooth. Concédelo en los ajustes del sistema.";
+  if (/timed? ?out|does not exist|not found|cancel|connect/i.test(msg))
+    return "No se pudo conectar con la batería. Acércate y vuelve a intentarlo.";
+  if (/disconnect/i.test(msg))
+    return "La conexión con la batería se interrumpió. Vuelve a intentarlo.";
+  return msg;
+};
+
 /** Pide los permisos BLE necesarios (Android 12+ usa «Dispositivos cercanos»). */
 export const requestBlePermissions = async (): Promise<boolean> => {
   if (Platform.OS !== "android") return true;
@@ -40,11 +83,12 @@ export const requestBlePermissions = async (): Promise<boolean> => {
 };
 
 /** Escanea dispositivos que anuncian el servicio del BMS durante `timeoutMs`. */
-export const scanDevices = (
+export const scanDevices = async (
   onFound: (d: BmsDevice) => void,
   timeoutMs = 12000,
-): Promise<BmsDevice[]> =>
-  new Promise((resolve) => {
+): Promise<BmsDevice[]> => {
+  await ensureBluetoothOn();
+  return new Promise((resolve) => {
     const m = getManager();
     const found = new Map<string, BmsDevice>();
     let done = false;
@@ -70,6 +114,7 @@ export const scanDevices = (
     });
     setTimeout(finish, timeoutMs);
   });
+};
 
 export const stopScan = (): void => {
   getManager().stopDeviceScan();
@@ -83,6 +128,7 @@ export const readBasicInfo = async (
   deviceId: string,
   timeoutMs = 10000,
 ): Promise<BmsReading> => {
+  await ensureBluetoothOn();
   const m = getManager();
   const device: Device = await m.connectToDevice(deviceId, {
     timeout: timeoutMs,
