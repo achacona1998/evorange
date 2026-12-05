@@ -11,7 +11,13 @@ export default function Permissions() {
   const [st, setSt] = useState({ fg: "?", bg: "?", nt: "?" });
   const check = async () => setSt(await permissionStatus());
   useEffect(() => {
-    check();
+    let active = true;
+    permissionStatus().then((s) => {
+      if (active) setSt(s);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
   return (
     <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>

@@ -7,8 +7,7 @@ import { Skeleton } from "@/ui/Skeleton";
 import { useSnackbar } from "@/ui/Snackbar";
 import { useCharges, useTrips, useRefresh } from "@/state/queries";
 import { deleteTrip, deleteCharge, restoreTrip, restoreCharge } from "@/data/repositories/chargeRepo";
-import { charges as chargesTable } from "@/data/db/schema";
-import { trips as tripsTable } from "@/data/db/schema";
+import { charges as chargesTable, trips as tripsTable } from "@/data/db/schema";
 
 type Charge = InferSelectModel<typeof chargesTable>;
 type Trip = InferSelectModel<typeof tripsTable>;

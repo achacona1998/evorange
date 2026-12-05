@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { ScrollView, Text, TextInput, Switch, View, Alert } from "react-native";
 import { router } from "expo-router";
 import { Btn, Card, Muted, s } from "@/ui/components";
@@ -23,17 +23,19 @@ export default function Settings() {
   const [autoSpeed, setAutoSpeed] = useState("6");
   const [autoDist, setAutoDist] = useState("150");
   const [autoStop, setAutoStop] = useState("5");
-  useEffect(() => {
-    if (set) {
-      setRange(String(set.rangeKm));
-      setReserve(String(Math.round(set.reserve * 100)));
-      setIdle(String(set.idleDays));
-      setAutoTrip(set.autoTrip);
-      setAutoSpeed(String(set.autoStartSpeedKmh));
-      setAutoDist(String(set.autoStartDistanceM));
-      setAutoStop(String(set.autoStopMinutes));
-    }
-  }, [set]);
+  // Sincroniza el formulario con los ajustes cargados durante el render
+  // (patrón recomendado por React en lugar de setState dentro de un efecto).
+  const [synced, setSynced] = useState<typeof set>(undefined);
+  if (set && set !== synced) {
+    setSynced(set);
+    setRange(String(set.rangeKm));
+    setReserve(String(Math.round(set.reserve * 100)));
+    setIdle(String(set.idleDays));
+    setAutoTrip(set.autoTrip);
+    setAutoSpeed(String(set.autoStartSpeedKmh));
+    setAutoDist(String(set.autoStartDistanceM));
+    setAutoStop(String(set.autoStopMinutes));
+  }
 
   const save = async () => {
     const days = Math.max(0, Math.floor(Number(idle) || 0));

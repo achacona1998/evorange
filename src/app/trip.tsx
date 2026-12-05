@@ -25,7 +25,7 @@ export default function Trip() {
   const { data: set } = useSettings();
   const r = useRange();
   const refresh = useRefresh();
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
