@@ -22,12 +22,20 @@
         "android.permission.RECEIVE_BOOT_COMPLETED",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_LOCATION",
-        "android.permission.POST_NOTIFICATIONS"
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN"
       ]
     },
     "ios": {
       "bundleIdentifier": "com.achadev.evorange",
-      "buildNumber": "1"
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSBluetoothAlwaysUsageDescription": "EvoRange se conecta a tu batería por Bluetooth para leer su nivel de carga.",
+        "NSBluetoothPeripheralUsageDescription": "EvoRange se conecta a tu batería por Bluetooth para leer su nivel de carga."
+      }
     },
     "web": {
       "favicon": "./assets/images/favicon.png"
@@ -59,7 +67,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#FFFFFF"
         }
-      ]
+      ],
+      "react-native-ble-plx"
     ],
     "extra": {
       "router": {
