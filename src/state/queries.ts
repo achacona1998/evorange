@@ -11,6 +11,18 @@ export const useTrips = () => useQuery({ queryKey: ['trips'], queryFn: listTrips
 export const useCalibrations = () => useQuery({ queryKey: ['calibrations'], queryFn: listCalibrations });
 export const useRefresh = () => { const q = useQueryClient(); return () => q.invalidateQueries(); };
 
+/** Estado del BMS: vinculación, activación y última lectura conocida. */
+export function useBattery() {
+  const { data: s } = useSettings();
+  return {
+    enabled: s?.bmsEnabled ?? false,
+    deviceId: s?.bmsDeviceId ?? null,
+    deviceName: s?.bmsDeviceName ?? null,
+    useForRange: s?.bmsUseForRange ?? false,
+    last: s?.bmsLastReading ?? null,
+  };
+}
+
 export function useRange() {
   const { data: s } = useSettings();
   const { data: c } = useCharge();

@@ -1,5 +1,9 @@
-import { db } from '@/data/db/client';
-import { settings } from '@/data/db/schema';
+import { db } from "@/data/db/client";
+import { settings } from "@/data/db/schema";
+import type { BasicInfo } from "@/domain/bms/parse";
+
+/** Última lectura conocida del BMS, con marca de tiempo (no se guarda histórico). */
+export type StoredBattery = BasicInfo & { at: number };
 
 export type AppSettings = {
   rangeKm: number;
@@ -10,6 +14,11 @@ export type AppSettings = {
   autoStartSpeedKmh: number;
   autoStartDistanceM: number;
   autoStopMinutes: number;
+  bmsEnabled: boolean;
+  bmsDeviceId: string | null;
+  bmsDeviceName: string | null;
+  bmsUseForRange: boolean;
+  bmsLastReading: StoredBattery | null;
 };
 const DEFAULTS: AppSettings = {
   rangeKm: 60,
@@ -20,17 +29,30 @@ const DEFAULTS: AppSettings = {
   autoStartSpeedKmh: 6,
   autoStartDistanceM: 150,
   autoStopMinutes: 5,
+  bmsEnabled: false,
+  bmsDeviceId: null,
+  bmsDeviceName: null,
+  bmsUseForRange: false,
+  bmsLastReading: null,
 };
 
 export async function getSettings(): Promise<AppSettings> {
   const rows = await db.select().from(settings);
   const m: Record<string, unknown> = {};
-  for (const r of rows) { try { m[r.key] = JSON.parse(r.value); } catch { /* valor corrupto: se ignora */ } }
+  for (const r of rows) {
+    try {
+      m[r.key] = JSON.parse(r.value);
+    } catch {
+      /* valor corrupto: se ignora */
+    }
+  }
   return { ...DEFAULTS, ...(m as Partial<AppSettings>) };
 }
 
 export async function saveSetting(key: string, value: unknown) {
   const v = JSON.stringify(value);
-  await db.insert(settings).values({ key, value: v })
+  await db
+    .insert(settings)
+    .values({ key, value: v })
     .onConflictDoUpdate({ target: settings.key, set: { value: v } });
 }
