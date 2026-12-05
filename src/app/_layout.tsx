@@ -43,6 +43,7 @@ export default function Root() {
               <Stack.Screen name="trip" options={{ title: 'Viaje activo' }} />
               <Stack.Screen name="trip-edit" options={{ title: 'Editar viaje' }} />
               <Stack.Screen name="calibrate" options={{ title: 'Calibrar' }} />
+              <Stack.Screen name="bms" options={{ title: 'Batería (BMS)' }} />
               <Stack.Screen name="maintenance" options={{ title: 'Mantenimiento' }} />
               <Stack.Screen name="permissions" options={{ title: 'Permisos' }} />
               <Stack.Screen name="battery-guide" options={{ title: 'Ahorro de batería' }} />

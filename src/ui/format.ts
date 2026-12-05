@@ -1,0 +1,10 @@
+/** Texto relativo simple ("hace X") sin dependencias externas. */
+export const timeAgo = (ts: number, now: number = Date.now()): string => {
+  const sec = Math.max(0, Math.round((now - ts) / 1000));
+  if (sec < 60) return "hace unos segundos";
+  const min = Math.round(sec / 60);
+  if (min < 60) return "hace " + min + " min";
+  const h = Math.round(min / 60);
+  if (h < 24) return "hace " + h + " h";
+  return "hace " + Math.round(h / 24) + " d";
+};

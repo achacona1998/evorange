@@ -8,6 +8,7 @@ import {
   useActiveTrip,
   useRefresh,
   useSettings,
+  useBattery,
 } from "@/state/queries";
 import {
   markFullCharge,
@@ -20,11 +21,13 @@ import {
   stopTracking,
 } from "@/platform/tracking/service";
 import { scheduleIdleReminder } from "@/platform/notifications";
+import { timeAgo } from "@/ui/format";
 
 export default function Home() {
   const r = useRange();
   const { data: trip } = useActiveTrip();
   const { data: set } = useSettings();
+  const bat = useBattery();
   const refresh = useRefresh();
 
   const onStart = async () => {
@@ -72,6 +75,26 @@ export default function Home() {
         </Muted>
         <Muted>Es una estimación. Mantén un margen de seguridad.</Muted>
       </Card>
+      {bat.enabled && bat.last ? (
+        <Card>
+          <Muted>Batería real (BMS)</Muted>
+          <Text style={s.big}>{bat.last.soc}%</Text>
+          <Bar
+            pct={1 - bat.last.soc / 100}
+            color={levelColor(1 - bat.last.soc / 100)}
+          />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16 }}>
+            <Muted>Voltaje: {(bat.last.voltageMv / 1000).toFixed(1)} V</Muted>
+            <Muted>
+              Temperatura:{" "}
+              {bat.last.tempMaxC != null
+                ? bat.last.tempMaxC.toFixed(0) + " °C"
+                : "—"}
+            </Muted>
+          </View>
+          <Muted>Leída {timeAgo(bat.last.at)}</Muted>
+        </Card>
+      ) : null}
       {trip ? (
         <Btn label="Ver viaje en curso" onPress={() => router.push("/trip")} />
       ) : (

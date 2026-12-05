@@ -3,7 +3,7 @@ import { ScrollView, Text, TextInput, Switch, View, Alert } from "react-native";
 import { router } from "expo-router";
 import { Btn, Card, Muted, s } from "@/ui/components";
 import { colors } from "@/ui/theme";
-import { useSettings, useRefresh } from "@/state/queries";
+import { useSettings, useRefresh, useBattery } from "@/state/queries";
 import { saveSetting } from "@/data/repositories/settingsRepo";
 import {
   exportCsv,
@@ -17,6 +17,7 @@ import { enableWatch, stopWatch } from "@/platform/tracking/service";
 export default function Settings() {
   const { data: set } = useSettings();
   const refresh = useRefresh();
+  const bat = useBattery();
   const [range, setRange] = useState("");
   const [reserve, setReserve] = useState("");
   const [idle, setIdle] = useState("");
@@ -173,6 +174,23 @@ export default function Settings() {
         <Muted>
           Estos valores se guardan con el botón «Guardar» de arriba.
         </Muted>
+      </Card>
+      <Card>
+        <Text style={s.text}>Batería (BMS)</Text>
+        <Muted>
+          {bat.enabled
+            ? bat.deviceName
+              ? "Vinculada: " + bat.deviceName
+              : "Activada, sin dispositivo vinculado."
+            : bat.deviceId
+              ? "Vinculada pero desactivada."
+              : "Lectura por Bluetooth desactivada."}
+        </Muted>
+        <Btn
+          label="Gestionar batería (BMS)"
+          kind="ghost"
+          onPress={() => router.push("/bms")}
+        />
       </Card>
       <Btn label="Exportar viajes a CSV" kind="ghost" onPress={exportCsv} />
       <Btn
