@@ -3,26 +3,41 @@ import { View, Text, Alert } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Btn, Card, Chip, Muted, s } from "@/ui/components";
-import { useCharge, useSettings, useRefresh } from "@/state/queries";
+import {
+  useBattery,
+  useCharge,
+  useSettings,
+  useRefresh,
+} from "@/state/queries";
 import { saveSetting } from "@/data/repositories/settingsRepo";
 import { updateRange } from "@/domain/range";
+import { usedFromSoc } from "@/domain/thresholds";
 import { logCalibration, setLevelEnd } from "@/data/repositories/chargeRepo";
 
 export default function Calibrate() {
   const insets = useSafeAreaInsets();
   const { data: c } = useCharge();
   const { data: set } = useSettings();
+  const bat = useBattery();
   const refresh = useRefresh();
   const [bars, setBars] = useState<number | null>(null);
+  const [useSoc, setUseSoc] = useState(false);
+
+  const hasSoc = bat.useForRange && bat.last != null;
 
   const apply = async () => {
-    if (bars == null || !c || !set) return;
+    if (!c || !set) return;
+    if (useSoc ? !hasSoc : bars == null) return;
+    const fractionUsed =
+      useSoc && bat.last ? usedFromSoc(bat.last.soc) : 1 - (bars as number) / 4;
+    const barsLeft = useSoc
+      ? Math.round((1 - fractionUsed) * 4)
+      : (bars as number);
     const run = async () => {
-      const fractionUsed = 1 - bars / 4;
       const next = updateRange(set.rangeKm, c.kmTotal, fractionUsed);
       await saveSetting("rangeKm", Math.round(next * 10) / 10);
       // CORRECCION: ya no se cierra la carga aquí; solo se guarda el nivel final.
-      await setLevelEnd(c.id, bars);
+      await setLevelEnd(c.id, barsLeft);
       // Solo se registra la muestra fiable (>= 20 % de batería usada).
       if (fractionUsed >= 0.2)
         await logCalibration({
@@ -54,17 +69,31 @@ export default function Calibrate() {
           Km recorridos en esta carga: {c ? c.kmTotal.toFixed(1) : "--"}
         </Text>
         <Muted>
-          Pulsa el botón de la batería y elige cuántas barras quedan encendidas.
-          Es una referencia gruesa (cada barra, aprox. 25 %).
+          {hasSoc
+            ? "Hay lectura real de la batería: puedes usar el SOC exacto o, si prefieres, las barras del tablero."
+            : "Pulsa el botón de la batería y elige cuántas barras quedan encendidas. Es una referencia gruesa (cada barra, aprox. 25 %)."}
         </Muted>
       </Card>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {hasSoc ? (
+          <Chip
+            label={"SOC real (" + bat.last!.soc + " %)"}
+            active={useSoc}
+            onPress={() => {
+              setUseSoc(true);
+              setBars(null);
+            }}
+          />
+        ) : null}
         {[4, 3, 2, 1, 0].map((n) => (
           <Chip
             key={n}
             label={n + " barras"}
-            active={bars === n}
-            onPress={() => setBars(n)}
+            active={!useSoc && bars === n}
+            onPress={() => {
+              setBars(n);
+              setUseSoc(false);
+            }}
           />
         ))}
       </View>

@@ -1,14 +1,19 @@
-import { eq } from 'drizzle-orm';
-import type { LocationObject } from 'expo-location';
-import { db } from '@/data/db/client';
-import { charges, trips, settings } from '@/data/db/schema';
-import { segmentKm, Fix } from '@/domain/distance';
-import { crossed } from '@/domain/thresholds';
-import { remainingKm, usableRange } from '@/domain/range';
-import { defaultMotion, hasStartedMotion, nextStillSince, shouldAutoStop } from '@/domain/motion';
-import { getSettings, saveSetting } from '@/data/repositories/settingsRepo';
-import { startTrip, endTrip } from '@/data/repositories/chargeRepo';
-import { notifyThreshold } from '../notifications';
+import { eq } from "drizzle-orm";
+import type { LocationObject } from "expo-location";
+import { db } from "@/data/db/client";
+import { charges, trips, settings } from "@/data/db/schema";
+import { segmentKm, Fix } from "@/domain/distance";
+import { crossed, newlyCrossed, usedFromSoc } from "@/domain/thresholds";
+import { remainingKm, usableRange } from "@/domain/range";
+import {
+  defaultMotion,
+  hasStartedMotion,
+  nextStillSince,
+  shouldAutoStop,
+} from "@/domain/motion";
+import { getSettings, saveSetting } from "@/data/repositories/settingsRepo";
+import { startTrip, endTrip } from "@/data/repositories/chargeRepo";
+import { notifyThreshold } from "../notifications";
 
 let last: Fix | null = null;
 let stillSince: number | null = null;
@@ -17,7 +22,7 @@ let stillLoaded = false;
 // CORRECCION: el último punto se persiste para sobrevivir al reinicio del proceso.
 async function loadLast(): Promise<Fix | null> {
   if (last) return last;
-  const r = await db.select().from(settings).where(eq(settings.key, 'lastFix'));
+  const r = await db.select().from(settings).where(eq(settings.key, "lastFix"));
   if (!r[0]) return null;
   const f = JSON.parse(r[0].value) as Fix;
   return Date.now() - f.ts < 120_000 ? f : null;
@@ -26,7 +31,10 @@ async function loadLast(): Promise<Fix | null> {
 // CORRECCION: el inicio de reposo también se persiste para la auto-parada.
 async function loadStillSince(): Promise<number | null> {
   if (stillLoaded) return stillSince;
-  const r = await db.select().from(settings).where(eq(settings.key, 'stillSince'));
+  const r = await db
+    .select()
+    .from(settings)
+    .where(eq(settings.key, "stillSince"));
   stillSince = r[0] ? (JSON.parse(r[0].value) as number | null) : null;
   stillLoaded = true;
   return stillSince;
@@ -40,7 +48,9 @@ export async function ingest(raw: LocationObject[]) {
     stopSpeedKmh: defaultMotion.stopSpeedKmh,
     stopMinutes: cfg.autoStopMinutes,
   };
-  let active = await db.query.trips.findFirst({ where: (t, { isNull }) => isNull(t.endedAt) });
+  let active = await db.query.trips.findFirst({
+    where: (t, { isNull }) => isNull(t.endedAt),
+  });
 
   let prev = await loadLast();
   let add = 0;
@@ -58,50 +68,86 @@ export async function ingest(raw: LocationObject[]) {
     };
     add += segmentKm(prev, cur);
     prev = cur;
-    if (cur.speed != null && cur.speed >= 0) vmax = Math.max(vmax, cur.speed * 3.6);
+    if (cur.speed != null && cur.speed >= 0)
+      vmax = Math.max(vmax, cur.speed * 3.6);
     lastSpeedKmh = cur.speed != null && cur.speed >= 0 ? cur.speed * 3.6 : null;
     lastTs = cur.ts;
   }
 
   // Modo vigilancia: sin viaje activo y con auto-viaje, decide si arrancar.
   if (!active) {
-    if (!cfg.autoTrip || !hasStartedMotion(lastSpeedKmh ?? vmax, add, motionCfg)) {
+    if (
+      !cfg.autoTrip ||
+      !hasStartedMotion(lastSpeedKmh ?? vmax, add, motionCfg)
+    ) {
       last = prev;
-      if (prev) await saveSetting('lastFix', prev);
+      if (prev) await saveSetting("lastFix", prev);
       return;
     }
     await startTrip();
-    active = await db.query.trips.findFirst({ where: (t, { isNull }) => isNull(t.endedAt) });
+    active = await db.query.trips.findFirst({
+      where: (t, { isNull }) => isNull(t.endedAt),
+    });
     if (!active) return;
   }
 
   last = prev;
-  if (prev) await saveSetting('lastFix', prev);
+  if (prev) await saveSetting("lastFix", prev);
 
   if (add > 0) {
-    const charge = await db.query.charges.findFirst({ where: eq(charges.id, active.chargeId) });
+    const charge = await db.query.charges.findFirst({
+      where: eq(charges.id, active.chargeId),
+    });
     if (charge) {
       const newKm = charge.kmTotal + add;
-      await db.update(trips).set({ distanceKm: active.distanceKm + add, maxSpeedKmh: vmax }).where(eq(trips.id, active.id));
-      await db.update(charges).set({ kmTotal: newKm }).where(eq(charges.id, charge.id));
+      await db
+        .update(trips)
+        .set({ distanceKm: active.distanceKm + add, maxSpeedKmh: vmax })
+        .where(eq(trips.id, active.id));
+      await db
+        .update(charges)
+        .set({ kmTotal: newKm })
+        .where(eq(charges.id, charge.id));
 
       const usable = usableRange(cfg.rangeKm, cfg.reserve);
       const fired: number[] = JSON.parse(charge.firedThresholds);
-      const newly = crossed(charge.kmTotal, newKm, usable, cfg.thresholds).filter((t) => !fired.includes(t));
-      for (const t of newly) await notifyThreshold(t, remainingKm(cfg.rangeKm, cfg.reserve, newKm));
+      // Alertas por SOC real cuando el BMS está activo y hay una lectura del
+      // ciclo actual; si no, se cae al cálculo por km de siempre.
+      const soc =
+        cfg.bmsEnabled &&
+        cfg.bmsUseForRange &&
+        cfg.bmsLastReading &&
+        cfg.bmsLastReading.at >= charge.startedAt
+          ? cfg.bmsLastReading
+          : null;
+      const newly = soc
+        ? newlyCrossed(fired, usedFromSoc(soc.soc), cfg.thresholds)
+        : crossed(charge.kmTotal, newKm, usable, cfg.thresholds).filter(
+            (t) => !fired.includes(t),
+          );
+      for (const t of newly)
+        await notifyThreshold(t, remainingKm(cfg.rangeKm, cfg.reserve, newKm));
       if (newly.length)
-        await db.update(charges).set({ firedThresholds: JSON.stringify([...fired, ...newly]) }).where(eq(charges.id, charge.id));
+        await db
+          .update(charges)
+          .set({ firedThresholds: JSON.stringify([...fired, ...newly]) })
+          .where(eq(charges.id, charge.id));
     }
   }
 
   // Auto-parada: cierra el viaje tras permanecer en reposo el tiempo configurado.
   if (cfg.autoTrip) {
-    stillSince = nextStillSince(await loadStillSince(), lastTs, lastSpeedKmh, motionCfg);
-    await saveSetting('stillSince', stillSince);
+    stillSince = nextStillSince(
+      await loadStillSince(),
+      lastTs,
+      lastSpeedKmh,
+      motionCfg,
+    );
+    await saveSetting("stillSince", stillSince);
     if (shouldAutoStop(stillSince, Date.now(), motionCfg)) {
       await endTrip();
       stillSince = null;
-      await saveSetting('stillSince', null);
+      await saveSetting("stillSince", null);
     }
   }
 }
@@ -110,6 +156,6 @@ export async function resetLast() {
   last = null;
   stillSince = null;
   stillLoaded = false;
-  await db.delete(settings).where(eq(settings.key, 'lastFix'));
-  await db.delete(settings).where(eq(settings.key, 'stillSince'));
+  await db.delete(settings).where(eq(settings.key, "lastFix"));
+  await db.delete(settings).where(eq(settings.key, "stillSince"));
 }
