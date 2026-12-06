@@ -9,7 +9,7 @@ Los datos son 100 % del usuario y permanecen en el dispositivo.
 
 Sistema creado por **Achadev**.
 
-***
+---
 
 ## Características
 
@@ -33,7 +33,7 @@ evorange/
 ├── index.ts                 # Punto de entrada (registra la tarea de ubicación)
 ├── app.json                 # Configuración de Expo
 ├── drizzle/                 # Migraciones de la base de datos
-├── Docs/                    # Documentación, planes y documentos legales
+├── docs/                    # Documentación, planes, legales y landing (GitHub Pages)
 └── src/
     ├── app/                 # Rutas y pantallas (Expo Router)
     ├── data/                # Base de datos (SQLite/Drizzle), repositorios y exportación
@@ -81,16 +81,16 @@ información se guarda localmente en el dispositivo. La ubicación se usa solo p
 calcular los kilómetros recorridos, también en segundo plano mientras hay un viaje
 activo.
 
-Consulta [Docs/PRIVACIDAD.md](Docs/PRIVACIDAD.md) para la política completa.
+Consulta [docs/PRIVACIDAD.md](docs/PRIVACIDAD.md) para la política completa.
 
 ## Limitaciones
 
-Ver [Docs/PENDIENTES.md](Docs/PENDIENTES.md) para el estado de lo pendiente.
+Ver [docs/PENDIENTES.md](docs/PENDIENTES.md) para el estado de lo pendiente.
 
 ## Licencia
 
 Software propietario. Copyright © 2026 Achadev. Todos los derechos reservados.
-Ver [LICENSE](LICENSE) y los avisos en [Docs/LICENCIAS-DE-TERCEROS.md](Docs/LICENCIAS-DE-TERCEROS.md).
+Ver [LICENSE](LICENSE) y los avisos en [docs/LICENCIAS-DE-TERCEROS.md](docs/LICENCIAS-DE-TERCEROS.md).
 
 ## Changelog
 

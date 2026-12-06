@@ -19,14 +19,12 @@ Objetivo del flujo: **doctor limpio → APK pequeño → landing → Release + P
 
 ## 1. Página de presentación (`index.html`)
 
-Un único archivo **autocontenido** en la raíz del repo (sin dependencias externas),
+Un único archivo **autocontenido** en la carpeta `docs/` del repo (sin dependencias externas),
 publicable tal cual con GitHub Pages.
 
-> **Nota (EvoRange):** los tokens y el logo referenciados arriba (`src/ui/theme.ts`,
-> `assets/Logo.svg`) viven en el repo de la app (`evorange/`), pero hoy el
-> `index.html` está en la **raíz del workspace**, fuera de ese repo. Para publicar
-> con Pages hay que moverlo dentro de `evorange/` (raíz o `docs/`) o servirlo desde
-> otro branch. Pendiente de decidir.
+> **Nota (EvoRange):** la landing vive en `docs/index.html` (carpeta `docs/`, que
+> GitHub Pages sirve como raíz del sitio). Los tokens y el logo que reutiliza
+> (`src/ui/theme.ts`, `assets/Logo.svg`) están en el repo de la app.
 
 - Copiar los **tokens de color** desde `src/ui/theme.ts` a variables CSS
   (`--green`, `--green-deep`, `--blue`, `--radius-*`, etc.).
@@ -147,7 +145,7 @@ Si aún así falla, **subir el APK desde el navegador** en la página del Releas
 
 ### 4.3 GitHub Pages (landing)
 
-Settings → Pages → Source `Deploy from a branch` → `master` / `(root)`.
+Settings → Pages → Source `Deploy from a branch` → `master` / `/docs`.
 Quedará en `https://<usuario>.github.io/<repo>/`.
 
 ---
@@ -156,7 +154,7 @@ Quedará en `https://<usuario>.github.io/<repo>/`.
 
 1. `npx expo-doctor` → corregir _patch mismatches_ hasta **20/20**.
 2. `npx tsc --noEmit` y `npx expo lint` → **0 errores y 0 warnings**.
-3. Crear/actualizar `index.html` con los colores y logo reales de la app.
+3. Crear/actualizar `docs/index.html` con los colores y logo reales de la app.
 4. `app.json`: añadir `expo-build-properties` con `buildArchs: ["arm64-v8a"]`.
 5. `npx eas-cli@latest build -p android --profile preview` → obtener el APK.
 6. `git add <archivos>` → commit por etapa → **push solo tras mi OK**.
