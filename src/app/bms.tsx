@@ -119,7 +119,8 @@ export default function Bms() {
   return (
     <ScrollView
       style={s.screen}
-      contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}>
+      contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}
+    >
       <Card>
         <View style={row}>
           <Text style={s.text}>Leer batería por Bluetooth</Text>
@@ -138,6 +139,13 @@ export default function Bms() {
           <Btn label="Desvincular" kind="danger" onPress={unlink} />
         ) : null}
       </Card>
+
+      {/* Error inline junto a la acción: visible sin depender del scroll. */}
+      {error ? (
+        <Card>
+          <Text style={{ color: colors.crit }}>{error}</Text>
+        </Card>
+      ) : null}
 
       {scanning || devices.length > 0 ? (
         <Card>
@@ -210,8 +218,6 @@ export default function Bms() {
           del tablero. Es más preciso.
         </Muted>
       </Card>
-
-      {error ? <Text style={{ color: colors.crit }}>{error}</Text> : null}
     </ScrollView>
   );
 }

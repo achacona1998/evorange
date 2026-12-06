@@ -12,17 +12,20 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Btn, Card, EmptyState, Muted, s } from "@/ui/components";
 import { colors } from "@/ui/theme";
+import { useSnackbar } from "@/ui/Snackbar";
 import {
   addMaintenance,
   listMaintenance,
   markDone,
   totalKm,
   deleteMaintenance,
+  restoreMaintenance,
 } from "@/data/repositories/maintenanceRepo";
 
 export default function Maintenance() {
   const insets = useSafeAreaInsets();
   const q = useQueryClient();
+  const { show } = useSnackbar();
   const { data: items = [] } = useQuery({
     queryKey: ["maint"],
     queryFn: listMaintenance,
@@ -41,7 +44,8 @@ export default function Maintenance() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
       <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>
         <Muted>Odómetro total registrado: {odo.toFixed(1)} km</Muted>
         <FlatList
@@ -80,8 +84,17 @@ export default function Maintenance() {
                         text: "Eliminar",
                         style: "destructive",
                         onPress: async () => {
+                          const snapshot = { ...item };
                           await deleteMaintenance(item.id);
                           reload();
+                          show({
+                            message: "Tarea eliminada",
+                            actionLabel: "Deshacer",
+                            onAction: async () => {
+                              await restoreMaintenance(snapshot);
+                              reload();
+                            },
+                          });
                         },
                       },
                     ])
@@ -110,8 +123,12 @@ export default function Maintenance() {
           <Btn
             label="Agregar"
             onPress={async () => {
-              if (!name) return;
-              await addMaintenance(name, Number(km) || 500);
+              if (!name.trim())
+                return Alert.alert(
+                  "Nombre requerido",
+                  "Escribe el nombre de la tarea.",
+                );
+              await addMaintenance(name.trim(), Number(km) || 500);
               setName("");
               reload();
             }}

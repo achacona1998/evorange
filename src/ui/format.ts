@@ -8,3 +8,30 @@ export const timeAgo = (ts: number, now: number = Date.now()): string => {
   if (h < 24) return "hace " + h + " h";
   return "hace " + Math.round(h / 24) + " d";
 };
+
+const two = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * Formatea fecha y hora en español sin depender de `toLocaleString`, que en
+ * Hermes (Android) puede devolver un formato en inglés. Devuelve `dd/mm/aaaa hh:mm`.
+ */
+export const formatDateTime = (ts: number): string => {
+  const d = new Date(ts);
+  return (
+    two(d.getDate()) +
+    "/" +
+    two(d.getMonth() + 1) +
+    "/" +
+    d.getFullYear() +
+    " " +
+    two(d.getHours()) +
+    ":" +
+    two(d.getMinutes())
+  );
+};
+
+/** Formatea solo la hora en español: `hh:mm`. */
+export const formatTime = (ts: number): string => {
+  const d = new Date(ts);
+  return two(d.getHours()) + ":" + two(d.getMinutes());
+};

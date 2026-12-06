@@ -12,6 +12,7 @@ import {
 import { router } from "expo-router";
 import { Btn, Card, Muted, s } from "@/ui/components";
 import { colors } from "@/ui/theme";
+import { useSnackbar } from "@/ui/Snackbar";
 import { useSettings, useRefresh, useBattery } from "@/state/queries";
 import { saveSetting } from "@/data/repositories/settingsRepo";
 import {
@@ -27,6 +28,7 @@ export default function Settings() {
   const { data: set } = useSettings();
   const refresh = useRefresh();
   const bat = useBattery();
+  const { show } = useSnackbar();
   const [range, setRange] = useState("");
   const [reserve, setReserve] = useState("");
   const [batBars, setBatBars] = useState("4");
@@ -51,9 +53,21 @@ export default function Settings() {
   }
 
   const save = async () => {
+    const rv = Number(range.replace(",", "."));
+    if (!isFinite(rv) || rv <= 0)
+      return Alert.alert(
+        "Autonomía inválida",
+        "Escribe un número mayor que 0 en «Autonomía inicial».",
+      );
+    const rsv = Number(reserve.replace(",", "."));
+    if (!isFinite(rsv) || rsv < 0 || rsv > 50)
+      return Alert.alert(
+        "Reserva inválida",
+        "La reserva de seguridad debe estar entre 0 y 50 %.",
+      );
     const days = Math.max(0, Math.floor(Number(idle) || 0));
-    await saveSetting("rangeKm", Number(range) || 60);
-    await saveSetting("reserve", Math.min(0.5, (Number(reserve) || 15) / 100));
+    await saveSetting("rangeKm", rv);
+    await saveSetting("reserve", rsv / 100);
     await saveSetting(
       "batteryBars",
       Math.max(1, Math.min(12, Math.round(Number(batBars) || 4))),
@@ -86,7 +100,7 @@ export default function Settings() {
     }
     await scheduleIdleReminder(days);
     refresh();
-    Alert.alert("Guardado");
+    show({ message: "Ajustes guardados" });
   };
   const restore = () =>
     Alert.alert(
@@ -116,6 +130,8 @@ export default function Settings() {
     borderBottomWidth: 1,
     borderColor: colors.glassBorder,
   };
+  // Campos dependientes del switch de detección automática.
+  const dim = { opacity: 0.5 };
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
@@ -143,6 +159,10 @@ export default function Settings() {
             keyboardType="numeric"
             style={input}
           />
+          <Muted>
+            Margen que no cuentas para no quedarte sin batería. La autonomía
+            útil es la autonomía × (1 − reserva).
+          </Muted>
           <Text style={s.text}>Barras de la batería (tablero)</Text>
           <TextInput
             value={batBars}
@@ -181,29 +201,40 @@ export default function Settings() {
             inactividad. Consume más batería porque exige ubicación siempre
             activa.
           </Muted>
-          <Text style={s.text}>Velocidad para arrancar (km/h)</Text>
+          <Text style={[s.text, !autoTrip && dim]}>
+            Velocidad para arrancar (km/h)
+          </Text>
           <TextInput
             value={autoSpeed}
             onChangeText={setAutoSpeed}
             keyboardType="numeric"
-            style={input}
+            editable={autoTrip}
+            style={[input, !autoTrip && dim]}
           />
-          <Text style={s.text}>Distancia para arrancar (m)</Text>
+          <Text style={[s.text, !autoTrip && dim]}>
+            Distancia para arrancar (m)
+          </Text>
           <TextInput
             value={autoDist}
             onChangeText={setAutoDist}
             keyboardType="numeric"
-            style={input}
+            editable={autoTrip}
+            style={[input, !autoTrip && dim]}
           />
-          <Text style={s.text}>Minutos en reposo para cerrar</Text>
+          <Text style={[s.text, !autoTrip && dim]}>
+            Minutos en reposo para cerrar
+          </Text>
           <TextInput
             value={autoStop}
             onChangeText={setAutoStop}
             keyboardType="numeric"
-            style={input}
+            editable={autoTrip}
+            style={[input, !autoTrip && dim]}
           />
+          <Btn label="Guardar" onPress={save} />
           <Muted>
-            Estos valores se guardan con el botón «Guardar» de arriba.
+            Activa la detección para editar estos valores. Se guardan con
+            «Guardar».
           </Muted>
         </Card>
         <Card>
@@ -247,11 +278,13 @@ export default function Settings() {
           kind="ghost"
           onPress={() => router.push("/battery-guide")}
         />
-        <Btn
-          label="Diagnóstico"
-          kind="ghost"
-          onPress={() => router.push("/debug")}
-        />
+        {__DEV__ ? (
+          <Btn
+            label="Diagnóstico"
+            kind="ghost"
+            onPress={() => router.push("/debug")}
+          />
+        ) : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );

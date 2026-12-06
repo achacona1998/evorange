@@ -1,10 +1,20 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, Linking } from "react-native";
+import { Text, Linking, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
 import { Btn, Card, Muted, s } from "@/ui/components";
 import { permissionStatus } from "@/platform/permissions";
+
+// Traduce el estado crudo de Expo a español.
+const statusLabel = (v: string) =>
+  v === "granted"
+    ? "Concedido"
+    : v === "denied"
+      ? "Denegado"
+      : v === "undetermined"
+        ? "Sin decidir"
+        : v;
 
 export default function Permissions() {
   const insets = useSafeAreaInsets();
@@ -20,7 +30,10 @@ export default function Permissions() {
     };
   }, []);
   return (
-    <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>
+    <ScrollView
+      style={s.screen}
+      contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}
+    >
       <Card>
         <Text style={s.text}>Por qué pedimos esto</Text>
         <Muted>
@@ -33,9 +46,13 @@ export default function Permissions() {
         </Muted>
       </Card>
       <Card>
-        <Text style={s.text}>Ubicación (primer plano): {st.fg}</Text>
-        <Text style={s.text}>Ubicación (segundo plano): {st.bg}</Text>
-        <Text style={s.text}>Notificaciones: {st.nt}</Text>
+        <Text style={s.text}>
+          Ubicación (primer plano): {statusLabel(st.fg)}
+        </Text>
+        <Text style={s.text}>
+          Ubicación (segundo plano): {statusLabel(st.bg)}
+        </Text>
+        <Text style={s.text}>Notificaciones: {statusLabel(st.nt)}</Text>
       </Card>
       <Btn
         label="1. Permitir ubicación"
@@ -63,6 +80,6 @@ export default function Permissions() {
         kind="ghost"
         onPress={() => Linking.openSettings()}
       />
-    </View>
+    </ScrollView>
   );
 }

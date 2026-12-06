@@ -9,8 +9,10 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import type { InferSelectModel } from "drizzle-orm";
+import { SymbolView } from "expo-symbols";
 import { Card, Muted, IconButton, s } from "@/ui/components";
 import { colors, space } from "@/ui/theme";
+import { formatDateTime } from "@/ui/format";
 import { Skeleton } from "@/ui/Skeleton";
 import { useSnackbar } from "@/ui/Snackbar";
 import { useCharges, useTrips, useRefresh } from "@/state/queries";
@@ -25,7 +27,7 @@ import { charges as chargesTable, trips as tripsTable } from "@/data/db/schema";
 type Charge = InferSelectModel<typeof chargesTable>;
 type Trip = InferSelectModel<typeof tripsTable>;
 
-const d = (t: number) => new Date(t).toLocaleString("es");
+const d = formatDateTime;
 
 export default function History() {
   const { data: charges = [], isLoading } = useCharges();
@@ -146,7 +148,8 @@ export default function History() {
                 pathname: "/trip-edit",
                 params: { id: String(item.id) },
               })
-            }>
+            }
+          >
             <Card>
               <View style={s.rowBetween}>
                 <View style={{ flex: 1 }}>
@@ -156,6 +159,16 @@ export default function History() {
                     {item.edited ? "  (editado)" : ""}
                   </Muted>
                 </View>
+                {/* Chevron: señala que la fila abre el editor. */}
+                <SymbolView
+                  name={{
+                    ios: "chevron.right",
+                    android: "chevron_right",
+                    web: "chevron_right",
+                  }}
+                  tintColor={colors.muted}
+                  size={18}
+                />
                 <IconButton
                   ios="trash"
                   android="delete"

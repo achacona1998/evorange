@@ -1,8 +1,9 @@
 import React, { useState } from "react";
-import { View, Text, Alert } from "react-native";
+import { View, Text, Alert, ScrollView } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Btn, Card, Chip, Muted, s } from "@/ui/components";
+import { Btn, Card, Chip, EmptyState, Muted, s } from "@/ui/components";
+import { useSnackbar } from "@/ui/Snackbar";
 import {
   useBattery,
   useCharge,
@@ -20,6 +21,7 @@ export default function Calibrate() {
   const { data: set } = useSettings();
   const bat = useBattery();
   const refresh = useRefresh();
+  const { show } = useSnackbar();
   const [bars, setBars] = useState<number | null>(null);
   const [useSoc, setUseSoc] = useState(false);
 
@@ -27,8 +29,17 @@ export default function Calibrate() {
   const totalBars = set?.batteryBars ?? 4;
 
   const apply = async () => {
-    if (!c || !set) return;
-    if (useSoc ? !hasSoc : bars == null) return;
+    if (!set) return;
+    if (!c)
+      return Alert.alert(
+        "Sin carga activa",
+        "Inicia un viaje o marca una «Carga completa» antes de calibrar.",
+      );
+    if (useSoc ? !hasSoc : bars == null)
+      return Alert.alert(
+        "Elige un nivel",
+        "Selecciona las barras restantes (o el SOC real) antes de aplicar.",
+      );
     const fractionUsed =
       useSoc && bat.last
         ? usedFromSoc(bat.last.soc)
@@ -51,7 +62,7 @@ export default function Calibrate() {
           rangeResult: next,
         });
       refresh();
-      Alert.alert("Listo", "Autonomía estimada: " + next.toFixed(1) + " km");
+      show({ message: "Autonomía estimada: " + next.toFixed(1) + " km" });
       router.back();
     };
     if (c.levelEndBars != null)
@@ -66,7 +77,10 @@ export default function Calibrate() {
     else await run();
   };
   return (
-    <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>
+    <ScrollView
+      style={s.screen}
+      contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}
+    >
       <Card>
         <Text style={s.text}>
           Km recorridos en esta carga: {c ? c.kmTotal.toFixed(1) : "--"}
@@ -77,36 +91,42 @@ export default function Calibrate() {
             : `Pulsa el botón de la batería y elige cuántas barras quedan encendidas. Es una referencia gruesa (cada barra, aprox. ${Math.round(100 / totalBars)} %).`}
         </Muted>
       </Card>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {hasSoc ? (
-          <Chip
-            label={"SOC real (" + bat.last!.soc + " %)"}
-            active={useSoc}
-            onPress={() => {
-              setUseSoc(true);
-              setBars(null);
-            }}
-          />
-        ) : null}
-        {Array.from({ length: totalBars + 1 }, (_, i) => totalBars - i).map(
-          (n) => (
-            <Chip
-              key={n}
-              label={n + " barras"}
-              active={!useSoc && bars === n}
-              onPress={() => {
-                setBars(n);
-                setUseSoc(false);
-              }}
-            />
-          ),
-        )}
-      </View>
-      <Btn label="Aplicar calibración" onPress={apply} />
-      <Muted>
-        Con menos del 20 % de batería usada, la muestra se descarta por poco
-        fiable.
-      </Muted>
-    </View>
+      {c ? (
+        <>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {hasSoc ? (
+              <Chip
+                label={"SOC real (" + bat.last!.soc + " %)"}
+                active={useSoc}
+                onPress={() => {
+                  setUseSoc(true);
+                  setBars(null);
+                }}
+              />
+            ) : null}
+            {Array.from({ length: totalBars + 1 }, (_, i) => totalBars - i).map(
+              (n) => (
+                <Chip
+                  key={n}
+                  label={n + " barras"}
+                  active={!useSoc && bars === n}
+                  onPress={() => {
+                    setBars(n);
+                    setUseSoc(false);
+                  }}
+                />
+              ),
+            )}
+          </View>
+          <Btn label="Aplicar calibración" onPress={apply} />
+          <Muted>
+            Con menos del 20 % de batería usada, la muestra se descarta por poco
+            fiable.
+          </Muted>
+        </>
+      ) : (
+        <EmptyState text="No hay una carga activa. Inicia un viaje o marca una «Carga completa» para poder calibrar." />
+      )}
+    </ScrollView>
   );
 }

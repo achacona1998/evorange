@@ -8,6 +8,7 @@ import { db } from "@/data/db/client";
 import { settings, trips, charges } from "@/data/db/schema";
 import { Btn, Card, Muted, s } from "@/ui/components";
 import { colors } from "@/ui/theme";
+import { formatTime } from "@/ui/format";
 import {
   readBasicInfo,
   requestBlePermissions,
@@ -89,10 +90,7 @@ export default function Debug() {
         <Text style={s.text}>Último latido de la tarea GPS:</Text>
         <Muted>
           {data?.hb
-            ? new Date(data.hb.at).toLocaleTimeString("es") +
-              " (" +
-              data.hb.points +
-              " puntos)"
+            ? formatTime(data.hb.at) + " (" + data.hb.points + " puntos)"
             : "ninguno"}
         </Muted>
         <Text style={s.text}>

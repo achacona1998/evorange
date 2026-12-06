@@ -58,26 +58,36 @@ export default function Stats() {
       />
       <Card>
         <Muted>Km por carga</Muted>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "flex-end",
-            height: 140,
-            gap: 6,
-          }}
-        >
-          {closed.map((c) => (
+        {closed.length ? (
+          <>
             <View
-              key={c.id}
               style={{
-                flex: 1,
-                height: (c.kmTotal / max) * 130 + 4,
-                backgroundColor: colors.accent,
-                borderRadius: 4,
+                flexDirection: "row",
+                alignItems: "flex-end",
+                height: 140,
+                gap: 6,
               }}
-            />
-          ))}
-        </View>
+            >
+              {closed.map((c) => (
+                <View
+                  key={c.id}
+                  style={{
+                    flex: 1,
+                    height: (c.kmTotal / max) * 130 + 4,
+                    backgroundColor: colors.accent,
+                    borderRadius: 4,
+                  }}
+                />
+              ))}
+            </View>
+            <Muted>
+              Cada barra es una carga, de la más antigua (izq.) a la más
+              reciente (der.). Máximo: {max.toFixed(1)} km.
+            </Muted>
+          </>
+        ) : (
+          <Muted>Aún no hay cargas cerradas.</Muted>
+        )}
       </Card>
       {trend.length ? (
         <Card>
@@ -91,20 +101,19 @@ export default function Stats() {
             }}
           >
             {trend.map((c) => (
-              <View key={c.id} style={{ flex: 1, alignItems: "center" }}>
-                <View
-                  style={{
-                    width: 10,
-                    height: 10,
-                    borderRadius: 5,
-                    backgroundColor: colors.accent2,
-                    marginBottom: ((c.rangeResult - tMin) / tSpan) * 90,
-                  }}
-                />
-              </View>
+              <View
+                key={c.id}
+                style={{
+                  flex: 1,
+                  height: ((c.rangeResult - tMin) / tSpan) * 100 + 6,
+                  backgroundColor: colors.accent2,
+                  borderRadius: 4,
+                }}
+              />
             ))}
           </View>
           <Muted>
+            Cada barra es una calibración (más antigua → más reciente).{" "}
             {tMin.toFixed(1)} – {tMax.toFixed(1)} km ({trend.length} muestras)
           </Muted>
         </Card>

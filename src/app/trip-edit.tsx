@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
 import {
-  View,
   Text,
   TextInput,
   Alert,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -71,7 +71,10 @@ export default function TripEdit() {
       style={{ flex: 1 }}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>
+      <ScrollView
+        style={s.screen}
+        contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}
+      >
         <Card>
           <Text style={s.text}>Distancia del viaje (km)</Text>
           <TextInput
@@ -91,7 +94,7 @@ export default function TripEdit() {
         </Card>
         <Btn label="Guardar" onPress={save} />
         <Btn label="Borrar viaje" kind="danger" onPress={del} />
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }

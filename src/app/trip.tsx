@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Alert, ScrollView } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Btn, Card, Muted, StatTile, s } from "@/ui/components";
@@ -32,7 +32,7 @@ export default function Trip() {
     return () => clearInterval(t);
   }, []);
 
-  const stop = async () => {
+  const doStop = async () => {
     await stopTracking();
     await endTrip();
     // Con la detección automática activa, se vuelve a vigilar tras cerrar el viaje.
@@ -41,6 +41,16 @@ export default function Trip() {
     refresh();
     router.replace("/");
   };
+  // Terminar el viaje es irreversible: se pide confirmación.
+  const stop = () =>
+    Alert.alert(
+      "Terminar viaje",
+      "¿Cerrar el viaje en curso? No se puede deshacer.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        { text: "Terminar", style: "destructive", onPress: doStop },
+      ],
+    );
   if (!trip)
     return (
       <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>
@@ -51,7 +61,10 @@ export default function Trip() {
   const avg =
     trip.distanceKm / Math.max((now - trip.startedAt) / 3_600_000, 0.001);
   return (
-    <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>
+    <ScrollView
+      style={s.screen}
+      contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}
+    >
       {/* Héroe en vivo: autonomía restante. */}
       <Card blur>
         <Muted>Autonomía durante el viaje</Muted>
@@ -80,7 +93,7 @@ export default function Trip() {
       </Card>
 
       <Btn label="Terminar viaje" kind="danger" onPress={stop} />
-    </View>
+    </ScrollView>
   );
 }
 

@@ -78,7 +78,8 @@ export default function Home() {
           <RangeGauge left={r ? r.left : null} usable={r ? r.usable : null} />
           {set ? (
             <Muted>
-              de {set.rangeKm} km · reserva {Math.round(set.reserve * 100)} %
+              Útil {r ? r.usable.toFixed(1) : "--"} km de {set.rangeKm} km ·
+              reserva {Math.round(set.reserve * 100)} %
             </Muted>
           ) : null}
         </View>
