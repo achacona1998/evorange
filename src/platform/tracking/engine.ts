@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { LocationObject } from "expo-location";
 import { db } from "@/data/db/client";
 import { charges, trips, settings } from "@/data/db/schema";
-import { segmentKm, Fix } from "@/domain/distance";
+import { segmentKm, reliableSpeedKmh, Fix } from "@/domain/distance";
 import { crossed, newlyCrossed, usedFromSoc } from "@/domain/thresholds";
 import { remainingKm, usableRange } from "@/domain/range";
 import {
@@ -65,6 +65,7 @@ export async function ingest(raw: LocationObject[]) {
   let prev = await loadLast();
   let add = 0;
   let vmax = active?.maxSpeedKmh ?? 0;
+  let motionSpeedKmh: number | null = null;
   let lastSpeedKmh: number | null = null;
   let lastTs = Date.now();
 
@@ -78,19 +79,22 @@ export async function ingest(raw: LocationObject[]) {
     };
     add += segmentKm(prev, cur);
     prev = cur;
-    if (cur.speed != null && cur.speed >= 0)
-      vmax = Math.max(vmax, cur.speed * 3.6);
-    lastSpeedKmh = cur.speed != null && cur.speed >= 0 ? cur.speed * 3.6 : null;
+    // CORRECCION: solo se usa la velocidad de puntos fiables (buena precisión y
+    // valor plausible) para que un pico del GPS en reposo no dispare el aviso.
+    const kmh = reliableSpeedKmh(cur);
+    if (kmh != null) {
+      if (kmh > vmax) vmax = kmh;
+      motionSpeedKmh =
+        motionSpeedKmh == null ? kmh : Math.max(motionSpeedKmh, kmh);
+      lastSpeedKmh = kmh;
+    }
     lastTs = cur.ts;
   }
 
   // Modo vigilancia: sin viaje activo solo se avisa al usuario. El viaje nunca
   // se crea solo; siempre lo inicia la persona desde la pantalla de Inicio.
   if (!active) {
-    if (
-      cfg.autoTrip &&
-      hasStartedMotion(lastSpeedKmh ?? vmax, add, motionCfg)
-    ) {
+    if (cfg.autoTrip && hasStartedMotion(motionSpeedKmh, add, motionCfg)) {
       await promptMotion(cfg.motionPromptAt);
     }
     last = prev;

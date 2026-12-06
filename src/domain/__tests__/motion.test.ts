@@ -9,6 +9,9 @@ import {
 test("no arranca con deriva en reposo", () => {
   expect(hasStartedMotion(0.5, 3)).toBe(false);
 });
+test("no arranca sin velocidad fiable ni distancia suficiente", () => {
+  expect(hasStartedMotion(null, 20)).toBe(false);
+});
 test("arranca por velocidad sostenida", () => {
   expect(hasStartedMotion(8, 0)).toBe(true);
 });
