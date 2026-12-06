@@ -10,8 +10,9 @@ import {
   Platform,
 } from "react-native";
 import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Btn, Card, Muted, s } from "@/ui/components";
-import { colors } from "@/ui/theme";
+import { colors, space } from "@/ui/theme";
 import { useSnackbar } from "@/ui/Snackbar";
 import { useSettings, useRefresh, useBattery } from "@/state/queries";
 import { saveSetting } from "@/data/repositories/settingsRepo";
@@ -25,6 +26,7 @@ import { scheduleIdleReminder } from "@/platform/notifications";
 import { enableWatch, stopWatch } from "@/platform/tracking/service";
 
 export default function Settings() {
+  const insets = useSafeAreaInsets();
   const { data: set } = useSettings();
   const refresh = useRefresh();
   const bat = useBattery();
@@ -141,7 +143,7 @@ export default function Settings() {
         style={s.screen}
         contentContainerStyle={{
           gap: 12,
-          paddingBottom: 40,
+          paddingBottom: space.md,
         }}
       >
         <Card>
@@ -179,7 +181,6 @@ export default function Settings() {
             keyboardType="numeric"
             style={input}
           />
-          <Btn label="Guardar" onPress={save} />
           <Muted>
             Empieza con un valor conservador y deja que la calibración lo
             ajuste.
@@ -231,10 +232,9 @@ export default function Settings() {
             editable={autoTrip}
             style={[input, !autoTrip && dim]}
           />
-          <Btn label="Guardar" onPress={save} />
           <Muted>
-            Activa la detección para editar estos valores. Se guardan con
-            «Guardar».
+            Activa la detección para editar estos valores. Se guardan con el
+            botón «Guardar» de abajo.
           </Muted>
         </Card>
         <Card>
@@ -286,6 +286,19 @@ export default function Settings() {
           />
         ) : null}
       </ScrollView>
+      {/* Botón único de guardado, fijo al pie de la pantalla. */}
+      <View
+        style={{
+          paddingHorizontal: space.md,
+          paddingTop: space.sm,
+          paddingBottom: insets.bottom + space.sm,
+          borderTopWidth: 1,
+          borderTopColor: colors.glassBorder,
+          backgroundColor: colors.bg,
+        }}
+      >
+        <Btn label="Guardar" onPress={save} />
+      </View>
     </KeyboardAvoidingView>
   );
 }
