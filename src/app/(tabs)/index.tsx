@@ -100,8 +100,7 @@ export default function Home() {
   return (
     <ScrollView
       style={s.screen}
-      contentContainerStyle={{ gap: space.sm, paddingBottom: 40 }}
-    >
+      contentContainerStyle={{ gap: space.sm, paddingBottom: 40 }}>
       {/* Héroe: la autonomía restante, el dato más importante. */}
       <Card blur>
         <Muted>Autonomía restante</Muted>
@@ -168,38 +167,25 @@ export default function Home() {
         </Card>
       ) : null}
 
-      {/* Jerarquía de acciones: 1 primaria + 3 secundarias. */}
+      {/* Jerarquía de acciones: 1 primaria + 3 secundarias apiladas. */}
       {trip ? (
         <Btn label="Ver viaje en curso" onPress={() => router.push("/trip")} />
       ) : (
         <Btn label="Iniciar viaje" onPress={onStart} />
       )}
-      <View style={h.actions}>
-        <View style={h.actionItem}>
-          <Btn
-            label="Carga completa"
-            kind="soft"
-            size="sm"
-            onPress={onCharge}
-          />
-        </View>
-        <View style={h.actionItem}>
-          <Btn
-            label="Calibrar"
-            kind="soft"
-            size="sm"
-            onPress={() => router.push("/calibrate")}
-          />
-        </View>
-        <View style={h.actionItem}>
-          <Btn
-            label="Mantenimiento"
-            kind="soft"
-            size="sm"
-            onPress={() => router.push("/maintenance")}
-          />
-        </View>
-      </View>
+      <Btn label="Carga completa" kind="soft" size="sm" onPress={onCharge} />
+      <Btn
+        label="Calibrar"
+        kind="soft"
+        size="sm"
+        onPress={() => router.push("/calibrate")}
+      />
+      <Btn
+        label="Mantenimiento"
+        kind="soft"
+        size="sm"
+        onPress={() => router.push("/maintenance")}
+      />
     </ScrollView>
   );
 }
@@ -209,6 +195,4 @@ const h = StyleSheet.create({
   metrics: { flexDirection: "row", gap: space.sm },
   metricItem: { flex: 1 },
   bmsRow: { flexDirection: "row", flexWrap: "wrap", gap: space.md },
-  actions: { flexDirection: "row", gap: space.xs },
-  actionItem: { flex: 1 },
 });
