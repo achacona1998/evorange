@@ -4,15 +4,21 @@ export const colors = {
   gradMid: "#0f1720",
   gradBottom: "#121a26",
 
-  // Vidrio
+  // Vidrio (solo para el héroe; el resto usa superficies sólidas)
   glass: "rgba(255,255,255,0.06)",
   glassStrong: "rgba(255,255,255,0.10)",
   glassBorder: "rgba(255,255,255,0.14)",
   glassHighlight: "rgba(255,255,255,0.22)",
 
+  // Superficies sólidas: más contraste que el cristal para tarjetas y filas.
+  surface: "#141d2b",
+  surfaceAlt: "#18222f",
+  surfaceBorder: "rgba(255,255,255,0.09)",
+  track: "rgba(255,255,255,0.10)",
+
   // Texto
-  text: "#f2f5f7",
-  muted: "#93a1ad",
+  text: "#f4f7fa",
+  muted: "#9fb0bd",
 
   // Acentos
   accent: "#3b82f6", // azul eléctrico
@@ -23,7 +29,7 @@ export const colors = {
 
   // Compatibilidad con usos previos
   bg: "#0f1720",
-  card: "rgba(255,255,255,0.06)",
+  card: "#141d2b",
 };
 
 export const radius = { sm: 12, md: 16, lg: 22 };

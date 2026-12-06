@@ -1,12 +1,25 @@
 import React from "react";
-import { View, Text, SectionList, Pressable, Alert } from "react-native";
+import {
+  View,
+  Text,
+  SectionList,
+  Pressable,
+  Alert,
+  StyleSheet,
+} from "react-native";
 import { router } from "expo-router";
 import type { InferSelectModel } from "drizzle-orm";
-import { Card, Btn, Muted, s } from "@/ui/components";
+import { Card, Muted, IconButton, s } from "@/ui/components";
+import { colors, space } from "@/ui/theme";
 import { Skeleton } from "@/ui/Skeleton";
 import { useSnackbar } from "@/ui/Snackbar";
 import { useCharges, useTrips, useRefresh } from "@/state/queries";
-import { deleteTrip, deleteCharge, restoreTrip, restoreCharge } from "@/data/repositories/chargeRepo";
+import {
+  deleteTrip,
+  deleteCharge,
+  restoreTrip,
+  restoreCharge,
+} from "@/data/repositories/chargeRepo";
 import { charges as chargesTable, trips as tripsTable } from "@/data/db/schema";
 
 type Charge = InferSelectModel<typeof chargesTable>;
@@ -21,7 +34,6 @@ export default function History() {
   const { show } = useSnackbar();
   const sections = charges.map((c) => ({
     charge: c,
-    title: "Carga " + d(c.startedAt) + " · " + c.kmTotal.toFixed(1) + " km",
     data: trips.filter((t) => t.chargeId === c.id),
   }));
 
@@ -39,7 +51,10 @@ export default function History() {
           show({
             message: "Viaje borrado",
             actionLabel: "Deshacer",
-            onAction: async () => { await restoreTrip(snapshot, prevKm); refresh(); },
+            onAction: async () => {
+              await restoreTrip(snapshot, prevKm);
+              refresh();
+            },
           });
         },
       },
@@ -54,13 +69,18 @@ export default function History() {
         style: "destructive",
         onPress: async () => {
           const snapshot: Charge = { ...c };
-          const chargeTrips: Trip[] = trips.filter((t) => t.chargeId === c.id).map((t) => ({ ...t }));
+          const chargeTrips: Trip[] = trips
+            .filter((t) => t.chargeId === c.id)
+            .map((t) => ({ ...t }));
           await deleteCharge(c.id);
           refresh();
           show({
             message: "Carga borrada",
             actionLabel: "Deshacer",
-            onAction: async () => { await restoreCharge(snapshot, chargeTrips); refresh(); },
+            onAction: async () => {
+              await restoreCharge(snapshot, chargeTrips);
+              refresh();
+            },
           });
         },
       },
@@ -83,27 +103,65 @@ export default function History() {
       <SectionList
         sections={sections}
         keyExtractor={(t) => String(t.id)}
-        contentContainerStyle={{ paddingBottom: 24 }}
+        stickySectionHeadersEnabled={false}
+        contentContainerStyle={{ paddingBottom: 24, gap: space.xs }}
         ListEmptyComponent={
           <Card>
             <Muted>Aún no hay cargas registradas.</Muted>
           </Card>
         }
         renderSectionHeader={({ section }) => (
-          <View style={{ gap: 8, marginTop: 12 }}>
-            <Text style={s.text}>{section.title}</Text>
-            <Btn label="Borrar carga" kind="ghost" onPress={() => onDeleteCharge(section.charge)} />
+          <View style={h.sectionHeader}>
+            <View style={{ flex: 1 }}>
+              <Text style={h.sectionTitle}>{d(section.charge.startedAt)}</Text>
+              <Muted>
+                {section.charge.kmTotal.toFixed(1)} km ·{" "}
+                {section.data.length === 1
+                  ? "1 viaje"
+                  : section.data.length + " viajes"}
+              </Muted>
+            </View>
+            <IconButton
+              ios="trash"
+              android="delete"
+              label="Borrar carga"
+              color={colors.crit}
+              onPress={() => onDeleteCharge(section.charge)}
+            />
           </View>
         )}
-        renderItem={({ item }) => (
-          <Pressable onPress={() => router.push({ pathname: "/trip-edit", params: { id: String(item.id) } })}>
+        renderSectionFooter={({ section }) =>
+          section.data.length === 0 ? (
             <Card>
-              <Text style={s.text}>{item.distanceKm.toFixed(2)} km</Text>
-              <Muted>
-                {d(item.startedAt)}
-                {item.edited ? "  (editado)" : ""}
-              </Muted>
-              <Btn label="Borrar viaje" kind="ghost" onPress={() => onDeleteTrip(item)} />
+              <Muted>Sin viajes en esta carga.</Muted>
+            </Card>
+          ) : null
+        }
+        renderItem={({ item }) => (
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: "/trip-edit",
+                params: { id: String(item.id) },
+              })
+            }>
+            <Card>
+              <View style={s.rowBetween}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.text}>{item.distanceKm.toFixed(2)} km</Text>
+                  <Muted>
+                    {d(item.startedAt)}
+                    {item.edited ? "  (editado)" : ""}
+                  </Muted>
+                </View>
+                <IconButton
+                  ios="trash"
+                  android="delete"
+                  label="Borrar viaje"
+                  color={colors.crit}
+                  onPress={() => onDeleteTrip(item)}
+                />
+              </View>
             </Card>
           </Pressable>
         )}
@@ -111,3 +169,14 @@ export default function History() {
     </View>
   );
 }
+
+const h = StyleSheet.create({
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.sm,
+    marginTop: space.md,
+    marginBottom: space.xs,
+  },
+  sectionTitle: { color: colors.text, fontSize: 16, fontWeight: "700" },
+});

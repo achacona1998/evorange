@@ -1,16 +1,25 @@
 import React from "react";
 import { Pressable, Text, View, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
 import { colors, radius, space } from "./theme";
 import { GlassSurface } from "./GlassSurface";
+import { Surface } from "./Surface";
 
+// Tarjeta normal: superficie sólida (contraste). El cristal se reserva al héroe
+// con `blur`.
 export const Card = ({
   children,
   blur,
 }: {
   children: React.ReactNode;
   blur?: boolean;
-}) => <GlassSurface blur={blur}>{children}</GlassSurface>;
+}) =>
+  blur ? (
+    <GlassSurface blur>{children}</GlassSurface>
+  ) : (
+    <Surface>{children}</Surface>
+  );
 
 export const Btn = ({
   label,
@@ -19,14 +28,17 @@ export const Btn = ({
 }: {
   label: string;
   onPress: () => void;
-  kind?: "primary" | "danger" | "ghost";
+  kind?: "primary" | "danger" | "ghost" | "soft";
 }) => {
-  if (kind === "ghost") {
+  if (kind === "ghost" || kind === "soft") {
     return (
       <Pressable
         onPress={onPress}
         android_ripple={{ color: "rgba(255,255,255,0.12)" }}
-        style={({ pressed }) => [s.ghost, pressed && s.pressed]}>
+        style={({ pressed }) => [
+          kind === "soft" ? s.soft : s.ghost,
+          pressed && s.pressed,
+        ]}>
         <Text style={s.btnText}>{label}</Text>
       </Pressable>
     );
@@ -107,26 +119,78 @@ export const EmptyState = ({ text }: { text: string }) => (
   </GlassSurface>
 );
 
+// Botón de icono compacto para filas (borrar, editar…). Usa expo-symbols.
+export const IconButton = ({
+  ios,
+  android,
+  onPress,
+  label,
+  color = colors.muted,
+  size = 20,
+}: {
+  ios: SFSymbol;
+  android: AndroidSymbol;
+  onPress: () => void;
+  label: string;
+  color?: string;
+  size?: number;
+}) => (
+  <Pressable
+    onPress={onPress}
+    hitSlop={10}
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    android_ripple={{ color: "rgba(255,255,255,0.16)", borderless: true }}
+    style={({ pressed }) => [s.iconBtn, pressed && s.pressed]}>
+    <SymbolView
+      name={{ ios, android, web: android }}
+      tintColor={color}
+      size={size}
+    />
+  </Pressable>
+);
+
 export const s = StyleSheet.create({
   screen: { flex: 1, padding: space.md, gap: space.sm },
   btn: { paddingVertical: 18, borderRadius: radius.md, alignItems: "center" },
   btnWrap: { borderRadius: radius.md, overflow: "hidden" },
   btnText: { color: "#fff", fontSize: 18, fontWeight: "700" },
   ghost: {
-    backgroundColor: colors.glass,
+    backgroundColor: "transparent",
     borderColor: colors.glassBorder,
     borderWidth: 1,
     paddingVertical: 18,
     borderRadius: radius.md,
     alignItems: "center",
   },
+  soft: {
+    backgroundColor: colors.surface,
+    borderColor: colors.surfaceBorder,
+    borderWidth: 1,
+    paddingVertical: 18,
+    borderRadius: radius.md,
+    alignItems: "center",
+  },
+  iconBtn: {
+    padding: 8,
+    borderRadius: 999,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rowBetween: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: space.sm,
+  },
+  row: { flexDirection: "row", alignItems: "center", gap: space.sm },
   muted: { color: colors.muted, fontSize: 14 },
   big: { color: colors.text, fontSize: 40, fontWeight: "800" },
   text: { color: colors.text, fontSize: 16 },
   barBg: {
     height: 14,
     borderRadius: 7,
-    backgroundColor: "rgba(255,255,255,0.10)",
+    backgroundColor: colors.track,
     overflow: "hidden",
   },
   barFill: { height: 14, borderRadius: 7 },
