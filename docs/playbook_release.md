@@ -32,12 +32,19 @@ publicable tal cual con GitHub Pages.
 - Mantener el lenguaje visual de la app: glassmorphism, bordes luminosos, botón
   primario con degradado y efecto **inset** al pulsar.
 - Detalles que suman: toggle claro/oscuro, reveal al hacer scroll con
-  `cubic-bezier(0.22, 1, 0.36, 1)`, responsive (sin ancho completo), y CTA de
-  descarga apuntando a:
+  `cubic-bezier(0.22, 1, 0.36, 1)`, responsive (sin ancho completo) y favicon
+  propio (`docs/favicon.svg`, con el logo completo, no un data-URI recortado).
+- El CTA de descarga debe apuntar **directo al APK** del Release (descarga
+  inmediata, sin abrir la página del repo):
 
   ```
-  https://github.com/<usuario>/<repo>/releases/latest
+  https://github.com/<usuario>/<repo>/releases/latest/download/<archivo>.apk
   ```
+
+  El nombre `<archivo>.apk` debe **coincidir exactamente** con el asset que subes
+  al Release (ver §4.2). Conviene un nombre fijo sin versión (p. ej.
+  `evorange.apk`) para que `releases/latest` siga funcionando aunque subas otra
+  versión.
 
 ---
 
@@ -124,24 +131,30 @@ release/                       # el APK nunca entra al repo
 
 ### 4.2 Release con el APK adjunto
 
+Sube el APK con un **nombre fijo** (sin versión) para que el CTA de la landing
+siga resolviendo con `releases/latest`. En EvoRange es `evorange.apk`:
+
 ```powershell
-gh release create v1.0.0 ".\release\app.apk" `
-  --title "App v1.0.0" `
+gh release create v1.0.0 ".\release\evorange.apk" `
+  --title "EvoRange v1.0.0" `
   --notes "Descarga el APK y actívalo desde 'Instalar apps desconocidas'."
 ```
+
+> El nombre del asset **debe coincidir** con el del CTA (`.…/latest/download/
+evorange.apk`); si no, el enlace da 404.
 
 **Gotcha — subidas grandes:** con APK de ~100 MB puede fallar con `HTTP 408`
 (timeout por inactividad). Plan B:
 
 ```powershell
 # crear el Release sin asset…
-gh release create v1.0.0 --title "App v1.0.0" --notes "..."
+gh release create v1.0.0 --title "EvoRange v1.0.0" --notes "..."
 # …y subir el APK por separado (reintentar si falla)
-gh release upload v1.0.0 ".\release\app.apk"
+gh release upload v1.0.0 ".\release\evorange.apk"
 ```
 
 Si aún así falla, **subir el APK desde el navegador** en la página del Release
-(GitHub reintenta/reanuda mejor que la CLI).
+(renombrándolo a `evorange.apk` para que el enlace directo funcione).
 
 ### 4.3 GitHub Pages (landing)
 
@@ -158,18 +171,21 @@ Quedará en `https://<usuario>.github.io/<repo>/`.
 4. `app.json`: añadir `expo-build-properties` con `buildArchs: ["arm64-v8a"]`.
 5. `npx eas-cli@latest build -p android --profile preview` → obtener el APK.
 6. `git add <archivos>` → commit por etapa → **push solo tras mi OK**.
-7. `gh release create vX.Y.Z …apk` (o subir por navegador si da 408).
-8. Activar GitHub Pages y verificar que el CTA de la landing descarga el APK.
+7. `gh release create vX.Y.Z …evorange.apk` (o subir por navegador si da 408).
+8. Activar GitHub Pages y verificar que el CTA descarga el APK directo
+   (`…/releases/latest/download/evorange.apk`); dará 404 hasta que el asset exista.
 
 ---
 
 ## Problemas conocidos (chuleta)
 
-| Síntoma                                 | Causa                                   | Solución                                                |
-| --------------------------------------- | --------------------------------------- | ------------------------------------------------------- |
-| `expo-doctor` exit 1 con "20/20 passed" | Sandbox bloquea `C:\Users\<user>\.expo` | Whitelist de la ruta o `$env:USERPROFILE` temporal      |
-| `expo install` falla con `EPERM`        | Caché `native-modules-cache` en el home | Igual que arriba / usar `npm install`                   |
-| `gh release upload` → `HTTP 408`        | Subida grande cortada                   | Crear Release sin asset y subir aparte, o por navegador |
-| APK pesa ~100 MB                        | Es universal (4 ABIs)                   | `expo-build-properties` → `buildArchs: ["arm64-v8a"]`   |
-| Emulador Android no instala el APK      | Emulador es `x86_64`                    | Usar APK universal o build por ABI                      |
-| URL de artefacto EAS caduca             | Es temporal                             | Adjuntar el APK al Release de GitHub                    |
+| Síntoma                                 | Causa                                             | Solución                                                  |
+| --------------------------------------- | ------------------------------------------------- | --------------------------------------------------------- |
+| `expo-doctor` exit 1 con "20/20 passed" | Sandbox bloquea `C:\Users\<user>\.expo`           | Whitelist de la ruta o `$env:USERPROFILE` temporal        |
+| `expo install` falla con `EPERM`        | Caché `native-modules-cache` en el home           | Igual que arriba / usar `npm install`                     |
+| `gh release upload` → `HTTP 408`        | Subida grande cortada                             | Crear Release sin asset y subir aparte, o por navegador   |
+| APK pesa ~100 MB                        | Es universal (4 ABIs)                             | `expo-build-properties` → `buildArchs: ["arm64-v8a"]`     |
+| Emulador Android no instala el APK      | Emulador es `x86_64`                              | Usar APK universal o build por ABI                        |
+| URL de artefacto EAS caduca             | Es temporal                                       | Adjuntar el APK al Release de GitHub                      |
+| CTA de descarga → 404                   | El asset no existe o no se llama igual            | Subir el APK con el nombre exacto (p. ej. `evorange.apk`) |
+| Favicon recortado o incompleto          | Data-URI con `viewBox` recortado o paths de menos | Usar `docs/favicon.svg` = `assets/Logo.svg` completo      |
