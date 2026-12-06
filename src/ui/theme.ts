@@ -35,5 +35,16 @@ export const colors = {
 export const radius = { sm: 12, md: 16, lg: 22 };
 export const space = { xs: 6, sm: 10, md: 16, lg: 24 };
 
+// Neumorfismo. En la New Architecture (RN 0.88) `boxShadow` admite doble sombra
+// e `inset`, por lo que el relieve funciona en Android e iOS.
+export const neu = {
+  // Relieve hacia fuera (elemento "elevado").
+  out: "6px 6px 14px rgba(0,0,0,0.55), -4px -4px 10px rgba(255,255,255,0.05)",
+  outSm: "3px 3px 7px rgba(0,0,0,0.50), -2px -2px 5px rgba(255,255,255,0.05)",
+  // Relieve hacia dentro (elemento "pulsado").
+  in: "inset 4px 4px 9px rgba(0,0,0,0.60), inset -3px -3px 8px rgba(255,255,255,0.06)",
+  inSm: "inset 2px 2px 5px rgba(0,0,0,0.60), inset -2px -2px 4px rgba(255,255,255,0.06)",
+};
+
 export const levelColor = (pct: number) =>
   pct >= 0.95 ? colors.crit : pct >= 0.7 ? colors.warn : colors.ok;

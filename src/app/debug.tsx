@@ -1,12 +1,12 @@
 import React, { useState } from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text } from "react-native";
 import { Redirect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { eq } from "drizzle-orm";
 import { db } from "@/data/db/client";
 import { settings, trips, charges } from "@/data/db/schema";
-import { Card, Muted, s } from "@/ui/components";
+import { Btn, Card, Muted, s } from "@/ui/components";
 import { colors } from "@/ui/theme";
 import {
   readBasicInfo,
@@ -55,7 +55,9 @@ export default function Debug() {
     setScanning(true);
     try {
       const found = await scanDevices((d) =>
-        setDevices((prev) => (prev.some((x) => x.id === d.id) ? prev : [...prev, d])),
+        setDevices((prev) =>
+          prev.some((x) => x.id === d.id) ? prev : [...prev, d],
+        ),
       );
       setDevices(found);
     } catch (e) {
@@ -113,13 +115,14 @@ export default function Debug() {
             ? "Buscando…"
             : `Toca un dispositivo para leer el registro 0x03.`}
         </Muted>
-        <Pressable onPress={scan} style={s.ghost}>
-          <Text style={s.btnText}>Escanear BMS</Text>
-        </Pressable>
+        <Btn label="Escanear BMS" kind="ghost" onPress={scan} />
         {devices.map((d) => (
-          <Pressable key={d.id} onPress={() => read(d.id)} style={s.ghost}>
-            <Text style={s.btnText}>{d.name ?? d.id}</Text>
-          </Pressable>
+          <Btn
+            key={d.id}
+            label={d.name ?? d.id}
+            kind="ghost"
+            onPress={() => read(d.id)}
+          />
         ))}
         {reading ? <Muted>Leyendo…</Muted> : null}
         {error ? <Text style={{ color: colors.crit }}>{error}</Text> : null}
@@ -138,7 +141,9 @@ export default function Debug() {
             </Text>
             <Text style={s.text}>
               Temperatura:{" "}
-              {result.tempMaxC != null ? result.tempMaxC.toFixed(1) + " °C" : "—"}
+              {result.tempMaxC != null
+                ? result.tempMaxC.toFixed(1) + " °C"
+                : "—"}
             </Text>
             <Text style={s.text}>Ciclos: {result.cycles}</Text>
             <Muted>{result.raw}</Muted>

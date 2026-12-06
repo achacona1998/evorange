@@ -1,7 +1,7 @@
 # Plan — Rediseño de UI: jerarquía visual y héroe de autonomía
 
 Fecha: 2026-12-06
-Estado: propuesto (pendiente de aprobación)
+Estado: implementado (Fases 1–5 completadas; verificación en verde; pendiente commit tras OK del usuario)
 Alcance: todas las vistas
 
 ## 1. Objetivo

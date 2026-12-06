@@ -1,8 +1,9 @@
 import React from "react";
-import { View, Text, Alert } from "react-native";
+import { View, Alert, StyleSheet } from "react-native";
 import { router } from "expo-router";
-import { Btn, Card, Bar, Muted, s } from "@/ui/components";
-import { levelColor } from "@/ui/theme";
+import { Btn, Card, Muted, StatTile, s } from "@/ui/components";
+import { RangeGauge } from "@/ui/RangeGauge";
+import { space } from "@/ui/theme";
 import {
   useRange,
   useActiveTrip,
@@ -66,24 +67,38 @@ export default function Home() {
 
   return (
     <View style={s.screen}>
+      {/* Héroe: la autonomía restante, el dato más importante. */}
       <Card blur>
-        <Muted>Km restantes estimados</Muted>
-        <Text style={s.big}>{r ? r.left.toFixed(1) : "--"} km</Text>
-        {r && <Bar pct={r.pct} color={levelColor(r.pct)} />}
-        <Muted>
-          {r ? "Recorridos desde la carga: " + r.km.toFixed(1) + " km" : ""}
-        </Muted>
+        <Muted>Autonomía restante</Muted>
+        <View style={h.hero}>
+          <RangeGauge left={r ? r.left : null} usable={r ? r.usable : null} />
+        </View>
         <Muted>Es una estimación. Mantén un margen de seguridad.</Muted>
       </Card>
+
+      {/* Franja de métricas: los dos números de apoyo. */}
+      <View style={h.metrics}>
+        <View style={h.metricItem}>
+          <StatTile
+            label="Recorridos"
+            value={r ? `${r.km.toFixed(1)} km` : "--"}
+          />
+        </View>
+        <View style={h.metricItem}>
+          {bat.enabled && bat.last ? (
+            <StatTile label="Batería (BMS)" value={`${bat.last.soc}%`} />
+          ) : (
+            <StatTile
+              label="Autonomía útil"
+              value={r ? `${r.usable.toFixed(1)} km` : "--"}
+            />
+          )}
+        </View>
+      </View>
+
       {bat.enabled && bat.last ? (
         <Card>
-          <Muted>Batería real (BMS)</Muted>
-          <Text style={s.big}>{bat.last.soc}%</Text>
-          <Bar
-            pct={1 - bat.last.soc / 100}
-            color={levelColor(1 - bat.last.soc / 100)}
-          />
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16 }}>
+          <View style={h.bmsRow}>
             <Muted>Voltaje: {(bat.last.voltageMv / 1000).toFixed(1)} V</Muted>
             <Muted>
               Temperatura:{" "}
@@ -95,22 +110,41 @@ export default function Home() {
           <Muted>Leída {timeAgo(bat.last.at)}</Muted>
         </Card>
       ) : null}
+
+      {/* Jerarquía de acciones: 1 primaria + 3 secundarias. */}
       {trip ? (
         <Btn label="Ver viaje en curso" onPress={() => router.push("/trip")} />
       ) : (
         <Btn label="Iniciar viaje" onPress={onStart} />
       )}
-      <Btn label="Carga completa" kind="ghost" onPress={onCharge} />
-      <Btn
-        label="Calibrar autonomía"
-        kind="ghost"
-        onPress={() => router.push("/calibrate")}
-      />
-      <Btn
-        label="Mantenimiento"
-        kind="ghost"
-        onPress={() => router.push("/maintenance")}
-      />
+      <View style={h.actions}>
+        <View style={h.actionItem}>
+          <Btn label="Carga completa" kind="soft" onPress={onCharge} />
+        </View>
+        <View style={h.actionItem}>
+          <Btn
+            label="Calibrar"
+            kind="soft"
+            onPress={() => router.push("/calibrate")}
+          />
+        </View>
+        <View style={h.actionItem}>
+          <Btn
+            label="Mantenimiento"
+            kind="soft"
+            onPress={() => router.push("/maintenance")}
+          />
+        </View>
+      </View>
     </View>
   );
 }
+
+const h = StyleSheet.create({
+  hero: { alignItems: "center", paddingVertical: space.sm },
+  metrics: { flexDirection: "row", gap: space.sm },
+  metricItem: { flex: 1 },
+  bmsRow: { flexDirection: "row", flexWrap: "wrap", gap: space.md },
+  actions: { flexDirection: "row", gap: space.xs },
+  actionItem: { flex: 1 },
+});

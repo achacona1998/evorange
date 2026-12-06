@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { View, Text } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Btn, Card, Bar, Muted, s } from "@/ui/components";
-import { levelColor } from "@/ui/theme";
+import { Btn, Card, Muted, StatTile, s } from "@/ui/components";
+import { RangeGauge } from "@/ui/RangeGauge";
+import { space } from "@/ui/theme";
 import {
   useActiveTrip,
   useRange,
@@ -51,21 +52,46 @@ export default function Trip() {
     trip.distanceKm / Math.max((now - trip.startedAt) / 3_600_000, 0.001);
   return (
     <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>
+      {/* Héroe en vivo: autonomía restante. */}
       <Card blur>
-        <Muted>Distancia del viaje</Muted>
-        <Text style={s.big}>{trip.distanceKm.toFixed(2)} km</Text>
-        <Muted>
-          Tiempo: {fmt(now - trip.startedAt)} | Media: {avg.toFixed(1)} km/h
-        </Muted>
-        <Muted>Máxima: {trip.maxSpeedKmh.toFixed(0)} km/h</Muted>
+        <Muted>Autonomía durante el viaje</Muted>
+        <View style={h.hero}>
+          <RangeGauge left={r ? r.left : null} usable={r ? r.usable : null} />
+        </View>
       </Card>
-      {r && (
-        <Card>
-          <Muted>Restan aprox. {r.left.toFixed(1)} km</Muted>
-          <Bar pct={r.pct} color={levelColor(r.pct)} />
-        </Card>
-      )}
+
+      {/* Métricas del viaje en curso. */}
+      <View style={h.metrics}>
+        <View style={h.metricItem}>
+          <StatTile
+            label="Distancia"
+            value={trip.distanceKm.toFixed(2) + " km"}
+          />
+        </View>
+        <View style={h.metricItem}>
+          <StatTile label="Tiempo" value={fmt(now - trip.startedAt)} />
+        </View>
+      </View>
+      <Card>
+        <View style={h.row}>
+          <Muted>Media: {avg.toFixed(1)} km/h</Muted>
+          <Muted>Máxima: {trip.maxSpeedKmh.toFixed(0)} km/h</Muted>
+        </View>
+      </Card>
+
       <Btn label="Terminar viaje" kind="danger" onPress={stop} />
     </View>
   );
 }
+
+const h = StyleSheet.create({
+  hero: { alignItems: "center", paddingVertical: space.sm },
+  metrics: { flexDirection: "row", gap: space.sm },
+  metricItem: { flex: 1 },
+  row: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: space.md,
+  },
+});

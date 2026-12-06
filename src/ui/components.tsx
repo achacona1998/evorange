@@ -2,7 +2,7 @@ import React from "react";
 import { Pressable, Text, View, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
-import { colors, radius, space } from "./theme";
+import { colors, neu, radius, space } from "./theme";
 import { GlassSurface } from "./GlassSurface";
 import { Surface } from "./Surface";
 
@@ -34,10 +34,11 @@ export const Btn = ({
     return (
       <Pressable
         onPress={onPress}
-        android_ripple={{ color: "rgba(255,255,255,0.12)" }}
+        android_ripple={{ color: "rgba(255,255,255,0.10)" }}
         style={({ pressed }) => [
+          s.btnBase,
           kind === "soft" ? s.soft : s.ghost,
-          pressed && s.pressed,
+          pressed ? s.neuIn : s.neuOut,
         ]}>
         <Text style={s.btnText}>{label}</Text>
       </Pressable>
@@ -84,10 +85,10 @@ export const StatTile = ({
   label: string;
   value: string;
 }) => (
-  <GlassSurface>
+  <Surface>
     <Text style={s.muted}>{label}</Text>
     <Text style={s.big}>{value}</Text>
-  </GlassSurface>
+  </Surface>
 );
 
 export const Chip = ({
@@ -101,11 +102,11 @@ export const Chip = ({
 }) => (
   <Pressable
     onPress={onPress}
-    android_ripple={{ color: "rgba(255,255,255,0.12)" }}
+    android_ripple={{ color: "rgba(255,255,255,0.10)" }}
     style={({ pressed }) => [
       s.chip,
       active && { borderColor: colors.accent2 },
-      pressed && s.pressed,
+      pressed ? s.neuInSm : s.neuOutSm,
     ]}>
     <Text style={[s.chipText, active && { color: colors.accent2 }]}>
       {label}
@@ -114,9 +115,9 @@ export const Chip = ({
 );
 
 export const EmptyState = ({ text }: { text: string }) => (
-  <GlassSurface>
+  <Surface>
     <Text style={s.muted}>{text}</Text>
-  </GlassSurface>
+  </Surface>
 );
 
 // Botón de icono compacto para filas (borrar, editar…). Usa expo-symbols.
@@ -140,8 +141,7 @@ export const IconButton = ({
     hitSlop={10}
     accessibilityRole="button"
     accessibilityLabel={label}
-    android_ripple={{ color: "rgba(255,255,255,0.16)", borderless: true }}
-    style={({ pressed }) => [s.iconBtn, pressed && s.pressed]}>
+    style={({ pressed }) => [s.iconBtn, pressed ? s.neuInSm : s.neuOutSm]}>
     <SymbolView
       name={{ ios, android, web: android }}
       tintColor={color}
@@ -152,14 +152,20 @@ export const IconButton = ({
 
 export const s = StyleSheet.create({
   screen: { flex: 1, padding: space.md, gap: space.sm },
-  btn: { paddingVertical: 18, borderRadius: radius.md, alignItems: "center" },
-  btnWrap: { borderRadius: radius.md, overflow: "hidden" },
-  btnText: { color: "#fff", fontSize: 18, fontWeight: "700" },
-  ghost: {
-    backgroundColor: "transparent",
-    borderColor: colors.glassBorder,
-    borderWidth: 1,
+  // Primario (degradado): el relieve va en el contenedor; el degradado se
+  // recorta a las esquinas.
+  btnWrap: { borderRadius: radius.md, boxShadow: neu.out },
+  btn: {
     paddingVertical: 18,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.md,
+    alignItems: "center",
+    overflow: "hidden",
+  },
+  // Secundarios (neumórficos).
+  btnBase: {
+    paddingVertical: 18,
+    paddingHorizontal: space.lg,
     borderRadius: radius.md,
     alignItems: "center",
   },
@@ -167,15 +173,26 @@ export const s = StyleSheet.create({
     backgroundColor: colors.surface,
     borderColor: colors.surfaceBorder,
     borderWidth: 1,
-    paddingVertical: 18,
-    borderRadius: radius.md,
-    alignItems: "center",
   },
+  ghost: {
+    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.surfaceBorder,
+    borderWidth: 1,
+  },
+  neuOut: { boxShadow: neu.out },
+  neuOutSm: { boxShadow: neu.outSm },
+  neuIn: { boxShadow: neu.in },
+  neuInSm: { boxShadow: neu.inSm },
+  btnText: { color: "#fff", fontSize: 18, fontWeight: "700" },
   iconBtn: {
-    padding: 8,
+    width: 40,
+    height: 40,
     borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.surfaceBorder,
   },
   rowBetween: {
     flexDirection: "row",
@@ -185,6 +202,14 @@ export const s = StyleSheet.create({
   },
   row: { flexDirection: "row", alignItems: "center", gap: space.sm },
   muted: { color: colors.muted, fontSize: 14 },
+  sectionTitle: {
+    color: colors.muted,
+    fontSize: 13,
+    fontWeight: "700",
+    letterSpacing: 1,
+    textTransform: "uppercase",
+    marginTop: space.sm,
+  },
   big: { color: colors.text, fontSize: 40, fontWeight: "800" },
   text: { color: colors.text, fontSize: 16 },
   barBg: {
@@ -196,12 +221,12 @@ export const s = StyleSheet.create({
   barFill: { height: 14, borderRadius: 7 },
   chip: {
     borderWidth: 1,
-    borderColor: colors.glassBorder,
-    backgroundColor: colors.glass,
+    borderColor: colors.surfaceBorder,
+    backgroundColor: colors.surface,
     paddingHorizontal: space.md,
     paddingVertical: space.xs,
     borderRadius: 999,
   },
   chipText: { color: colors.text, fontWeight: "600" },
-  pressed: { opacity: 0.85 },
+  pressed: { opacity: 0.9 },
 });

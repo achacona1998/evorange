@@ -192,6 +192,7 @@ export default function Settings() {
           onPress={() => router.push("/bms")}
         />
       </Card>
+      <Text style={s.sectionTitle}>Datos y respaldo</Text>
       <Btn label="Exportar viajes a CSV" kind="ghost" onPress={exportCsv} />
       <Btn
         label="Exportar cargas a CSV"
@@ -200,6 +201,7 @@ export default function Settings() {
       />
       <Btn label="Crear respaldo (JSON)" kind="ghost" onPress={exportBackup} />
       <Btn label="Importar respaldo" kind="ghost" onPress={restore} />
+      <Text style={s.sectionTitle}>Sistema</Text>
       <Btn
         label="Permisos de ubicación"
         kind="ghost"
