@@ -1,22 +1,41 @@
-import React, { useEffect } from 'react';
-import { View, Text } from 'react-native';
-import { Stack } from 'expo-router';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { db } from '@/data/db/client';
-import migrations from '../../drizzle/migrations';
-import { setupChannel } from '@/platform/notifications';
-import { resumeIfNeeded } from '@/platform/tracking/service';
-import { GradientBackground } from '@/ui/Background';
-import { SnackbarProvider } from '@/ui/Snackbar';
+import React, { useEffect } from "react";
+import { View, Text } from "react-native";
+import { Stack, ThemeProvider, DarkTheme, type Theme } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { db } from "@/data/db/client";
+import migrations from "../../drizzle/migrations";
+import { setupChannel } from "@/platform/notifications";
+import { resumeIfNeeded } from "@/platform/tracking/service";
+import { GradientBackground } from "@/ui/Background";
+import { SnackbarProvider } from "@/ui/Snackbar";
+import { colors } from "@/ui/theme";
 
 const qc = new QueryClient();
+
+// Tema oscuro para la navegación: por defecto expo-router usa el tema claro, que
+// dejaba las pantallas con fondo casi blanco y el texto claro ilegible. Con el
+// fondo transparente también se deja ver el gradiente de la app.
+const navTheme: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: "transparent",
+    card: colors.bg,
+    text: colors.text,
+    border: colors.glassBorder,
+    primary: colors.accent,
+  },
+};
 
 export default function Root() {
   const { success, error } = useMigrations(db, migrations);
   // CORRECCION: se crea el canal de notificaciones de Android al arrancar.
-  useEffect(() => { setupChannel(); }, []);
+  useEffect(() => {
+    setupChannel();
+  }, []);
   // Reanuda el registro si había un viaje en curso, o activa la vigilancia si el
   // auto-viaje está habilitado (sin pedir permisos: solo si ya se concedieron).
   useEffect(() => {
@@ -27,30 +46,47 @@ export default function Root() {
   if (!success) return null;
   return (
     <SafeAreaProvider>
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, backgroundColor: colors.bg }}>
         <GradientBackground />
-        <QueryClientProvider client={qc}>
-          <SnackbarProvider>
-            <Stack
-              screenOptions={{
-                headerStyle: { backgroundColor: 'transparent' },
-                headerShadowVisible: false,
-                headerTintColor: '#fff',
-                contentStyle: { backgroundColor: 'transparent' },
-              }}
-            >
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="trip" options={{ title: 'Viaje activo' }} />
-              <Stack.Screen name="trip-edit" options={{ title: 'Editar viaje' }} />
-              <Stack.Screen name="calibrate" options={{ title: 'Calibrar' }} />
-              <Stack.Screen name="bms" options={{ title: 'Batería (BMS)' }} />
-              <Stack.Screen name="maintenance" options={{ title: 'Mantenimiento' }} />
-              <Stack.Screen name="permissions" options={{ title: 'Permisos' }} />
-              <Stack.Screen name="battery-guide" options={{ title: 'Ahorro de batería' }} />
-              <Stack.Screen name="debug" options={{ title: 'Diagnóstico' }} />
-            </Stack>
-          </SnackbarProvider>
-        </QueryClientProvider>
+        <StatusBar style="light" />
+        <ThemeProvider value={navTheme}>
+          <QueryClientProvider client={qc}>
+            <SnackbarProvider>
+              <Stack
+                screenOptions={{
+                  headerStyle: { backgroundColor: "transparent" },
+                  headerShadowVisible: false,
+                  headerTintColor: "#fff",
+                  contentStyle: { backgroundColor: "transparent" },
+                }}>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="trip" options={{ title: "Viaje activo" }} />
+                <Stack.Screen
+                  name="trip-edit"
+                  options={{ title: "Editar viaje" }}
+                />
+                <Stack.Screen
+                  name="calibrate"
+                  options={{ title: "Calibrar" }}
+                />
+                <Stack.Screen name="bms" options={{ title: "Batería (BMS)" }} />
+                <Stack.Screen
+                  name="maintenance"
+                  options={{ title: "Mantenimiento" }}
+                />
+                <Stack.Screen
+                  name="permissions"
+                  options={{ title: "Permisos" }}
+                />
+                <Stack.Screen
+                  name="battery-guide"
+                  options={{ title: "Ahorro de batería" }}
+                />
+                <Stack.Screen name="debug" options={{ title: "Diagnóstico" }} />
+              </Stack>
+            </SnackbarProvider>
+          </QueryClientProvider>
+        </ThemeProvider>
       </View>
     </SafeAreaProvider>
   );
