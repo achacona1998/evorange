@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable, Text, StyleSheet } from "react-native";
+import { Pressable, Text, View, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
 import { colors, neu, radius, space, type } from "./theme";
@@ -54,18 +54,23 @@ export const Btn = ({
       accessibilityLabel={label}
       style={({ pressed }) => [s.btnWrap, pressed && s.pressed]}
     >
-      <LinearGradient
-        colors={
-          kind === "danger"
-            ? [colors.crit, "#b3403f"]
-            : [colors.accent, colors.accent2]
-        }
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={s.btn}
-      >
-        <Text style={s.btnText}>{label}</Text>
-      </LinearGradient>
+      {({ pressed }) => (
+        <>
+          <LinearGradient
+            colors={
+              kind === "danger"
+                ? [colors.crit, "#b3403f"]
+                : [colors.accent, colors.accent2]
+            }
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={s.btn}
+          >
+            <Text style={s.btnText}>{label}</Text>
+          </LinearGradient>
+          {pressed ? <View pointerEvents="none" style={s.btnInset} /> : null}
+        </>
+      )}
     </Pressable>
   );
 };
@@ -159,6 +164,16 @@ export const s = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: "center",
     overflow: "hidden",
+  },
+  // Al pulsar, el primario se "hunde": sombra interior sobre el degradado.
+  btnInset: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: radius.md,
+    boxShadow: neu.in,
   },
   // Secundarios (neumórficos).
   btnBase: {

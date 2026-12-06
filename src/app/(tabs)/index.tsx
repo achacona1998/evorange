@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Alert, StyleSheet } from "react-native";
+import { View, Alert, ScrollView, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { Btn, Card, Muted, StatTile, s } from "@/ui/components";
 import { RangeGauge } from "@/ui/RangeGauge";
@@ -67,7 +67,10 @@ export default function Home() {
     );
 
   return (
-    <View style={s.screen}>
+    <ScrollView
+      style={s.screen}
+      contentContainerStyle={{ gap: space.sm, paddingBottom: 40 }}
+    >
       {/* Héroe: la autonomía restante, el dato más importante. */}
       <Card blur>
         <Muted>Autonomía restante</Muted>
@@ -137,7 +140,7 @@ export default function Home() {
           />
         </View>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
