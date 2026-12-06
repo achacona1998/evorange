@@ -57,9 +57,21 @@ export default function Root() {
                   headerStyle: { backgroundColor: "transparent" },
                   headerShadowVisible: false,
                   headerTintColor: "#fff",
-                  contentStyle: { backgroundColor: "transparent" },
-                }}>
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                  // Opaco en las pantallas apiladas: si el card es transparente,
+                  // durante el deslizamiento se ve la pantalla anterior a través
+                  // de la entrante (el efecto "cortado"). El fondo plano es casi
+                  // idéntico al gradiente, así que no cambia el diseño.
+                  contentStyle: { backgroundColor: colors.bg },
+                }}
+              >
+                <Stack.Screen
+                  name="(tabs)"
+                  options={{
+                    headerShown: false,
+                    // Las pestañas sí dejan ver el gradiente de la app.
+                    contentStyle: { backgroundColor: "transparent" },
+                  }}
+                />
                 <Stack.Screen name="trip" options={{ title: "Viaje activo" }} />
                 <Stack.Screen
                   name="trip-edit"

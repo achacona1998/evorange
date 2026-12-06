@@ -76,6 +76,11 @@ export default function Home() {
         <Muted>Autonomía restante</Muted>
         <View style={h.hero}>
           <RangeGauge left={r ? r.left : null} usable={r ? r.usable : null} />
+          {set ? (
+            <Muted>
+              de {set.rangeKm} km · reserva {Math.round(set.reserve * 100)} %
+            </Muted>
+          ) : null}
         </View>
         <Muted>Es una estimación. Mantén un margen de seguridad.</Muted>
       </Card>
