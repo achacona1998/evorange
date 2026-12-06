@@ -29,6 +29,7 @@ export default function Settings() {
   const bat = useBattery();
   const [range, setRange] = useState("");
   const [reserve, setReserve] = useState("");
+  const [batBars, setBatBars] = useState("4");
   const [idle, setIdle] = useState("");
   const [autoTrip, setAutoTrip] = useState(false);
   const [autoSpeed, setAutoSpeed] = useState("6");
@@ -41,6 +42,7 @@ export default function Settings() {
     setSynced(set);
     setRange(String(set.rangeKm));
     setReserve(String(Math.round(set.reserve * 100)));
+    setBatBars(String(set.batteryBars));
     setIdle(String(set.idleDays));
     setAutoTrip(set.autoTrip);
     setAutoSpeed(String(set.autoStartSpeedKmh));
@@ -52,6 +54,10 @@ export default function Settings() {
     const days = Math.max(0, Math.floor(Number(idle) || 0));
     await saveSetting("rangeKm", Number(range) || 60);
     await saveSetting("reserve", Math.min(0.5, (Number(reserve) || 15) / 100));
+    await saveSetting(
+      "batteryBars",
+      Math.max(1, Math.min(12, Math.round(Number(batBars) || 4))),
+    );
     await saveSetting("idleDays", days);
     await saveSetting("autoStartSpeedKmh", Math.max(1, Number(autoSpeed) || 6));
     await saveSetting(
@@ -134,6 +140,13 @@ export default function Settings() {
           <TextInput
             value={reserve}
             onChangeText={setReserve}
+            keyboardType="numeric"
+            style={input}
+          />
+          <Text style={s.text}>Barras de la batería (tablero)</Text>
+          <TextInput
+            value={batBars}
+            onChangeText={setBatBars}
             keyboardType="numeric"
             style={input}
           />

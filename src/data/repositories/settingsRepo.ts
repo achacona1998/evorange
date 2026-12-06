@@ -19,12 +19,15 @@ export type AppSettings = {
   bmsDeviceName: string | null;
   bmsUseForRange: boolean;
   bmsLastReading: StoredBattery | null;
+  /** Número total de barras del tablero de la batería (4, 5, …). */
+  batteryBars: number;
 };
 const DEFAULTS: AppSettings = {
   rangeKm: 60,
   reserve: 0.15,
   thresholds: [0.7, 0.85, 0.95],
   idleDays: 14,
+  batteryBars: 4,
   autoTrip: false,
   autoStartSpeedKmh: 6,
   autoStartDistanceM: 150,

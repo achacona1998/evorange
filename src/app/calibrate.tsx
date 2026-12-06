@@ -24,14 +24,17 @@ export default function Calibrate() {
   const [useSoc, setUseSoc] = useState(false);
 
   const hasSoc = bat.useForRange && bat.last != null;
+  const totalBars = set?.batteryBars ?? 4;
 
   const apply = async () => {
     if (!c || !set) return;
     if (useSoc ? !hasSoc : bars == null) return;
     const fractionUsed =
-      useSoc && bat.last ? usedFromSoc(bat.last.soc) : 1 - (bars as number) / 4;
+      useSoc && bat.last
+        ? usedFromSoc(bat.last.soc)
+        : 1 - (bars as number) / totalBars;
     const barsLeft = useSoc
-      ? Math.round((1 - fractionUsed) * 4)
+      ? Math.round((1 - fractionUsed) * totalBars)
       : (bars as number);
     const run = async () => {
       const next = updateRange(set.rangeKm, c.kmTotal, fractionUsed);
@@ -71,7 +74,7 @@ export default function Calibrate() {
         <Muted>
           {hasSoc
             ? "Hay lectura real de la batería: puedes usar el SOC exacto o, si prefieres, las barras del tablero."
-            : "Pulsa el botón de la batería y elige cuántas barras quedan encendidas. Es una referencia gruesa (cada barra, aprox. 25 %)."}
+            : `Pulsa el botón de la batería y elige cuántas barras quedan encendidas. Es una referencia gruesa (cada barra, aprox. ${Math.round(100 / totalBars)} %).`}
         </Muted>
       </Card>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -85,17 +88,19 @@ export default function Calibrate() {
             }}
           />
         ) : null}
-        {[4, 3, 2, 1, 0].map((n) => (
-          <Chip
-            key={n}
-            label={n + " barras"}
-            active={!useSoc && bars === n}
-            onPress={() => {
-              setBars(n);
-              setUseSoc(false);
-            }}
-          />
-        ))}
+        {Array.from({ length: totalBars + 1 }, (_, i) => totalBars - i).map(
+          (n) => (
+            <Chip
+              key={n}
+              label={n + " barras"}
+              active={!useSoc && bars === n}
+              onPress={() => {
+                setBars(n);
+                setUseSoc(false);
+              }}
+            />
+          ),
+        )}
       </View>
       <Btn label="Aplicar calibración" onPress={apply} />
       <Muted>
