@@ -34,6 +34,17 @@ export async function notifyThreshold(t: number, left: number) {
   });
 }
 
+/** Aviso de movimiento detectado: no arranca el viaje, solo invita a iniciarlo. */
+export async function notifyMotion() {
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: "¿Inicias un viaje?",
+      body: "EvoRange detectó movimiento. Abre la app y pulsa «Iniciar viaje».",
+    },
+    trigger: null,
+  });
+}
+
 const IDLE_ID = "evorange-idle";
 /** Recordatorio si la bicimoto no se usa en N días (cuidado de la batería en almacenamiento). */
 export async function scheduleIdleReminder(days: number) {

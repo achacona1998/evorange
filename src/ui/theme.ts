@@ -42,6 +42,7 @@ export const space = { xs: 6, sm: 10, md: 16, lg: 24 };
 export const type = {
   hero: 54, // número gigante del anillo
   big: 40, // número destacado
+  title: 28, // número de tile en media pantalla
   label: 18, // texto de botones
   body: 16, // texto principal
   small: 14, // secundario

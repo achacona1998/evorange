@@ -198,12 +198,13 @@ export default function Settings() {
             <Switch value={autoTrip} onValueChange={setAutoTrip} />
           </View>
           <Muted>
-            Arranca el viaje solo al detectar movimiento y lo cierra tras la
+            Detecta movimiento y te avisa con una notificación para que decidas
+            iniciar el viaje (nunca lo inicia solo). Cierra el viaje tras la
             inactividad. Consume más batería porque exige ubicación siempre
             activa.
           </Muted>
           <Text style={[s.text, !autoTrip && dim]}>
-            Velocidad para arrancar (km/h)
+            Velocidad para avisar (km/h)
           </Text>
           <TextInput
             value={autoSpeed}
@@ -213,7 +214,7 @@ export default function Settings() {
             style={[input, !autoTrip && dim]}
           />
           <Text style={[s.text, !autoTrip && dim]}>
-            Distancia para arrancar (m)
+            Distancia para avisar (m)
           </Text>
           <TextInput
             value={autoDist}

@@ -1,4 +1,4 @@
-import { REG_BASIC_INFO, RESPONSE_OK, verifyResponse } from './frame';
+import { REG_BASIC_INFO, RESPONSE_OK, verifyResponse } from "./frame";
 
 /** Campos de interés para EvoRange extraídos de la respuesta del registro 0x03. */
 export type BasicInfo = {
@@ -17,14 +17,16 @@ export type BasicInfo = {
   discharging: boolean;
 };
 
-const u16 = (b: readonly number[], i: number): number => ((b[i] & 0xff) << 8) | (b[i + 1] & 0xff);
+const u16 = (b: readonly number[], i: number): number =>
+  ((b[i] & 0xff) << 8) | (b[i + 1] & 0xff);
 const i16 = (b: readonly number[], i: number): number => {
   const v = u16(b, i);
   return v >= 0x8000 ? v - 0x10000 : v;
 };
 
 /** Temperatura NTC: Kelvin × 10 → °C. */
-export const toCelsius = (rawKelvinX10: number): number => (rawKelvinX10 - 2731) / 10;
+export const toCelsius = (rawKelvinX10: number): number =>
+  (rawKelvinX10 - 2731) / 10;
 
 /**
  * Parsea la respuesta del registro 0x03. Devuelve `null` si la trama no es válida,

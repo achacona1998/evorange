@@ -12,8 +12,8 @@ import {
   shouldAutoStop,
 } from "@/domain/motion";
 import { getSettings, saveSetting } from "@/data/repositories/settingsRepo";
-import { startTrip, endTrip } from "@/data/repositories/chargeRepo";
-import { notifyThreshold } from "../notifications";
+import { endTrip } from "@/data/repositories/chargeRepo";
+import { notifyMotion, notifyThreshold } from "../notifications";
 
 let last: Fix | null = null;
 let stillSince: number | null = null;
@@ -38,6 +38,16 @@ async function loadStillSince(): Promise<number | null> {
   stillSince = r[0] ? (JSON.parse(r[0].value) as number | null) : null;
   stillLoaded = true;
   return stillSince;
+}
+
+// Aviso de movimiento: no arranca el viaje solo, solo notifica. Hay un
+// enfriamiento para no repetir la notificación en cada lote de puntos.
+const MOTION_PROMPT_COOLDOWN_MS = 10 * 60_000;
+async function promptMotion(lastAt: number | null) {
+  const now = Date.now();
+  if (lastAt && now - lastAt < MOTION_PROMPT_COOLDOWN_MS) return;
+  await saveSetting("motionPromptAt", now);
+  await notifyMotion();
 }
 
 export async function ingest(raw: LocationObject[]) {
@@ -74,21 +84,18 @@ export async function ingest(raw: LocationObject[]) {
     lastTs = cur.ts;
   }
 
-  // Modo vigilancia: sin viaje activo y con auto-viaje, decide si arrancar.
+  // Modo vigilancia: sin viaje activo solo se avisa al usuario. El viaje nunca
+  // se crea solo; siempre lo inicia la persona desde la pantalla de Inicio.
   if (!active) {
     if (
-      !cfg.autoTrip ||
-      !hasStartedMotion(lastSpeedKmh ?? vmax, add, motionCfg)
+      cfg.autoTrip &&
+      hasStartedMotion(lastSpeedKmh ?? vmax, add, motionCfg)
     ) {
-      last = prev;
-      if (prev) await saveSetting("lastFix", prev);
-      return;
+      await promptMotion(cfg.motionPromptAt);
     }
-    await startTrip();
-    active = await db.query.trips.findFirst({
-      where: (t, { isNull }) => isNull(t.endedAt),
-    });
-    if (!active) return;
+    last = prev;
+    if (prev) await saveSetting("lastFix", prev);
+    return;
   }
 
   last = prev;

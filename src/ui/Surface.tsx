@@ -15,15 +15,24 @@ type Props = {
 
 // Superficie sólida: sustituye al cristal en tarjetas y filas para ganar
 // contraste y legibilidad sobre el gradiente oscuro.
-export function Surface({ children, style, accent, tone = "default", flush }: Props) {
+export function Surface({
+  children,
+  style,
+  accent,
+  tone = "default",
+  flush,
+}: Props) {
   return (
     <View
       style={[
         s.wrap,
-        { backgroundColor: tone === "alt" ? colors.surfaceAlt : colors.surface },
+        {
+          backgroundColor: tone === "alt" ? colors.surfaceAlt : colors.surface,
+        },
         accent ? { borderLeftColor: accent, borderLeftWidth: 3 } : null,
         style,
-      ]}>
+      ]}
+    >
       <View style={flush ? s.flush : s.content}>{children}</View>
     </View>
   );

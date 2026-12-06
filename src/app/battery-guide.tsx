@@ -19,7 +19,8 @@ export default function BatteryGuide() {
       contentContainerStyle={{
         gap: 12,
         paddingBottom: insets.bottom + 24,
-      }}>
+      }}
+    >
       <Card>
         <Text style={s.text}>Evita que el sistema detenga el conteo</Text>
         <Muted>

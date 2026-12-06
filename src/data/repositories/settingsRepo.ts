@@ -21,6 +21,8 @@ export type AppSettings = {
   bmsLastReading: StoredBattery | null;
   /** Número total de barras del tablero de la batería (4, 5, …). */
   batteryBars: number;
+  /** Marca de tiempo del último aviso de movimiento detectado (o null). */
+  motionPromptAt: number | null;
 };
 const DEFAULTS: AppSettings = {
   rangeKm: 60,
@@ -37,6 +39,7 @@ const DEFAULTS: AppSettings = {
   bmsDeviceName: null,
   bmsUseForRange: false,
   bmsLastReading: null,
+  motionPromptAt: null,
 };
 
 export async function getSettings(): Promise<AppSettings> {

@@ -25,11 +25,14 @@ export const Btn = ({
   label,
   onPress,
   kind = "primary",
+  size = "md",
 }: {
   label: string;
   onPress: () => void;
   kind?: "primary" | "danger" | "ghost" | "soft";
+  size?: "md" | "sm";
 }) => {
+  const small = size === "sm";
   if (kind === "ghost" || kind === "soft") {
     return (
       <Pressable
@@ -39,11 +42,12 @@ export const Btn = ({
         android_ripple={{ color: "rgba(255,255,255,0.10)" }}
         style={({ pressed }) => [
           s.btnBase,
+          small && s.btnBaseSm,
           kind === "soft" ? s.soft : s.ghost,
           pressed ? s.neuIn : s.neuOut,
         ]}
       >
-        <Text style={s.btnText}>{label}</Text>
+        <Text style={[s.btnText, small && s.btnTextSm]}>{label}</Text>
       </Pressable>
     );
   }
@@ -64,9 +68,9 @@ export const Btn = ({
             }
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={s.btn}
+            style={[s.btn, small && s.btnSm]}
           >
-            <Text style={s.btnText}>{label}</Text>
+            <Text style={[s.btnText, small && s.btnTextSm]}>{label}</Text>
           </LinearGradient>
           {pressed ? <View pointerEvents="none" style={s.btnInset} /> : null}
         </>
@@ -82,13 +86,15 @@ export const Muted = ({ children }: { children: React.ReactNode }) => (
 export const StatTile = ({
   label,
   value,
+  size = "md",
 }: {
   label: string;
   value: string;
+  size?: "md" | "sm";
 }) => (
   <Surface>
     <Text style={s.muted}>{label}</Text>
-    <Text style={s.big}>{value}</Text>
+    <Text style={size === "sm" ? s.bigSm : s.big}>{value}</Text>
   </Surface>
 );
 
@@ -165,6 +171,7 @@ export const s = StyleSheet.create({
     alignItems: "center",
     overflow: "hidden",
   },
+  btnSm: { paddingVertical: 11, paddingHorizontal: space.sm },
   // Al pulsar, el primario se "hunde": sombra interior sobre el degradado.
   btnInset: {
     position: "absolute",
@@ -182,6 +189,7 @@ export const s = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: "center",
   },
+  btnBaseSm: { paddingVertical: 11, paddingHorizontal: space.sm },
   soft: {
     backgroundColor: colors.control,
     borderColor: colors.surfaceBorder,
@@ -197,6 +205,7 @@ export const s = StyleSheet.create({
   neuIn: { boxShadow: neu.in },
   neuInSm: { boxShadow: neu.inSm },
   btnText: { color: "#fff", fontSize: type.label, fontWeight: "700" },
+  btnTextSm: { fontSize: type.small },
   iconBtn: {
     width: 40,
     height: 40,
@@ -224,6 +233,7 @@ export const s = StyleSheet.create({
     marginTop: space.sm,
   },
   big: { color: colors.text, fontSize: type.big, fontWeight: "800" },
+  bigSm: { color: colors.text, fontSize: type.title, fontWeight: "800" },
   text: { color: colors.text, fontSize: type.body },
   chip: {
     borderWidth: 1,

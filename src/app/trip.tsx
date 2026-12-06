@@ -33,11 +33,26 @@ export default function Trip() {
   }, []);
 
   const doStop = async () => {
-    await stopTracking();
-    await endTrip();
-    // Con la detección automática activa, se vuelve a vigilar tras cerrar el viaje.
-    if (set?.autoTrip) await startWatch();
-    await scheduleIdleReminder(set?.idleDays ?? 14);
+    // Cerrar el viaje es lo esencial y va primero: si falla, se avisa.
+    try {
+      await endTrip();
+    } catch (e) {
+      Alert.alert(
+        "No se pudo terminar el viaje",
+        e instanceof Error ? e.message : String(e),
+      );
+      return;
+    }
+    // El resto es best-effort: un fallo de ubicación o notificaciones no debe
+    // dejar el viaje abierto.
+    try {
+      await stopTracking();
+      // Con la detección automática activa, se vuelve a vigilar tras cerrar el viaje.
+      if (set?.autoTrip) await startWatch();
+      await scheduleIdleReminder(set?.idleDays ?? 14);
+    } catch {
+      /* el viaje ya quedó cerrado */
+    }
     refresh();
     router.replace("/");
   };

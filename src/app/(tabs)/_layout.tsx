@@ -37,7 +37,8 @@ export default function TabsLayout() {
           borderTopColor: colors.glassBorder,
         },
         sceneStyle: { backgroundColor: "transparent" },
-      }}>
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{

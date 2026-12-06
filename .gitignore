@@ -4,3 +4,6 @@ dist/
 android/
 ios/
 *.log
+
+# release artifacts (APK se adjunta a GitHub Releases, no al repo)
+release/

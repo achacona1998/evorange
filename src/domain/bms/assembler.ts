@@ -1,4 +1,4 @@
-import { FRAME_START, responseLength, verifyResponse } from './frame';
+import { FRAME_START, responseLength, verifyResponse } from "./frame";
 
 /**
  * Reensambla tramas RX a partir de notificaciones BLE fragmentadas por el MTU.

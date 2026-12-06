@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View, Alert, ScrollView, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { Btn, Card, Muted, StatTile, s } from "@/ui/components";
@@ -16,6 +16,7 @@ import {
   startTrip,
   endTrip,
 } from "@/data/repositories/chargeRepo";
+import { saveSetting } from "@/data/repositories/settingsRepo";
 import {
   startTracking,
   startWatch,
@@ -31,8 +32,23 @@ export default function Home() {
   const bat = useBattery();
   const refresh = useRefresh();
 
+  // Reloj para evaluar la vigencia del aviso de movimiento sin romper la
+  // pureza del render (mismo patrón que la pantalla de viaje).
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Aviso de movimiento detectado por la vigilancia (sin viaje en curso).
+  const motionDetected =
+    !trip &&
+    set?.motionPromptAt != null &&
+    now - set.motionPromptAt < 30 * 60_000;
+
   const onStart = async () => {
     try {
+      await saveSetting("motionPromptAt", null); // el usuario ya decidió iniciar
       await startTrip();
       await startTracking();
       refresh();
@@ -54,12 +70,27 @@ export default function Home() {
         {
           text: "Sí, reiniciar",
           onPress: async () => {
-            await stopTracking();
-            await endTrip();
-            await markFullCharge();
-            // Con la detección automática activa, se sigue vigilando tras la carga.
-            if (set?.autoTrip) await startWatch();
-            await scheduleIdleReminder(set?.idleDays ?? 14);
+            // Cerrar el viaje y reiniciar la carga son lo esencial y van
+            // primero: si fallan, se avisa.
+            try {
+              await endTrip();
+              await markFullCharge();
+            } catch (e) {
+              Alert.alert(
+                "No se pudo reiniciar",
+                e instanceof Error ? e.message : String(e),
+              );
+              return;
+            }
+            // El seguimiento es best-effort.
+            try {
+              await stopTracking();
+              // Con la detección automática activa, se sigue vigilando tras la carga.
+              if (set?.autoTrip) await startWatch();
+              await scheduleIdleReminder(set?.idleDays ?? 14);
+            } catch {
+              /* la carga ya quedó registrada */
+            }
             refresh();
           },
         },
@@ -90,15 +121,21 @@ export default function Home() {
       <View style={h.metrics}>
         <View style={h.metricItem}>
           <StatTile
+            size="sm"
             label="Recorridos"
             value={r ? `${r.km.toFixed(1)} km` : "--"}
           />
         </View>
         <View style={h.metricItem}>
           {bat.enabled && bat.last ? (
-            <StatTile label="Batería (BMS)" value={`${bat.last.soc}%`} />
+            <StatTile
+              size="sm"
+              label="Batería (BMS)"
+              value={`${bat.last.soc}%`}
+            />
           ) : (
             <StatTile
+              size="sm"
               label="Autonomía útil"
               value={r ? `${r.usable.toFixed(1)} km` : "--"}
             />
@@ -121,6 +158,16 @@ export default function Home() {
         </Card>
       ) : null}
 
+      {/* Aviso de la vigilancia: no inicia el viaje, solo invita a hacerlo. */}
+      {motionDetected ? (
+        <Card>
+          <Muted>
+            Se detectó movimiento hace un momento. Pulsa «Iniciar viaje» para
+            empezar a registrar el recorrido.
+          </Muted>
+        </Card>
+      ) : null}
+
       {/* Jerarquía de acciones: 1 primaria + 3 secundarias. */}
       {trip ? (
         <Btn label="Ver viaje en curso" onPress={() => router.push("/trip")} />
@@ -129,12 +176,18 @@ export default function Home() {
       )}
       <View style={h.actions}>
         <View style={h.actionItem}>
-          <Btn label="Carga completa" kind="soft" onPress={onCharge} />
+          <Btn
+            label="Carga completa"
+            kind="soft"
+            size="sm"
+            onPress={onCharge}
+          />
         </View>
         <View style={h.actionItem}>
           <Btn
             label="Calibrar"
             kind="soft"
+            size="sm"
             onPress={() => router.push("/calibrate")}
           />
         </View>
@@ -142,6 +195,7 @@ export default function Home() {
           <Btn
             label="Mantenimiento"
             kind="soft"
+            size="sm"
             onPress={() => router.push("/maintenance")}
           />
         </View>

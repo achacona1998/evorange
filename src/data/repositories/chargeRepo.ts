@@ -39,6 +39,8 @@ export const getTrip = (id: number) =>
   db.query.trips.findFirst({ where: eq(trips.id, id) });
 
 export async function startTrip() {
+  // Evita duplicar un viaje si ya hay uno abierto (p. ej. reapertura de la app).
+  if (await getActiveTrip()) return;
   let c = await getOpenCharge();
   if (!c) {
     await markFullCharge();

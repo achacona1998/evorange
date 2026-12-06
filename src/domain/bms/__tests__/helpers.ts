@@ -1,9 +1,22 @@
-import { FRAME_END, FRAME_START, jbdChecksum } from '../frame';
+import { FRAME_END, FRAME_START, jbdChecksum } from "../frame";
 
 /** Construye una trama RX válida del BMS a partir de un registro y su payload. */
-export const buildResponse = (reg: number, payload: number[], status = 0): number[] => {
+export const buildResponse = (
+  reg: number,
+  payload: number[],
+  status = 0,
+): number[] => {
   const csum = jbdChecksum([status, payload.length, ...payload]);
-  return [FRAME_START, reg, status, payload.length, ...payload, (csum >> 8) & 0xff, csum & 0xff, FRAME_END];
+  return [
+    FRAME_START,
+    reg,
+    status,
+    payload.length,
+    ...payload,
+    (csum >> 8) & 0xff,
+    csum & 0xff,
+    FRAME_END,
+  ];
 };
 
 export const writeU16 = (buf: number[], i: number, v: number): void => {
