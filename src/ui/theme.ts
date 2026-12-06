@@ -14,6 +14,9 @@ export const colors = {
   surface: "#141d2b",
   surfaceAlt: "#18222f",
   surfaceBorder: "rgba(255,255,255,0.09)",
+  // Superficie de controles (botones neumórficos): un tono por encima de las
+  // tarjetas para que el relieve no se funda con el contenedor.
+  control: "#1c2736",
   track: "rgba(255,255,255,0.10)",
 
   // Texto
@@ -35,15 +38,25 @@ export const colors = {
 export const radius = { sm: 12, md: 16, lg: 22 };
 export const space = { xs: 6, sm: 10, md: 16, lg: 24 };
 
+// Escala tipográfica centralizada: evita números de fuente sueltos por la app.
+export const type = {
+  hero: 54, // número gigante del anillo
+  big: 40, // número destacado
+  label: 18, // texto de botones
+  body: 16, // texto principal
+  small: 14, // secundario
+  caption: 13, // etiquetas de sección
+};
+
 // Neumorfismo. En la New Architecture (RN 0.88) `boxShadow` admite doble sombra
 // e `inset`, por lo que el relieve funciona en Android e iOS.
 export const neu = {
   // Relieve hacia fuera (elemento "elevado").
-  out: "6px 6px 14px rgba(0,0,0,0.55), -4px -4px 10px rgba(255,255,255,0.05)",
-  outSm: "3px 3px 7px rgba(0,0,0,0.50), -2px -2px 5px rgba(255,255,255,0.05)",
+  out: "6px 6px 14px rgba(0,0,0,0.55), -4px -4px 10px rgba(255,255,255,0.10)",
+  outSm: "3px 3px 7px rgba(0,0,0,0.50), -2px -2px 5px rgba(255,255,255,0.09)",
   // Relieve hacia dentro (elemento "pulsado").
-  in: "inset 4px 4px 9px rgba(0,0,0,0.60), inset -3px -3px 8px rgba(255,255,255,0.06)",
-  inSm: "inset 2px 2px 5px rgba(0,0,0,0.60), inset -2px -2px 4px rgba(255,255,255,0.06)",
+  in: "inset 4px 4px 9px rgba(0,0,0,0.60), inset -3px -3px 8px rgba(255,255,255,0.12)",
+  inSm: "inset 2px 2px 5px rgba(0,0,0,0.60), inset -2px -2px 4px rgba(255,255,255,0.12)",
 };
 
 export const levelColor = (pct: number) =>

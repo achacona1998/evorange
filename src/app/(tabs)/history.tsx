@@ -139,6 +139,8 @@ export default function History() {
         }
         renderItem={({ item }) => (
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Viaje de ${item.distanceKm.toFixed(2)} km, ${d(item.startedAt)}`}
             onPress={() =>
               router.push({
                 pathname: "/trip-edit",

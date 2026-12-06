@@ -1,5 +1,14 @@
 import React, { useState } from "react";
-import { ScrollView, Text, TextInput, Switch, View, Alert } from "react-native";
+import {
+  ScrollView,
+  Text,
+  TextInput,
+  Switch,
+  View,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+} from "react-native";
 import { router } from "expo-router";
 import { Btn, Card, Muted, s } from "@/ui/components";
 import { colors } from "@/ui/theme";
@@ -102,121 +111,135 @@ export default function Settings() {
     borderColor: colors.glassBorder,
   };
   return (
-    <ScrollView
-      style={s.screen}
-      contentContainerStyle={{
-        gap: 12,
-        paddingBottom: 40,
-      }}>
-      <Card>
-        <Text style={s.text}>Autonomía inicial (km)</Text>
-        <TextInput
-          value={range}
-          onChangeText={setRange}
-          keyboardType="numeric"
-          style={input}
-        />
-        <Text style={s.text}>Reserva de seguridad (%)</Text>
-        <TextInput
-          value={reserve}
-          onChangeText={setReserve}
-          keyboardType="numeric"
-          style={input}
-        />
-        <Text style={s.text}>Aviso de inactividad (días, 0 = desactivado)</Text>
-        <TextInput
-          value={idle}
-          onChangeText={setIdle}
-          keyboardType="numeric"
-          style={input}
-        />
-        <Btn label="Guardar" onPress={save} />
-        <Muted>
-          Empieza con un valor conservador y deja que la calibración lo ajuste.
-        </Muted>
-      </Card>
-      <Card>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}>
-          <Text style={s.text}>Detección automática de viaje</Text>
-          <Switch value={autoTrip} onValueChange={setAutoTrip} />
-        </View>
-        <Muted>
-          Arranca el viaje solo al detectar movimiento y lo cierra tras la
-          inactividad. Consume más batería porque exige ubicación siempre
-          activa.
-        </Muted>
-        <Text style={s.text}>Velocidad para arrancar (km/h)</Text>
-        <TextInput
-          value={autoSpeed}
-          onChangeText={setAutoSpeed}
-          keyboardType="numeric"
-          style={input}
-        />
-        <Text style={s.text}>Distancia para arrancar (m)</Text>
-        <TextInput
-          value={autoDist}
-          onChangeText={setAutoDist}
-          keyboardType="numeric"
-          style={input}
-        />
-        <Text style={s.text}>Minutos en reposo para cerrar</Text>
-        <TextInput
-          value={autoStop}
-          onChangeText={setAutoStop}
-          keyboardType="numeric"
-          style={input}
-        />
-        <Muted>
-          Estos valores se guardan con el botón «Guardar» de arriba.
-        </Muted>
-      </Card>
-      <Card>
-        <Text style={s.text}>Batería (BMS)</Text>
-        <Muted>
-          {bat.enabled
-            ? bat.deviceName
-              ? "Vinculada: " + bat.deviceName
-              : "Activada, sin dispositivo vinculado."
-            : bat.deviceId
-              ? "Vinculada pero desactivada."
-              : "Lectura por Bluetooth desactivada."}
-        </Muted>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <ScrollView
+        style={s.screen}
+        contentContainerStyle={{
+          gap: 12,
+          paddingBottom: 40,
+        }}
+      >
+        <Card>
+          <Text style={s.text}>Autonomía inicial (km)</Text>
+          <TextInput
+            value={range}
+            onChangeText={setRange}
+            keyboardType="numeric"
+            style={input}
+          />
+          <Text style={s.text}>Reserva de seguridad (%)</Text>
+          <TextInput
+            value={reserve}
+            onChangeText={setReserve}
+            keyboardType="numeric"
+            style={input}
+          />
+          <Text style={s.text}>
+            Aviso de inactividad (días, 0 = desactivado)
+          </Text>
+          <TextInput
+            value={idle}
+            onChangeText={setIdle}
+            keyboardType="numeric"
+            style={input}
+          />
+          <Btn label="Guardar" onPress={save} />
+          <Muted>
+            Empieza con un valor conservador y deja que la calibración lo
+            ajuste.
+          </Muted>
+        </Card>
+        <Card>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <Text style={s.text}>Detección automática de viaje</Text>
+            <Switch value={autoTrip} onValueChange={setAutoTrip} />
+          </View>
+          <Muted>
+            Arranca el viaje solo al detectar movimiento y lo cierra tras la
+            inactividad. Consume más batería porque exige ubicación siempre
+            activa.
+          </Muted>
+          <Text style={s.text}>Velocidad para arrancar (km/h)</Text>
+          <TextInput
+            value={autoSpeed}
+            onChangeText={setAutoSpeed}
+            keyboardType="numeric"
+            style={input}
+          />
+          <Text style={s.text}>Distancia para arrancar (m)</Text>
+          <TextInput
+            value={autoDist}
+            onChangeText={setAutoDist}
+            keyboardType="numeric"
+            style={input}
+          />
+          <Text style={s.text}>Minutos en reposo para cerrar</Text>
+          <TextInput
+            value={autoStop}
+            onChangeText={setAutoStop}
+            keyboardType="numeric"
+            style={input}
+          />
+          <Muted>
+            Estos valores se guardan con el botón «Guardar» de arriba.
+          </Muted>
+        </Card>
+        <Card>
+          <Text style={s.text}>Batería (BMS)</Text>
+          <Muted>
+            {bat.enabled
+              ? bat.deviceName
+                ? "Vinculada: " + bat.deviceName
+                : "Activada, sin dispositivo vinculado."
+              : bat.deviceId
+                ? "Vinculada pero desactivada."
+                : "Lectura por Bluetooth desactivada."}
+          </Muted>
+          <Btn
+            label="Gestionar batería (BMS)"
+            kind="ghost"
+            onPress={() => router.push("/bms")}
+          />
+        </Card>
+        <Text style={s.sectionTitle}>Datos y respaldo</Text>
+        <Btn label="Exportar viajes a CSV" kind="ghost" onPress={exportCsv} />
         <Btn
-          label="Gestionar batería (BMS)"
+          label="Exportar cargas a CSV"
           kind="ghost"
-          onPress={() => router.push("/bms")}
+          onPress={exportChargesCsv}
         />
-      </Card>
-      <Text style={s.sectionTitle}>Datos y respaldo</Text>
-      <Btn label="Exportar viajes a CSV" kind="ghost" onPress={exportCsv} />
-      <Btn
-        label="Exportar cargas a CSV"
-        kind="ghost"
-        onPress={exportChargesCsv}
-      />
-      <Btn label="Crear respaldo (JSON)" kind="ghost" onPress={exportBackup} />
-      <Btn label="Importar respaldo" kind="ghost" onPress={restore} />
-      <Text style={s.sectionTitle}>Sistema</Text>
-      <Btn
-        label="Permisos de ubicación"
-        kind="ghost"
-        onPress={() => router.push("/permissions")}
-      />
-      <Btn
-        label="Evitar que el sistema cierre la app"
-        kind="ghost"
-        onPress={() => router.push("/battery-guide")}
-      />
-      <Btn
-        label="Diagnóstico"
-        kind="ghost"
-        onPress={() => router.push("/debug")}
-      />
-    </ScrollView>
+        <Btn
+          label="Crear respaldo (JSON)"
+          kind="ghost"
+          onPress={exportBackup}
+        />
+        <Btn label="Importar respaldo" kind="ghost" onPress={restore} />
+        <Text style={s.sectionTitle}>Sistema</Text>
+        <Btn
+          label="Permisos de ubicación"
+          kind="ghost"
+          onPress={() => router.push("/permissions")}
+        />
+        <Btn
+          label="Evitar que el sistema cierre la app"
+          kind="ghost"
+          onPress={() => router.push("/battery-guide")}
+        />
+        <Btn
+          label="Diagnóstico"
+          kind="ghost"
+          onPress={() => router.push("/debug")}
+        />
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

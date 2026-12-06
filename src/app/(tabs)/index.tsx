@@ -37,11 +37,12 @@ export default function Home() {
       await startTracking();
       refresh();
       router.push("/trip");
-    } catch (e: any) {
+    } catch (e) {
       await endTrip(); // no dejar un viaje abierto si falló el permiso
       refresh();
-      if (String(e.message).startsWith("PERMISO")) router.push("/permissions");
-      else Alert.alert("Error", String(e.message));
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.startsWith("PERMISO")) router.push("/permissions");
+      else Alert.alert("Error", msg);
     }
   };
   const onCharge = () =>

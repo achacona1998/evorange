@@ -1,8 +1,8 @@
 import React from "react";
-import { View } from "react-native";
+import { View, ScrollView } from "react-native";
 import { Card, EmptyState, Muted, StatTile, s } from "@/ui/components";
 import { Skeleton } from "@/ui/Skeleton";
-import { colors } from "@/ui/theme";
+import { colors, space } from "@/ui/theme";
 import { useCalibrations, useCharges, useTrips } from "@/state/queries";
 
 export default function Stats() {
@@ -44,7 +44,10 @@ export default function Stats() {
   }
 
   return (
-    <View style={s.screen}>
+    <ScrollView
+      style={s.screen}
+      contentContainerStyle={{ gap: space.sm, paddingBottom: 40 }}
+    >
       <StatTile
         label={"Promedio de km por carga (últimas " + closed.length + ")"}
         value={avg.toFixed(1) + " km"}
@@ -61,7 +64,8 @@ export default function Stats() {
             alignItems: "flex-end",
             height: 140,
             gap: 6,
-          }}>
+          }}
+        >
           {closed.map((c) => (
             <View
               key={c.id}
@@ -84,7 +88,8 @@ export default function Stats() {
               alignItems: "flex-end",
               height: 120,
               gap: 8,
-            }}>
+            }}
+          >
             {trend.map((c) => (
               <View key={c.id} style={{ flex: 1, alignItems: "center" }}>
                 <View
@@ -106,6 +111,6 @@ export default function Stats() {
       ) : (
         <EmptyState text="Aún no hay calibraciones registradas." />
       )}
-    </View>
+    </ScrollView>
   );
 }

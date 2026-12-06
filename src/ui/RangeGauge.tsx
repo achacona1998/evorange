@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import Svg, { Circle } from "react-native-svg";
-import { colors, levelColor } from "./theme";
+import { colors, levelColor, type } from "./theme";
 
 // Anillo radial del héroe: representa la autonomía restante y se colorea según
 // el nivel (verde → ámbar → rojo). `left` son los km restantes y `usable` la
@@ -30,7 +30,16 @@ export function RangeGauge({
   const offset = c * (1 - remaining);
 
   return (
-    <View style={[s.wrap, { width: size, height: size }]}>
+    <View
+      style={[s.wrap, { width: size, height: size }]}
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={
+        hasData
+          ? `${(left as number).toFixed(1)} km restantes`
+          : "Sin datos de autonomía"
+      }
+    >
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Circle
           cx={size / 2}
@@ -63,6 +72,11 @@ export function RangeGauge({
 
 const s = StyleSheet.create({
   wrap: { alignItems: "center", justifyContent: "center" },
-  value: { color: colors.text, fontSize: 54, fontWeight: "800", lineHeight: 58 },
-  label: { color: colors.muted, fontSize: 14, marginTop: 2 },
+  value: {
+    color: colors.text,
+    fontSize: type.hero,
+    fontWeight: "800",
+    lineHeight: type.hero + 4,
+  },
+  label: { color: colors.muted, fontSize: type.small, marginTop: 2 },
 });

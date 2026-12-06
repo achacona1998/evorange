@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TextInput, Alert } from "react-native";
+import {
+  View,
+  Text,
+  TextInput,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+} from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Btn, Card, Muted, s } from "@/ui/components";
@@ -60,26 +67,31 @@ export default function TripEdit() {
     ]);
   };
   return (
-    <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>
-      <Card>
-        <Text style={s.text}>Distancia del viaje (km)</Text>
-        <TextInput
-          value={km}
-          onChangeText={setKm}
-          keyboardType="decimal-pad"
-          style={{
-            color: colors.text,
-            fontSize: 22,
-            borderBottomWidth: 1,
-            borderColor: colors.glassBorder,
-          }}
-        />
-        <Muted>
-          Al guardar, el total de km de la carga se ajusta con la diferencia.
-        </Muted>
-      </Card>
-      <Btn label="Guardar" onPress={save} />
-      <Btn label="Borrar viaje" kind="danger" onPress={del} />
-    </View>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>
+        <Card>
+          <Text style={s.text}>Distancia del viaje (km)</Text>
+          <TextInput
+            value={km}
+            onChangeText={setKm}
+            keyboardType="decimal-pad"
+            style={{
+              color: colors.text,
+              fontSize: 22,
+              borderBottomWidth: 1,
+              borderColor: colors.glassBorder,
+            }}
+          />
+          <Muted>
+            Al guardar, el total de km de la carga se ajusta con la diferencia.
+          </Muted>
+        </Card>
+        <Btn label="Guardar" onPress={save} />
+        <Btn label="Borrar viaje" kind="danger" onPress={del} />
+      </View>
+    </KeyboardAvoidingView>
   );
 }
