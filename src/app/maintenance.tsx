@@ -41,8 +41,7 @@ export default function Maintenance() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+      behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>
         <Muted>Odómetro total registrado: {odo.toFixed(1)} km</Muted>
         <FlatList
