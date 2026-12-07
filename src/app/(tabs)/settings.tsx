@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ScrollView,
   Text,
@@ -162,8 +162,23 @@ export default function Settings() {
     borderBottomWidth: 1,
     borderColor: colors.glassBorder,
   };
+  // Reloj para evaluar el silencio de avisos sin llamar a Date.now() en render.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
   // Campos dependientes del switch de detección automática.
   const dim = { opacity: 0.5 };
+  // Aviso de movimiento silenciado temporalmente.
+  const mutedUntil = set?.motionMutedUntil ?? null;
+  const muted = mutedUntil != null && now < mutedUntil;
+  const fmtTime = (ts: number) => {
+    const d = new Date(ts);
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    return hh + ":" + mm;
+  };
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
@@ -264,6 +279,35 @@ export default function Settings() {
             Activa la detección para editar estos valores. Se guardan con el
             botón «Guardar» de abajo.
           </Muted>
+          {muted ? (
+            <>
+              <Muted>
+                Avisos silenciados hasta las {fmtTime(mutedUntil ?? 0)}.
+              </Muted>
+              <Btn
+                label="Reactivar avisos"
+                kind="ghost"
+                onPress={async () => {
+                  await saveSetting("motionMutedUntil", null);
+                  refresh();
+                  show({ message: "Avisos reactivados" });
+                }}
+              />
+            </>
+          ) : (
+            <Btn
+              label="Silenciar avisos 8 h"
+              kind="ghost"
+              onPress={async () => {
+                await saveSetting(
+                  "motionMutedUntil",
+                  Date.now() + 8 * 3600_000,
+                );
+                refresh();
+                show({ message: "Avisos silenciados 8 h" });
+              }}
+            />
+          )}
         </Card>
         <Card>
           <Text style={s.text}>Batería (BMS)</Text>

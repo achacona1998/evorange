@@ -8,8 +8,10 @@ import { remainingKm, usableRange } from "@/domain/range";
 import {
   defaultMotion,
   hasStartedMotion,
+  nextMotionStreak,
   nextStillSince,
   shouldAutoStop,
+  shouldPromptMotion,
 } from "@/domain/motion";
 import { getSettings, saveSetting } from "@/data/repositories/settingsRepo";
 import { endTrip } from "@/data/repositories/chargeRepo";
@@ -18,6 +20,8 @@ import { notifyMotion, notifyThreshold } from "../notifications";
 let last: Fix | null = null;
 let stillSince: number | null = null;
 let stillLoaded = false;
+let motionStreak: number | null = null;
+let motionLoaded = false;
 
 // CORRECCION: el último punto se persiste para sobrevivir al reinicio del proceso.
 async function loadLast(): Promise<Fix | null> {
@@ -40,14 +44,33 @@ async function loadStillSince(): Promise<number | null> {
   return stillSince;
 }
 
+// CORRECCION: la racha de movimiento también se persiste para no perderla si el
+// proceso se reinicia entre lotes de puntos.
+async function loadMotionStreak(): Promise<number> {
+  if (motionLoaded) return motionStreak ?? 0;
+  const r = await db
+    .select()
+    .from(settings)
+    .where(eq(settings.key, "motionStreak"));
+  motionStreak = r[0] ? (JSON.parse(r[0].value) as number) : 0;
+  motionLoaded = true;
+  return motionStreak;
+}
+
 // Aviso de movimiento: no arranca el viaje solo, solo notifica. Hay un
-// enfriamiento para no repetir la notificación en cada lote de puntos.
+// enfriamiento para no repetir la notificación en cada lote de puntos y un
+// silencio temporal configurable desde Ajustes.
 const MOTION_PROMPT_COOLDOWN_MS = 10 * 60_000;
-async function promptMotion(lastAt: number | null) {
+async function promptMotion(
+  lastAt: number | null,
+  mutedUntil: number | null,
+): Promise<boolean> {
   const now = Date.now();
-  if (lastAt && now - lastAt < MOTION_PROMPT_COOLDOWN_MS) return;
+  if (mutedUntil && now < mutedUntil) return false;
+  if (lastAt && now - lastAt < MOTION_PROMPT_COOLDOWN_MS) return false;
   await saveSetting("motionPromptAt", now);
   await notifyMotion();
+  return true;
 }
 
 export async function ingest(raw: LocationObject[]) {
@@ -57,6 +80,7 @@ export async function ingest(raw: LocationObject[]) {
     startDistanceM: cfg.autoStartDistanceM,
     stopSpeedKmh: defaultMotion.stopSpeedKmh,
     stopMinutes: cfg.autoStopMinutes,
+    promptStreak: defaultMotion.promptStreak,
   };
   let active = await db.query.trips.findFirst({
     where: (t, { isNull }) => isNull(t.endedAt),
@@ -94,8 +118,18 @@ export async function ingest(raw: LocationObject[]) {
   // Modo vigilancia: sin viaje activo solo se avisa al usuario. El viaje nunca
   // se crea solo; siempre lo inicia la persona desde la pantalla de Inicio.
   if (!active) {
-    if (cfg.autoTrip && hasStartedMotion(motionSpeedKmh, add, motionCfg)) {
-      await promptMotion(cfg.motionPromptAt);
+    const moving =
+      cfg.autoTrip && hasStartedMotion(motionSpeedKmh, add, motionCfg);
+    const streak = nextMotionStreak(await loadMotionStreak(), moving);
+    motionStreak = streak;
+    await saveSetting("motionStreak", streak);
+    // Solo se avisa tras varios lotes seguidos con movimiento, y nunca en reposo.
+    if (shouldPromptMotion(streak)) {
+      const sent = await promptMotion(cfg.motionPromptAt, cfg.motionMutedUntil);
+      if (sent) {
+        motionStreak = 0;
+        await saveSetting("motionStreak", 0);
+      }
     }
     last = prev;
     if (prev) await saveSetting("lastFix", prev);
@@ -167,6 +201,9 @@ export async function resetLast() {
   last = null;
   stillSince = null;
   stillLoaded = false;
+  motionStreak = 0;
+  motionLoaded = false;
   await db.delete(settings).where(eq(settings.key, "lastFix"));
   await db.delete(settings).where(eq(settings.key, "stillSince"));
+  await db.delete(settings).where(eq(settings.key, "motionStreak"));
 }
