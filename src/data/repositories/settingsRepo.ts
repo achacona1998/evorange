@@ -23,6 +23,8 @@ export type AppSettings = {
   batteryBars: number;
   /** Marca de tiempo del último aviso de movimiento detectado (o null). */
   motionPromptAt: number | null;
+  /** Indica si el onboarding inicial ya se completó. */
+  onboarded: boolean;
 };
 const DEFAULTS: AppSettings = {
   rangeKm: 60,
@@ -40,6 +42,7 @@ const DEFAULTS: AppSettings = {
   bmsUseForRange: false,
   bmsLastReading: null,
   motionPromptAt: null,
+  onboarded: false,
 };
 
 export async function getSettings(): Promise<AppSettings> {
