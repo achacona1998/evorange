@@ -106,12 +106,25 @@ export const Chip = ({
     android_ripple={{ color: "rgba(255,255,255,0.10)" }}
     style={({ pressed }) => [
       s.chip,
-      active && { borderColor: colors.accent2 },
-      pressed ? s.neuInSm : s.neuOutSm,
+      {
+        borderColor: active ? colors.accent2 : glass.neutral.border,
+        boxShadow: pressed ? neu.inSm : neu.outSm,
+      },
     ]}>
-    <Text style={[s.chipText, active && { color: colors.accent2 }]}>
-      {label}
-    </Text>
+    {({ pressed }) => (
+      <LinearGradient
+        colors={[glass.neutral.tintFrom, glass.neutral.tintTo]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={s.chipInner}>
+        {/* Línea de luz superior del vidrio. */}
+        <View pointerEvents="none" style={s.chipHighlight} />
+        <Text style={[s.chipText, active && { color: colors.accent2 }]}>
+          {label}
+        </Text>
+        {pressed ? <View pointerEvents="none" style={s.chipInset} /> : null}
+      </LinearGradient>
+    )}
   </Pressable>
 );
 
@@ -142,12 +155,27 @@ export const IconButton = ({
     hitSlop={10}
     accessibilityRole="button"
     accessibilityLabel={label}
-    style={({ pressed }) => [s.iconBtn, pressed ? s.neuInSm : s.neuOutSm]}>
-    <SymbolView
-      name={{ ios, android, web: android }}
-      tintColor={color}
-      size={size}
-    />
+    style={({ pressed }) => [
+      s.iconBtn,
+      { boxShadow: pressed ? neu.inSm : neu.outSm },
+    ]}>
+    {({ pressed }) => (
+      <LinearGradient
+        colors={[glass.neutral.tintFrom, glass.neutral.tintTo]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={s.iconBtnInner}>
+        {/* Línea de luz superior del vidrio. */}
+        <View pointerEvents="none" style={s.iconHighlight} />
+        <View pointerEvents="none" style={s.iconVeil} />
+        <SymbolView
+          name={{ ios, android, web: android }}
+          tintColor={color}
+          size={size}
+        />
+        {pressed ? <View pointerEvents="none" style={s.iconInset} /> : null}
+      </LinearGradient>
+    )}
   </Pressable>
 );
 
@@ -198,9 +226,7 @@ export const s = StyleSheet.create({
     boxShadow: neu.in,
   },
   neuOut: { boxShadow: neu.out },
-  neuOutSm: { boxShadow: neu.outSm },
   neuIn: { boxShadow: neu.in },
-  neuInSm: { boxShadow: neu.inSm },
   btnText: { color: "#fff", fontSize: type.label, fontWeight: "700" },
   btnTextSm: { fontSize: type.small },
   iconBtn: {
@@ -209,9 +235,42 @@ export const s = StyleSheet.create({
     borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.surfaceBorder,
+    overflow: "hidden",
+    boxShadow: neu.outSm,
+  },
+  iconBtnInner: {
+    width: "100%",
+    height: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 999,
+  },
+  iconHighlight: {
+    position: "absolute",
+    top: 1,
+    left: 8,
+    right: 8,
+    height: 1,
+    backgroundColor: colors.glassHighlight,
+  },
+  iconVeil: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: veil,
+  },
+  iconInset: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: 999,
+    boxShadow: neu.inSm,
   },
   rowBetween: {
     flexDirection: "row",
@@ -234,11 +293,33 @@ export const s = StyleSheet.create({
   text: { color: colors.text, fontSize: type.body },
   chip: {
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    backgroundColor: colors.control,
+    borderColor: glass.neutral.border,
+    borderRadius: 999,
+    overflow: "hidden",
+    boxShadow: neu.outSm,
+  },
+  chipInner: {
     paddingHorizontal: space.md,
     paddingVertical: space.xs,
     borderRadius: 999,
+    alignItems: "center",
+  },
+  chipHighlight: {
+    position: "absolute",
+    top: 1,
+    left: space.md,
+    right: space.md,
+    height: 1,
+    backgroundColor: colors.glassHighlight,
+  },
+  chipInset: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: 999,
+    boxShadow: neu.inSm,
   },
   chipText: { color: colors.text, fontWeight: "600" },
   // Pulsación: el botón se hunde (relieve reducido + escala leve).
