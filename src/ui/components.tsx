@@ -2,7 +2,7 @@ import React from "react";
 import { Pressable, Text, View, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
-import { colors, neu, radius, space, type } from "./theme";
+import { colors, glass, neu, radius, space, type, veil } from "./theme";
 import { GlassSurface } from "./GlassSurface";
 import { Surface } from "./Surface";
 
@@ -33,47 +33,41 @@ export const Btn = ({
   size?: "md" | "sm";
 }) => {
   const small = size === "sm";
-  if (kind === "ghost" || kind === "soft") {
-    return (
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        android_ripple={{ color: "rgba(255,255,255,0.10)" }}
-        style={({ pressed }) => [
-          s.btnBase,
-          small && s.btnBaseSm,
-          kind === "soft" ? s.soft : s.ghost,
-          pressed ? s.neuIn : s.neuOut,
-        ]}
-      >
-        <Text style={[s.btnText, small && s.btnTextSm]}>{label}</Text>
-      </Pressable>
-    );
-  }
+  // El rol solo define el color del vidrio; el resto es idéntico en todos.
+  const role =
+    kind === "danger"
+      ? glass.danger
+      : kind === "primary"
+        ? glass.primary
+        : glass.neutral;
+  const textColor = kind === "ghost" || kind === "soft" ? colors.text : "#fff";
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [s.btnWrap, pressed && s.pressed]}
-    >
+      android_ripple={{ color: "rgba(255,255,255,0.10)" }}
+      style={({ pressed }) => [
+        s.btnWrap,
+        { borderColor: role.border, boxShadow: pressed ? neu.outSm : neu.out },
+        pressed && s.pressed,
+      ]}>
       {({ pressed }) => (
-        <>
-          <LinearGradient
-            colors={
-              kind === "danger"
-                ? [colors.crit, "#b3403f"]
-                : [colors.accent, colors.accent2]
-            }
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[s.btn, small && s.btnSm]}
-          >
-            <Text style={[s.btnText, small && s.btnTextSm]}>{label}</Text>
-          </LinearGradient>
+        <LinearGradient
+          colors={[role.tintFrom, role.tintTo]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[s.btn, small && s.btnSm]}>
+          {/* Velo interior: asegura el contraste del texto sobre el vidrio. */}
+          <View pointerEvents="none" style={s.btnVeil} />
+          {/* Línea de luz superior del vidrio. */}
+          <View pointerEvents="none" style={s.btnHighlight} />
+          <Text style={[s.btnText, small && s.btnTextSm, { color: textColor }]}>
+            {label}
+          </Text>
+          {/* Al pulsar, el botón se hunde (neumorfismo). */}
           {pressed ? <View pointerEvents="none" style={s.btnInset} /> : null}
-        </>
+        </LinearGradient>
       )}
     </Pressable>
   );
@@ -114,8 +108,7 @@ export const Chip = ({
       s.chip,
       active && { borderColor: colors.accent2 },
       pressed ? s.neuInSm : s.neuOutSm,
-    ]}
-  >
+    ]}>
     <Text style={[s.chipText, active && { color: colors.accent2 }]}>
       {label}
     </Text>
@@ -149,8 +142,7 @@ export const IconButton = ({
     hitSlop={10}
     accessibilityRole="button"
     accessibilityLabel={label}
-    style={({ pressed }) => [s.iconBtn, pressed ? s.neuInSm : s.neuOutSm]}
-  >
+    style={({ pressed }) => [s.iconBtn, pressed ? s.neuInSm : s.neuOutSm]}>
     <SymbolView
       name={{ ios, android, web: android }}
       tintColor={color}
@@ -161,18 +153,41 @@ export const IconButton = ({
 
 export const s = StyleSheet.create({
   screen: { flex: 1, padding: space.md, gap: space.sm },
-  // Primario (degradado): el relieve va en el contenedor; el degradado se
-  // recorta a las esquinas.
-  btnWrap: { borderRadius: radius.md, boxShadow: neu.out },
+  // Botón de vidrio: el relieve va en el contenedor; el vidrio se recorta a las
+  // esquinas. El borde/boxShadow se pasan por rol desde el componente.
+  btnWrap: {
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
+    overflow: "hidden",
+    boxShadow: neu.out,
+  },
   btn: {
     paddingVertical: 18,
     paddingHorizontal: space.lg,
     borderRadius: radius.md,
     alignItems: "center",
-    overflow: "hidden",
   },
   btnSm: { paddingVertical: 11, paddingHorizontal: space.sm },
-  // Al pulsar, el primario se "hunde": sombra interior sobre el degradado.
+  // Línea de luz superior del vidrio.
+  btnHighlight: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: colors.glassHighlight,
+  },
+  // Velo interior: capa oscura translúcida que da contraste al texto.
+  btnVeil: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: veil,
+  },
+  // Al pulsar, el botón se "hunde": sombra interior sobre el vidrio.
   btnInset: {
     position: "absolute",
     top: 0,
@@ -181,24 +196,6 @@ export const s = StyleSheet.create({
     bottom: 0,
     borderRadius: radius.md,
     boxShadow: neu.in,
-  },
-  // Secundarios (neumórficos).
-  btnBase: {
-    paddingVertical: 18,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.md,
-    alignItems: "center",
-  },
-  btnBaseSm: { paddingVertical: 11, paddingHorizontal: space.sm },
-  soft: {
-    backgroundColor: colors.control,
-    borderColor: colors.surfaceBorder,
-    borderWidth: 1,
-  },
-  ghost: {
-    backgroundColor: colors.control,
-    borderColor: colors.glassBorder,
-    borderWidth: 1,
   },
   neuOut: { boxShadow: neu.out },
   neuOutSm: { boxShadow: neu.outSm },
@@ -244,10 +241,9 @@ export const s = StyleSheet.create({
     borderRadius: 999,
   },
   chipText: { color: colors.text, fontWeight: "600" },
-  // Pulsación del botón primario: se hunde (menos relieve + escala leve).
+  // Pulsación: el botón se hunde (relieve reducido + escala leve).
   pressed: {
     opacity: 0.96,
     transform: [{ scale: 0.98 }],
-    boxShadow: neu.outSm,
   },
 });
