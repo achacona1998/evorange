@@ -11,11 +11,14 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Btn, Card, Muted, s } from "@/ui/components";
+import { Btn, Card, Chip, Muted, s } from "@/ui/components";
 import { colors, space } from "@/ui/theme";
 import { useSnackbar } from "@/ui/Snackbar";
 import { useSettings, useRefresh, useBattery } from "@/state/queries";
-import { saveSetting } from "@/data/repositories/settingsRepo";
+import {
+  saveSetting,
+  type MeasureMode,
+} from "@/data/repositories/settingsRepo";
 import {
   exportCsv,
   exportChargesCsv,
@@ -40,6 +43,7 @@ export default function Settings() {
   const [autoSpeed, setAutoSpeed] = useState("6");
   const [autoDist, setAutoDist] = useState("150");
   const [autoStop, setAutoStop] = useState("5");
+  const [measure, setMeasure] = useState<MeasureMode>("gps");
   // Sincroniza el formulario con los ajustes cargados durante el render
   // (patrón recomendado por React en lugar de setState dentro de un efecto).
   const [synced, setSynced] = useState<typeof set>(undefined);
@@ -53,6 +57,7 @@ export default function Settings() {
     setAutoSpeed(String(set.autoStartSpeedKmh));
     setAutoDist(String(set.autoStartDistanceM));
     setAutoStop(String(set.autoStopMinutes));
+    setMeasure(set.measureMode);
   }
 
   const save = async () => {
@@ -83,6 +88,7 @@ export default function Settings() {
     );
     await saveSetting("autoStopMinutes", Math.max(1, Number(autoStop) || 5));
     await saveSetting("autoTrip", autoTrip);
+    await saveSetting("measureMode", measure);
     if (autoTrip) {
       try {
         await enableWatch();
@@ -308,6 +314,26 @@ export default function Settings() {
               }}
             />
           )}
+        </Card>
+        <Card>
+          <Text style={s.text}>Medición de distancia</Text>
+          <Muted>
+            GPS: mide la distancia automáticamente con la ubicación. Manual: tú
+            escribes los km al terminar cada viaje (no usa GPS ni pide
+            permisos).
+          </Muted>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <Chip
+              label="GPS"
+              active={measure === "gps"}
+              onPress={() => setMeasure("gps")}
+            />
+            <Chip
+              label="Manual"
+              active={measure === "manual"}
+              onPress={() => setMeasure("manual")}
+            />
+          </View>
         </Card>
         <Card>
           <Text style={s.text}>Batería (BMS)</Text>

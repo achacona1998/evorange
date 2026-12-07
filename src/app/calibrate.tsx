@@ -127,6 +127,11 @@ export default function Calibrate() {
       ) : (
         <EmptyState text="No hay una carga activa. Inicia un viaje o marca una «Carga completa» para poder calibrar." />
       )}
+      <Btn
+        label="¿Cómo medir mi autonomía real?"
+        kind="ghost"
+        onPress={() => router.push("/range-test")}
+      />
     </ScrollView>
   );
 }

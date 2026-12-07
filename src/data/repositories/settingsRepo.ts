@@ -5,6 +5,9 @@ import type { BasicInfo } from "@/domain/bms/parse";
 /** Última lectura conocida del BMS, con marca de tiempo (no se guarda histórico). */
 export type StoredBattery = BasicInfo & { at: number };
 
+/** Cómo se mide la distancia recorrida de un viaje. */
+export type MeasureMode = "gps" | "manual";
+
 export type AppSettings = {
   rangeKm: number;
   reserve: number;
@@ -29,6 +32,8 @@ export type AppSettings = {
   motionMutedUntil: number | null;
   /** Lotes consecutivos con movimiento real (para el aviso). */
   motionStreak: number;
+  /** Modo de medición de distancia: GPS o entrada manual. */
+  measureMode: MeasureMode;
 };
 const DEFAULTS: AppSettings = {
   rangeKm: 60,
@@ -49,6 +54,7 @@ const DEFAULTS: AppSettings = {
   onboarded: false,
   motionMutedUntil: null,
   motionStreak: 0,
+  measureMode: "gps",
 };
 
 export async function getSettings(): Promise<AppSettings> {

@@ -48,6 +48,12 @@ async function hasPermissions() {
 
 /** Arranque manual de un viaje: pide permisos y usa el perfil de máxima precisión. */
 export async function startTracking() {
+  // Modo manual: la distancia la escribe la persona al cerrar el viaje, así que
+  // no se arranca el GPS ni se piden permisos de ubicación.
+  if ((await getSettings()).measureMode === "manual") {
+    await resetLast();
+    return;
+  }
   await requestPermissions();
   await resetLast();
   await begin(TRIP_OPTIONS);
