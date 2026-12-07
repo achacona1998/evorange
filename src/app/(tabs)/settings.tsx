@@ -24,6 +24,7 @@ import {
 } from "@/data/export/backup";
 import { scheduleIdleReminder } from "@/platform/notifications";
 import { enableWatch, stopWatch } from "@/platform/tracking/service";
+import { resetAll } from "@/data/repositories/resetRepo";
 
 export default function Settings() {
   const insets = useSafeAreaInsets();
@@ -126,6 +127,35 @@ export default function Settings() {
         },
       ],
     );
+  const reset = () =>
+    Alert.alert(
+      "Restablecer app",
+      "Se borrarán TODOS los datos: viajes, cargas, calibraciones, mantenimiento y ajustes. Esto no se puede deshacer.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Continuar",
+          style: "destructive",
+          onPress: () =>
+            Alert.alert(
+              "Confirmar borrado total",
+              "¿Seguro que quieres dejar la app como nueva?",
+              [
+                { text: "Cancelar", style: "cancel" },
+                {
+                  text: "Sí, borrar todo",
+                  style: "destructive",
+                  onPress: async () => {
+                    await resetAll();
+                    refresh();
+                    show({ message: "App restablecida" });
+                  },
+                },
+              ],
+            ),
+        },
+      ],
+    );
   const input = {
     color: colors.text,
     fontSize: 18,
@@ -137,15 +167,13 @@ export default function Settings() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+      behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView
         style={s.screen}
         contentContainerStyle={{
           gap: 12,
           paddingBottom: space.md,
-        }}
-      >
+        }}>
         <Card>
           <Text style={s.text}>Autonomía inicial (km)</Text>
           <TextInput
@@ -192,8 +220,7 @@ export default function Settings() {
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
-            }}
-          >
+            }}>
             <Text style={s.text}>Detección automática de viaje</Text>
             <Switch value={autoTrip} onValueChange={setAutoTrip} />
           </View>
@@ -286,6 +313,12 @@ export default function Settings() {
             onPress={() => router.push("/debug")}
           />
         ) : null}
+        <Text style={s.sectionTitle}>Zona peligrosa</Text>
+        <Muted>
+          Borra todos los datos (viajes, cargas, calibraciones, mantenimiento y
+          ajustes) y deja la app como recién instalada.
+        </Muted>
+        <Btn label="Restablecer app" kind="danger" onPress={reset} />
       </ScrollView>
       {/* Botón único de guardado, fijo al pie de la pantalla. */}
       <View
@@ -296,8 +329,7 @@ export default function Settings() {
           borderTopWidth: 1,
           borderTopColor: colors.glassBorder,
           backgroundColor: colors.bg,
-        }}
-      >
+        }}>
         <Btn label="Guardar" onPress={save} />
       </View>
     </KeyboardAvoidingView>
