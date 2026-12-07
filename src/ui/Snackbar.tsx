@@ -5,9 +5,10 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Animated, Pressable, StyleSheet, Text } from "react-native";
+import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, neu, radius, space } from "./theme";
+import { colors, glass, neu, radius, space } from "./theme";
 
 type Snack = { message: string; actionLabel?: string; onAction?: () => void };
 type Ctx = { show: (s: Snack) => void };
@@ -54,8 +55,7 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
               bottom: insets.bottom + space.md,
               transform: [{ translateY: y }],
             },
-          ]}
-        >
+          ]}>
           <Text style={s.msg} numberOfLines={2}>
             {snack.message}
           </Text>
@@ -68,9 +68,24 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
               hitSlop={8}
               accessibilityRole="button"
               accessibilityLabel={snack.actionLabel}
-              style={({ pressed }) => [s.action, pressed ? s.neuIn : s.neuOut]}
-            >
-              <Text style={s.actionText}>{snack.actionLabel}</Text>
+              style={({ pressed }) => [
+                s.action,
+                { boxShadow: pressed ? neu.inSm : neu.outSm },
+              ]}>
+              {({ pressed }) => (
+                <LinearGradient
+                  colors={[glass.neutral.tintFrom, glass.neutral.tintTo]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={s.actionInner}>
+                  {/* Línea de luz superior del vidrio. */}
+                  <View pointerEvents="none" style={s.actionHighlight} />
+                  <Text style={s.actionText}>{snack.actionLabel}</Text>
+                  {pressed ? (
+                    <View pointerEvents="none" style={s.actionInset} />
+                  ) : null}
+                </LinearGradient>
+              )}
             </Pressable>
           )}
         </Animated.View>
@@ -96,14 +111,34 @@ const s = StyleSheet.create({
   },
   msg: { color: colors.text, flex: 1, fontSize: 14 },
   action: {
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: glass.neutral.border,
+    overflow: "hidden",
+    boxShadow: neu.outSm,
+  },
+  actionInner: {
     paddingHorizontal: space.sm,
     paddingVertical: 6,
     borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    backgroundColor: colors.control,
+    alignItems: "center",
   },
-  neuOut: { boxShadow: neu.outSm },
-  neuIn: { boxShadow: neu.inSm },
+  actionHighlight: {
+    position: "absolute",
+    top: 1,
+    left: space.xs,
+    right: space.xs,
+    height: 1,
+    backgroundColor: colors.glassHighlight,
+  },
+  actionInset: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: radius.sm,
+    boxShadow: neu.inSm,
+  },
   actionText: { color: colors.accent2, fontWeight: "700", fontSize: 14 },
 });
