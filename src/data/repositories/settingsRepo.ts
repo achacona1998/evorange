@@ -1,6 +1,12 @@
 import { db } from "@/data/db/client";
 import { settings } from "@/data/db/schema";
 import type { BasicInfo } from "@/domain/bms/parse";
+import { DEFAULT_STATE, type ModelState } from "@/domain/consumption";
+
+/** Marcha con su velocidad típica. */
+export type Gear = { name: string; speedKmh: number };
+/** Preset de peso rápido. */
+export type WeightPreset = { label: string; kg: number };
 
 /** Última lectura conocida del BMS, con marca de tiempo (no se guarda histórico). */
 export type StoredBattery = BasicInfo & { at: number };
@@ -34,6 +40,30 @@ export type AppSettings = {
   motionStreak: number;
   /** Modo de medición de distancia: GPS o entrada manual. */
   measureMode: MeasureMode;
+  /** Peso del vehículo sin conductor (tara, kg). 0 = desconocido. */
+  vehicleTareKg: number;
+  /** Peso del conductor (kg). */
+  riderKg: number;
+  /** Peso de un pasajero (kg). */
+  paxKg: number;
+  /** Batería: voltaje nominal (V). 0 = desconocido. */
+  batteryVoltage: number;
+  /** Batería: capacidad (Ah). 0 = desconocido. */
+  batteryAh: number;
+  /** Motor: potencia (W). 0 = desconocido. */
+  motorW: number;
+  /** Velocidad máxima del vehículo (km/h). 0 = desconocido. */
+  topSpeedKmh: number;
+  /** Marchas configuradas. */
+  gears: Gear[];
+  /** Presets de peso. */
+  weightPresets: WeightPreset[];
+  /** Índice de la marcha seleccionada en Inicio. */
+  selectedGear: number;
+  /** Índice del peso seleccionado en Inicio. */
+  selectedWeight: number;
+  /** Estado del modelo de autonomía (coeficientes + correcciones). */
+  rangeModel: ModelState;
 };
 const DEFAULTS: AppSettings = {
   rangeKm: 60,
@@ -55,6 +85,26 @@ const DEFAULTS: AppSettings = {
   motionMutedUntil: null,
   motionStreak: 0,
   measureMode: "gps",
+  vehicleTareKg: 0,
+  riderKg: 75,
+  paxKg: 75,
+  batteryVoltage: 0,
+  batteryAh: 0,
+  motorW: 0,
+  topSpeedKmh: 0,
+  gears: [
+    { name: "1ª", speedKmh: 15 },
+    { name: "2ª", speedKmh: 25 },
+    { name: "3ª", speedKmh: 38 },
+  ],
+  weightPresets: [
+    { label: "Solo", kg: 75 },
+    { label: "2 personas", kg: 150 },
+    { label: "Con carga", kg: 190 },
+  ],
+  selectedGear: 0,
+  selectedWeight: 0,
+  rangeModel: DEFAULT_STATE,
 };
 
 export async function getSettings(): Promise<AppSettings> {

@@ -6,7 +6,7 @@ import { charges, trips, settings, maintenance } from "@/data/db/schema";
 
 export async function exportCsv() {
   const all = await db.select().from(trips);
-  const rows = ["carga_id,viaje_id,inicio,fin,km,editado"];
+  const rows = ["carga_id,viaje_id,inicio,fin,km,editado,peso_kg,marcha,bandas"];
   for (const t of all)
     rows.push(
       [
@@ -16,6 +16,9 @@ export async function exportCsv() {
         t.endedAt ? new Date(t.endedAt).toISOString() : "",
         t.distanceKm.toFixed(3),
         t.edited ? 1 : 0,
+        t.weightKg ?? "",
+        t.gear ? `"${t.gear}"` : "",
+        t.speedBands ? `"${t.speedBands.replace(/"/g, '""')}"` : "",
       ].join(","),
     );
   const f = new File(Paths.cache, "evorange.csv");

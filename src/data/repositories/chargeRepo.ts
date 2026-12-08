@@ -48,10 +48,17 @@ export async function startTrip() {
   }
   await db.insert(trips).values({ chargeId: c!.id, startedAt: Date.now() });
 }
-export async function endTrip() {
+/** Cierra el viaje activo, guardando opcionalmente sus condiciones. */
+export async function endTrip(
+  patch?: Partial<{
+    weightKg: number | null;
+    gear: string | null;
+    speedBands: string | null;
+  }>,
+) {
   await db
     .update(trips)
-    .set({ endedAt: Date.now() })
+    .set({ endedAt: Date.now(), ...patch })
     .where(isNull(trips.endedAt));
 }
 
@@ -72,6 +79,14 @@ export async function editTripDistance(id: number, newKm: number) {
     .update(charges)
     .set({ kmTotal: Math.max(0, c.kmTotal + delta) })
     .where(eq(charges.id, c.id));
+}
+
+/** Corrige el peso y la marcha de un viaje ya cerrado. */
+export async function setTripConditions(
+  id: number,
+  patch: { weightKg: number | null; gear: string | null },
+) {
+  await db.update(trips).set(patch).where(eq(trips.id, id));
 }
 
 export async function deleteTrip(id: number) {
@@ -112,6 +127,8 @@ export async function logCalibration(row: {
   kmCycle: number;
   fractionUsed: number;
   rangeResult: number;
+  weightKg?: number | null;
+  gear?: string | null;
 }) {
   await db.insert(calibrations).values(row);
 }

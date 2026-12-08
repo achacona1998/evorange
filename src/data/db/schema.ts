@@ -20,6 +20,9 @@ export const trips = sqliteTable("trips", {
   distanceKm: real("distance_km").notNull().default(0),
   maxSpeedKmh: real("max_speed_kmh").notNull().default(0),
   edited: integer("edited", { mode: "boolean" }).notNull().default(false),
+  weightKg: real("weight_kg"),
+  gear: text("gear"),
+  speedBands: text("speed_bands"),
 });
 
 export const settings = sqliteTable("settings", {
@@ -41,4 +44,6 @@ export const calibrations = sqliteTable("calibrations", {
   kmCycle: real("km_cycle").notNull(),
   fractionUsed: real("fraction_used").notNull(),
   rangeResult: real("range_result").notNull(),
+  weightKg: real("weight_kg"),
+  gear: text("gear"),
 });

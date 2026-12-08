@@ -7,7 +7,9 @@ import {
   listTrips,
 } from "@/data/repositories/chargeRepo";
 import { getSettings } from "@/data/repositories/settingsRepo";
-import { remainingKm, usableRange } from "@/domain/range";
+import type { AppSettings } from "@/data/repositories/settingsRepo";
+import { correctedRange, type Conditions } from "@/domain/consumption";
+import { usableRange } from "@/domain/range";
 
 export const useSettings = () =>
   useQuery({ queryKey: ["settings"], queryFn: getSettings });
@@ -46,16 +48,27 @@ export function useBattery() {
   };
 }
 
+/** Condiciones seleccionadas en Inicio (marcha y peso). */
+export function conditionsFromSettings(s: AppSettings): Conditions {
+  const g = s.gears[s.selectedGear] ?? s.gears[0];
+  const w = s.weightPresets[s.selectedWeight] ?? s.weightPresets[0];
+  return { speedKmh: g?.speedKmh || 25, weightKg: w?.kg || s.riderKg };
+}
+
 export function useRange() {
   const { data: s } = useSettings();
   const { data: c } = useCharge();
   if (!s) return null;
   const km = c?.kmTotal ?? 0;
-  const usable = usableRange(s.rangeKm, s.reserve);
+  const cond = conditionsFromSettings(s);
+  const total = correctedRange(s.rangeModel, cond, s.rangeKm);
+  const usable = usableRange(total, s.reserve);
   return {
     km,
+    total,
     usable,
-    left: remainingKm(s.rangeKm, s.reserve, km),
+    left: Math.max(0, usable - km),
     pct: usable > 0 ? Math.min(1, km / usable) : 1,
+    cond,
   };
 }
