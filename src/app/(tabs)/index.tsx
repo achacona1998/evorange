@@ -108,7 +108,7 @@ export default function Home() {
           <RangeGauge left={r ? r.left : null} usable={r ? r.usable : null} />
           {set ? (
             <Muted>
-              Útil {r ? r.usable.toFixed(1) : "--"} km de{" "}
+              Útil: {r ? r.usable.toFixed(1) : "--"} km de{" "}
               {r ? r.total.toFixed(0) : set.rangeKm} km · reserva{" "}
               {Math.round(set.reserve * 100)} %
             </Muted>

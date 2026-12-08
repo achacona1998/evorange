@@ -1,5 +1,12 @@
-import React from "react";
-import { Pressable, Text, View, StyleSheet } from "react-native";
+import React, { useState } from "react";
+import {
+  Animated,
+  Easing,
+  Pressable,
+  Text,
+  View,
+  StyleSheet,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
 import { colors, glass, neu, radius, space, type, veil } from "./theme";
@@ -179,6 +186,76 @@ export const IconButton = ({
   </Pressable>
 );
 
+// Bloque plegable: cabecera pulsable con título y chevron y contenido con altura
+// animada (misma curva de aceleración que el resto de la UI). Cerrado por
+// defecto para evitar pantallas interminables.
+export const Collapsible = ({
+  title,
+  defaultOpen = false,
+  children,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}) => {
+  const [open, setOpen] = useState(defaultOpen);
+  const [bodyH, setBodyH] = useState(0);
+  const [anim] = useState(() => new Animated.Value(defaultOpen ? 1 : 0));
+  const toggle = () => {
+    const to = open ? 0 : 1;
+    setOpen(!open);
+    Animated.timing(anim, {
+      toValue: to,
+      duration: 280,
+      easing: Easing.bezier(0.22, 1, 0.36, 1),
+      useNativeDriver: false,
+    }).start();
+  };
+  const rotate = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "90deg"],
+  });
+  return (
+    <Surface flush>
+      <Pressable
+        onPress={toggle}
+        android_ripple={{ color: "rgba(255,255,255,0.06)" }}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={title}
+        style={({ pressed }) => [s.colHead, pressed && { opacity: 0.9 }]}>
+        <Text style={s.colTitle}>{title}</Text>
+        <Animated.View style={{ transform: [{ rotate }] }}>
+          <SymbolView
+            name={{
+              ios: "chevron.right",
+              android: "chevron_right",
+              web: "chevron_right",
+            }}
+            tintColor={colors.muted}
+            size={18}
+          />
+        </Animated.View>
+      </Pressable>
+      <Animated.View
+        style={{
+          height: anim.interpolate({
+            inputRange: [0, 1],
+            outputRange: [0, bodyH],
+          }),
+          opacity: anim,
+          overflow: "hidden",
+        }}>
+        <View
+          onLayout={(e) => setBodyH(e.nativeEvent.layout.height)}
+          style={s.colBody}>
+          {children}
+        </View>
+      </Animated.View>
+    </Surface>
+  );
+};
+
 export const s = StyleSheet.create({
   screen: { flex: 1, padding: space.md, gap: space.sm },
   // Botón de vidrio: el relieve va en el contenedor; el vidrio se recorta a las
@@ -322,6 +399,20 @@ export const s = StyleSheet.create({
     boxShadow: neu.inSm,
   },
   chipText: { color: colors.text, fontWeight: "600" },
+  // Cabecera y cuerpo del bloque plegable.
+  colHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: space.sm,
+    padding: space.md,
+  },
+  colTitle: { color: colors.text, fontSize: type.body, fontWeight: "700" },
+  colBody: {
+    paddingHorizontal: space.md,
+    paddingBottom: space.md,
+    gap: space.sm,
+  },
   // Pulsación: el botón se hunde (relieve reducido + escala leve).
   pressed: {
     opacity: 0.96,

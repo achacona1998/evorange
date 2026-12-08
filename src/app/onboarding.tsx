@@ -17,18 +17,19 @@ import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
-import { Btn, Card, Muted, s } from "@/ui/components";
+import { Btn, Card, Chip, Muted, s } from "@/ui/components";
 import { VehicleForm, type VehicleFormValue } from "@/ui/VehicleForm";
 import { colors, space, type } from "@/ui/theme";
 import { saveSetting } from "@/data/repositories/settingsRepo";
+import { resolveParams } from "@/domain/consumption";
 import { enableWatch } from "@/platform/tracking/service";
 import { permissionStatus } from "@/platform/permissions";
 import { scheduleIdleReminder } from "@/platform/notifications";
 import { useRefresh } from "@/state/queries";
 
 // Pasos del asistente: bienvenida, autonomía, reserva, barras, detección,
-// inactividad y permisos.
-const STEPS = 8;
+// medición de distancia, inactividad, vehículo y permisos.
+const STEPS = 9;
 
 const statusLabel = (v: string) =>
   v === "granted" ? "Concedido" : v === "denied" ? "Denegado" : "Sin decidir";
@@ -42,6 +43,7 @@ export default function Onboarding() {
   const [reserve, setReserve] = useState("15");
   const [bars, setBars] = useState("4");
   const [autoTrip, setAutoTrip] = useState(false);
+  const [measure, setMeasure] = useState<"gps" | "manual">("gps");
   const [speed, setSpeed] = useState("6");
   const [dist, setDist] = useState("150");
   const [idle, setIdle] = useState("14");
@@ -110,6 +112,7 @@ export default function Onboarding() {
         const days = Math.max(0, Math.floor(Number(idle) || 0));
         await saveSetting("rangeKm", Number(range.replace(",", ".")));
         await saveSetting("reserve", Number(reserve.replace(",", ".")) / 100);
+        await saveSetting("measureMode", measure);
         await saveSetting(
           "batteryBars",
           Math.max(1, Math.min(12, Math.round(Number(bars) || 4))),
@@ -142,6 +145,17 @@ export default function Onboarding() {
         await saveSetting("topSpeedKmh", vehicle.topSpeedKmh);
         await saveSetting("gears", vehicle.gears);
       }
+      // La autonomía inicial se interpreta válida en las condiciones por defecto
+      // (marcha 1 y peso «Solo», 75 kg): así Inicio muestra ese mismo número y
+      // solo lo escala al cambiar de marcha o de peso. Se fija también al
+      // omitir, para que la estimación no arranque descuadrada.
+      await saveSetting("rangeModel", {
+        ...resolveParams(vehicle.topSpeedKmh, {
+          speedKmh: vehicle.gears[0]?.speedKmh || 25,
+          weightKg: 75,
+        }),
+        corrections: {},
+      });
       await saveSetting("onboarded", true);
       refresh();
       router.replace("/");
@@ -260,6 +274,29 @@ export default function Onboarding() {
       case 5:
         return (
           <Card>
+            <Text style={h.title}>Medición de distancia</Text>
+            <Muted>
+              GPS: mide la distancia automáticamente con la ubicación. Manual:
+              tú escribes los km al terminar cada viaje (no usa GPS ni pide
+              permisos).
+            </Muted>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              <Chip
+                label="GPS"
+                active={measure === "gps"}
+                onPress={() => setMeasure("gps")}
+              />
+              <Chip
+                label="Manual"
+                active={measure === "manual"}
+                onPress={() => setMeasure("manual")}
+              />
+            </View>
+          </Card>
+        );
+      case 6:
+        return (
+          <Card>
             <Text style={h.title}>Aviso de inactividad</Text>
             <Muted>
               Te recordaremos hacer una carga si pasan muchos días sin usar la
@@ -274,7 +311,7 @@ export default function Onboarding() {
             />
           </Card>
         );
-      case 6:
+      case 7:
         return (
           <Card>
             <Text style={h.title}>Tu vehículo</Text>
@@ -289,9 +326,9 @@ export default function Onboarding() {
           <Card>
             <Text style={h.title}>Permisos</Text>
             <Muted>
-              La ubicación se usa solo para sumar los kilómetros; los datos se
-              quedan en tu teléfono. Para contar km con la pantalla apagada
-              Android pide ubicación «todo el tiempo».
+              {measure === "manual"
+                ? "Elegiste el modo Manual: no hace falta GPS ni ubicación. Concede los permisos solo si quieres activar la detección automática de viaje."
+                : "La ubicación se usa solo para sumar los kilómetros; los datos se quedan en tu teléfono. Para contar km con la pantalla apagada Android pide ubicación «todo el tiempo»."}
             </Muted>
             <Text style={s.text}>Ubicación: {statusLabel(perm.fg)}</Text>
             <Text style={s.text}>Segundo plano: {statusLabel(perm.bg)}</Text>
@@ -368,7 +405,7 @@ export default function Onboarding() {
             }}>
             {renderStep()}
           </Animated.View>
-          {step === 6 ? (
+          {step === 7 ? (
             <VehicleForm value={vehicle} onChange={setVehicle} />
           ) : null}
         </ScrollView>
@@ -409,6 +446,8 @@ const h = StyleSheet.create({
     flexGrow: 1,
     justifyContent: "center",
     paddingVertical: space.md,
+    // Separa las tarjetas (p. ej. las del formulario del vehículo).
+    gap: space.sm,
   },
   title: {
     color: colors.text,

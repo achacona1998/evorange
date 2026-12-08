@@ -108,10 +108,6 @@ export default function Root() {
                   name="calibrate"
                   options={{ title: "Calibrar" }}
                 />
-                <Stack.Screen
-                  name="range-test"
-                  options={{ title: "Prueba de autonomía" }}
-                />
                 <Stack.Screen name="bms" options={{ title: "Batería (BMS)" }} />
                 <Stack.Screen
                   name="maintenance"

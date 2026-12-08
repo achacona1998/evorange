@@ -152,7 +152,7 @@ export default function Trip() {
             <Text style={s.text}>Cerrar viaje</Text>
             {manual ? (
               <>
-                <Muted>Km recorridos</Muted>
+                <Muted>Km recorridos (km)</Muted>
                 <TextInput
                   value={manualKm}
                   onChangeText={setManualKm}
@@ -164,7 +164,7 @@ export default function Trip() {
                 />
               </>
             ) : null}
-            <Muted>Peso</Muted>
+            <Muted>Peso (kg)</Muted>
             <View style={h.chips}>
               {(set?.weightPresets ?? []).map((w, i) => (
                 <Chip

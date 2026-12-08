@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Text, TextInput, View } from "react-native";
-import { Card, Muted, s } from "./components";
+import { Btn, Card, IconButton, Muted, s } from "./components";
 import { colors, space } from "./theme";
 import type { Gear } from "@/data/repositories/settingsRepo";
 
@@ -73,6 +73,21 @@ export function VehicleForm({
     setGears(ng);
     emit(f, ng);
   };
+  const addGear = () => {
+    const last = gears[gears.length - 1];
+    const ng: Gear[] = [
+      ...gears,
+      { name: `${gears.length + 1}ª`, speedKmh: (last?.speedKmh ?? 0) + 10 },
+    ];
+    setGears(ng);
+    emit(f, ng);
+  };
+  const removeGear = (i: number) => {
+    if (gears.length <= 1) return;
+    const ng = gears.filter((_, j) => j !== i);
+    setGears(ng);
+    emit(f, ng);
+  };
 
   return (
     <>
@@ -135,7 +150,13 @@ export function VehicleForm({
         <Text style={s.text}>Marchas</Text>
         <Muted>Nombre y velocidad típica de cada marcha.</Muted>
         {gears.map((g, i) => (
-          <View key={i} style={{ flexDirection: "row", gap: space.sm }}>
+          <View
+            key={i}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: space.sm,
+            }}>
             <TextInput
               value={g.name}
               onChangeText={(t) => setGear(i, { name: t })}
@@ -151,8 +172,19 @@ export function VehicleForm({
               placeholder="km/h"
               placeholderTextColor={colors.muted}
             />
+            {gears.length > 1 ? (
+              <IconButton
+                ios="trash"
+                android="delete"
+                label={`Quitar ${g.name || "marcha"}`}
+                onPress={() => removeGear(i)}
+                color={colors.crit}
+                size={18}
+              />
+            ) : null}
           </View>
         ))}
+        <Btn label="Agregar marcha" kind="ghost" size="sm" onPress={addGear} />
       </Card>
     </>
   );

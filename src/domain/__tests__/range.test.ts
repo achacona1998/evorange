@@ -6,8 +6,17 @@ test("autonomía útil con reserva", () =>
 test("km restantes nunca negativos", () =>
   expect(remainingKm(60, 0.15, 80)).toBe(0));
 test("calibración 42 km con 70 % usado", () => {
-  const r = updateRange(60, 42, 0.7, 1);
+  // 42 km en referencia / 0.7 = 60 km → la autonomía se mantiene en 60.
+  const r = updateRange(60, 42, 0.7);
   expect(r).toBeCloseTo(60);
+});
+test("la medición manda cuando la batería casi se agota", () => {
+  // 54 km / 0.9 = 60 km → recupera la autonomía medida, no la inicial.
+  expect(updateRange(60, 54, 0.9)).toBeCloseTo(60);
+});
+test("la medición pesa poco si se usó poca batería", () => {
+  // 30 km / 0.3 = 100 km medidos; peso 0.3 → 0.7·60 + 0.3·100 = 72.
+  expect(updateRange(60, 30, 0.3)).toBeCloseTo(72);
 });
 test("muestra con menos de 20 % se descarta", () =>
   expect(updateRange(60, 5, 0.1)).toBe(60));

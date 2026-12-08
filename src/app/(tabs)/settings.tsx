@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Btn, Card, Chip, Muted, s } from "@/ui/components";
+import { Btn, Card, Chip, Collapsible, Muted, s } from "@/ui/components";
 import { VehicleForm, type VehicleFormValue } from "@/ui/VehicleForm";
 import { colors, space } from "@/ui/theme";
 import { useSnackbar } from "@/ui/Snackbar";
@@ -30,6 +30,7 @@ import {
 import { scheduleIdleReminder } from "@/platform/notifications";
 import { enableWatch, stopWatch } from "@/platform/tracking/service";
 import { resetAll } from "@/data/repositories/resetRepo";
+import { resolveParams } from "@/domain/consumption";
 
 // Documentos legales publicados junto a la landing (GitHub Pages).
 const PRIVACY_URL = "https://achacona1998.github.io/evorange/privacidad.html";
@@ -127,6 +128,30 @@ export default function Settings() {
     await saveSetting("motorW", vehicle.motorW);
     await saveSetting("topSpeedKmh", vehicle.topSpeedKmh);
     await saveSetting("gears", vehicle.gears);
+    // Si se quitaron marchas, la selección de Inicio no puede quedar fuera.
+    if (set) {
+      const gi = Math.min(set.selectedGear, vehicle.gears.length - 1);
+      if (gi !== set.selectedGear)
+        await saveSetting("selectedGear", Math.max(0, gi));
+      // La autonomía inicial se interpreta en las condiciones de referencia. Si
+      // el usuario la cambia, se recalcula la referencia con su selección
+      // actual; si no, se conserva para que los chips de marcha/peso sigan
+      // escalando el total.
+      const ref = {
+        speedKmh: vehicle.gears[Math.max(0, gi)]?.speedKmh || 25,
+        weightKg: set.weightPresets[set.selectedWeight]?.kg || 75,
+      };
+      const changed = Math.abs(rv - set.rangeKm) > 1e-9;
+      await saveSetting(
+        "rangeModel",
+        changed
+          ? {
+              ...resolveParams(vehicle.topSpeedKmh, ref),
+              corrections: set.rangeModel.corrections,
+            }
+          : set.rangeModel,
+      );
+    }
     if (autoTrip) {
       try {
         await enableWatch();
@@ -193,6 +218,8 @@ export default function Settings() {
                     await resetAll();
                     refresh();
                     show({ message: "App restablecida" });
+                    // Deja la app como recién instalada: vuelve al onboarding.
+                    router.replace("/onboarding");
                   },
                 },
               ],
@@ -233,221 +260,232 @@ export default function Settings() {
           gap: 12,
           paddingBottom: space.md,
         }}>
-        <Card>
-          <Text style={s.text}>Autonomía inicial (km)</Text>
-          <TextInput
-            value={range}
-            onChangeText={setRange}
-            keyboardType="numeric"
-            style={input}
-          />
-          <Text style={s.text}>Reserva de seguridad (%)</Text>
-          <TextInput
-            value={reserve}
-            onChangeText={setReserve}
-            keyboardType="numeric"
-            style={input}
-          />
-          <Muted>
-            Margen que no cuentas para no quedarte sin batería. La autonomía
-            útil es la autonomía × (1 − reserva).
-          </Muted>
-          <Text style={s.text}>Barras de la batería (tablero)</Text>
-          <TextInput
-            value={batBars}
-            onChangeText={setBatBars}
-            keyboardType="numeric"
-            style={input}
-          />
-          <Text style={s.text}>
-            Aviso de inactividad (días, 0 = desactivado)
-          </Text>
-          <TextInput
-            value={idle}
-            onChangeText={setIdle}
-            keyboardType="numeric"
-            style={input}
-          />
-          <Muted>
-            Empieza con un valor conservador y deja que la calibración lo
-            ajuste.
-          </Muted>
-        </Card>
-        <Card>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}>
-            <Text style={s.text}>Detección automática de viaje</Text>
-            <Switch value={autoTrip} onValueChange={setAutoTrip} />
-          </View>
-          <Muted>
-            Detecta movimiento y te avisa con una notificación para que decidas
-            iniciar el viaje (nunca lo inicia solo). Cierra el viaje tras la
-            inactividad. Consume más batería porque exige ubicación siempre
-            activa.
-          </Muted>
-          <Text style={[s.text, !autoTrip && dim]}>
-            Velocidad para avisar (km/h)
-          </Text>
-          <TextInput
-            value={autoSpeed}
-            onChangeText={setAutoSpeed}
-            keyboardType="numeric"
-            editable={autoTrip}
-            style={[input, !autoTrip && dim]}
-          />
-          <Text style={[s.text, !autoTrip && dim]}>
-            Distancia para avisar (m)
-          </Text>
-          <TextInput
-            value={autoDist}
-            onChangeText={setAutoDist}
-            keyboardType="numeric"
-            editable={autoTrip}
-            style={[input, !autoTrip && dim]}
-          />
-          <Text style={[s.text, !autoTrip && dim]}>
-            Minutos en reposo para cerrar
-          </Text>
-          <TextInput
-            value={autoStop}
-            onChangeText={setAutoStop}
-            keyboardType="numeric"
-            editable={autoTrip}
-            style={[input, !autoTrip && dim]}
-          />
-          <Muted>
-            Activa la detección para editar estos valores. Se guardan con el
-            botón «Guardar» de abajo.
-          </Muted>
-          {muted ? (
-            <>
-              <Muted>
-                Avisos silenciados hasta las {fmtTime(mutedUntil ?? 0)}.
-              </Muted>
+        <Collapsible title="Autonomía y reserva">
+          <Card>
+            <Text style={s.text}>Autonomía inicial (km)</Text>
+            <TextInput
+              value={range}
+              onChangeText={setRange}
+              keyboardType="numeric"
+              style={input}
+            />
+            <Text style={s.text}>Reserva de seguridad (%)</Text>
+            <TextInput
+              value={reserve}
+              onChangeText={setReserve}
+              keyboardType="numeric"
+              style={input}
+            />
+            <Muted>
+              Margen que no cuentas para no quedarte sin batería. La autonomía
+              útil es la autonomía × (1 − reserva).
+            </Muted>
+            <Text style={s.text}>Barras de la batería (tablero)</Text>
+            <TextInput
+              value={batBars}
+              onChangeText={setBatBars}
+              keyboardType="numeric"
+              style={input}
+            />
+            <Text style={s.text}>
+              Aviso de inactividad (días, 0 = desactivado)
+            </Text>
+            <TextInput
+              value={idle}
+              onChangeText={setIdle}
+              keyboardType="numeric"
+              style={input}
+            />
+            <Muted>
+              Empieza con un valor conservador y deja que la calibración lo
+              ajuste.
+            </Muted>
+          </Card>
+        </Collapsible>
+        <Collapsible title="Detección automática">
+          <Card>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}>
+              <Text style={s.text}>Detección automática de viaje</Text>
+              <Switch value={autoTrip} onValueChange={setAutoTrip} />
+            </View>
+            <Muted>
+              Detecta movimiento y te avisa con una notificación para que
+              decidas iniciar el viaje (nunca lo inicia solo). Cierra el viaje
+              tras la inactividad. Consume más batería porque exige ubicación
+              siempre activa.
+            </Muted>
+            <Text style={[s.text, !autoTrip && dim]}>
+              Velocidad para avisar (km/h)
+            </Text>
+            <TextInput
+              value={autoSpeed}
+              onChangeText={setAutoSpeed}
+              keyboardType="numeric"
+              editable={autoTrip}
+              style={[input, !autoTrip && dim]}
+            />
+            <Text style={[s.text, !autoTrip && dim]}>
+              Distancia para avisar (m)
+            </Text>
+            <TextInput
+              value={autoDist}
+              onChangeText={setAutoDist}
+              keyboardType="numeric"
+              editable={autoTrip}
+              style={[input, !autoTrip && dim]}
+            />
+            <Text style={[s.text, !autoTrip && dim]}>
+              Minutos en reposo para cerrar
+            </Text>
+            <TextInput
+              value={autoStop}
+              onChangeText={setAutoStop}
+              keyboardType="numeric"
+              editable={autoTrip}
+              style={[input, !autoTrip && dim]}
+            />
+            <Muted>
+              Activa la detección para editar estos valores. Se guardan con el
+              botón «Guardar» de abajo.
+            </Muted>
+            {muted ? (
+              <>
+                <Muted>
+                  Avisos silenciados hasta las {fmtTime(mutedUntil ?? 0)}.
+                </Muted>
+                <Btn
+                  label="Reactivar avisos"
+                  kind="ghost"
+                  onPress={async () => {
+                    await saveSetting("motionMutedUntil", null);
+                    refresh();
+                    show({ message: "Avisos reactivados" });
+                  }}
+                />
+              </>
+            ) : (
               <Btn
-                label="Reactivar avisos"
+                label="Silenciar avisos 8 h"
                 kind="ghost"
                 onPress={async () => {
-                  await saveSetting("motionMutedUntil", null);
+                  await saveSetting(
+                    "motionMutedUntil",
+                    Date.now() + 8 * 3600_000,
+                  );
                   refresh();
-                  show({ message: "Avisos reactivados" });
+                  show({ message: "Avisos silenciados 8 h" });
                 }}
               />
-            </>
-          ) : (
+            )}
+          </Card>
+        </Collapsible>
+        <Collapsible title="Medición de distancia">
+          <Card>
+            <Muted>
+              GPS: mide la distancia automáticamente con la ubicación. Manual:
+              tú escribes los km al terminar cada viaje (no usa GPS ni pide
+              permisos).
+            </Muted>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              <Chip
+                label="GPS"
+                active={measure === "gps"}
+                onPress={() => setMeasure("gps")}
+              />
+              <Chip
+                label="Manual"
+                active={measure === "manual"}
+                onPress={() => setMeasure("manual")}
+              />
+            </View>
+          </Card>
+        </Collapsible>
+        <Collapsible title="Batería (BMS)">
+          <Card>
+            <Muted>
+              {bat.enabled
+                ? bat.deviceName
+                  ? "Vinculada: " + bat.deviceName
+                  : "Activada, sin dispositivo vinculado."
+                : bat.deviceId
+                  ? "Vinculada pero desactivada."
+                  : "Lectura por Bluetooth desactivada."}
+            </Muted>
             <Btn
-              label="Silenciar avisos 8 h"
+              label="Gestionar batería (BMS)"
               kind="ghost"
-              onPress={async () => {
-                await saveSetting(
-                  "motionMutedUntil",
-                  Date.now() + 8 * 3600_000,
-                );
-                refresh();
-                show({ message: "Avisos silenciados 8 h" });
-              }}
+              onPress={() => router.push("/bms")}
             />
-          )}
-        </Card>
-        <Card>
-          <Text style={s.text}>Medición de distancia</Text>
-          <Muted>
-            GPS: mide la distancia automáticamente con la ubicación. Manual: tú
-            escribes los km al terminar cada viaje (no usa GPS ni pide
-            permisos).
-          </Muted>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            <Chip
-              label="GPS"
-              active={measure === "gps"}
-              onPress={() => setMeasure("gps")}
-            />
-            <Chip
-              label="Manual"
-              active={measure === "manual"}
-              onPress={() => setMeasure("manual")}
-            />
-          </View>
-        </Card>
-        <Card>
-          <Text style={s.text}>Batería (BMS)</Text>
-          <Muted>
-            {bat.enabled
-              ? bat.deviceName
-                ? "Vinculada: " + bat.deviceName
-                : "Activada, sin dispositivo vinculado."
-              : bat.deviceId
-                ? "Vinculada pero desactivada."
-                : "Lectura por Bluetooth desactivada."}
-          </Muted>
+          </Card>
+        </Collapsible>
+        <Collapsible title="Vehículo">
+          <VehicleForm value={vehicle} onChange={setVehicle} />
+        </Collapsible>
+        <Collapsible title="Datos y respaldo">
+          <Btn label="Exportar viajes a CSV" kind="ghost" onPress={exportCsv} />
           <Btn
-            label="Gestionar batería (BMS)"
+            label="Exportar cargas a CSV"
             kind="ghost"
-            onPress={() => router.push("/bms")}
+            onPress={exportChargesCsv}
           />
-        </Card>
-        <Text style={s.sectionTitle}>Vehículo</Text>
-        <VehicleForm value={vehicle} onChange={setVehicle} />
-        <Text style={s.sectionTitle}>Datos y respaldo</Text>
-        <Btn label="Exportar viajes a CSV" kind="ghost" onPress={exportCsv} />
-        <Btn
-          label="Exportar cargas a CSV"
-          kind="ghost"
-          onPress={exportChargesCsv}
-        />
-        <Btn
-          label="Crear respaldo (JSON)"
-          kind="ghost"
-          onPress={exportBackup}
-        />
-        <Btn label="Importar respaldo" kind="ghost" onPress={restore} />
-        <Text style={s.sectionTitle}>Sistema</Text>
-        <Btn
-          label="Permisos de ubicación"
-          kind="ghost"
-          onPress={() => router.push("/permissions")}
-        />
-        <Btn
-          label="Evitar que el sistema cierre la app"
-          kind="ghost"
-          onPress={() => router.push("/battery-guide")}
-        />
-        {__DEV__ ? (
           <Btn
-            label="Diagnóstico"
+            label="Crear respaldo (JSON)"
             kind="ghost"
-            onPress={() => router.push("/debug")}
+            onPress={exportBackup}
           />
-        ) : null}
-        <Text style={s.sectionTitle}>Acerca de</Text>
-        <Muted>EvoRange v1.0.0 · hecho por Achadev.</Muted>
-        <Btn
-          label="Política de privacidad"
-          kind="ghost"
-          onPress={() => Linking.openURL(PRIVACY_URL)}
-        />
-        <Btn
-          label="Términos y condiciones"
-          kind="ghost"
-          onPress={() => Linking.openURL(TERMS_URL)}
-        />
-        <Text style={s.sectionTitle}>Zona peligrosa</Text>
-        <Muted>
-          Borra todos los datos (viajes, cargas, calibraciones, mantenimiento y
-          ajustes) y deja la app como recién instalada.
-        </Muted>
-        <Btn label="Restablecer app" kind="danger" onPress={reset} />
+          <Btn label="Importar respaldo" kind="ghost" onPress={restore} />
+        </Collapsible>
+        <Collapsible title="Sistema">
+          <Btn
+            label="Permisos de ubicación"
+            kind="ghost"
+            onPress={() => router.push("/permissions")}
+          />
+          <Btn
+            label="Evitar que el sistema cierre la app"
+            kind="ghost"
+            onPress={() => router.push("/battery-guide")}
+          />
+          {__DEV__ ? (
+            <Btn
+              label="Diagnóstico"
+              kind="ghost"
+              onPress={() => router.push("/debug")}
+            />
+          ) : null}
+        </Collapsible>
+        <Collapsible title="Acerca de">
+          <Muted>EvoRange v1.0.0 · hecho por Achadev.</Muted>
+          <Btn
+            label="Política de privacidad"
+            kind="ghost"
+            onPress={() => Linking.openURL(PRIVACY_URL)}
+          />
+          <Btn
+            label="Términos y condiciones"
+            kind="ghost"
+            onPress={() => Linking.openURL(TERMS_URL)}
+          />
+        </Collapsible>
+        <Collapsible title="Zona peligrosa">
+          <Muted>
+            Borra todos los datos (viajes, cargas, calibraciones, mantenimiento
+            y ajustes) y deja la app como recién instalada.
+          </Muted>
+          <Btn label="Restablecer app" kind="danger" onPress={reset} />
+        </Collapsible>
       </ScrollView>
       {/* Botón único de guardado, fijo al pie de la pantalla. */}
       <View
         style={{
           paddingHorizontal: space.md,
           paddingTop: space.sm,
-          paddingBottom: insets.bottom + space.sm,
+          paddingBottom: insets.bottom + space.xs,
           borderTopWidth: 1,
           borderTopColor: colors.glassBorder,
           backgroundColor: colors.bg,
