@@ -6,7 +6,7 @@
     <title>EvoRange — Conoce la autonomía real de tu bicimoto</title>
     <meta
       name="description"
-      content="EvoRange mide los km reales por carga de tu bicimoto TOPMAQ Evolution y estima cuánta autonomía te queda, con lectura directa de la batería por Bluetooth. Todo en tu teléfono." />
+      content="EvoRange mide los km reales por carga de tu bicimoto TOPMAQ Evolution y estima la autonomía según la marcha y el peso, con lectura directa de la batería por Bluetooth. Todo en tu teléfono." />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <style>
       :root {
@@ -375,6 +375,27 @@
         background: var(--glass);
         color: var(--muted);
       }
+      .chip.on {
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        color: #04121f;
+        border-color: transparent;
+        font-weight: 700;
+      }
+      .chip-btn {
+        cursor: pointer;
+        font-family: inherit;
+        transition:
+          color 0.25s var(--ease),
+          border-color 0.25s var(--ease),
+          transform 0.25s var(--ease);
+      }
+      .chip-btn:hover {
+        color: var(--text);
+        border-color: var(--glass-highlight);
+      }
+      .chip-btn:active {
+        transform: translateY(1px);
+      }
       .mini-cards {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -407,6 +428,12 @@
       .pillbar i {
         display: block;
         height: 100%;
+      }
+      .screen-note {
+        font-size: 12px;
+        color: var(--muted);
+        text-align: center;
+        margin: 10px 0 6px;
       }
 
       /* ---------- Tarjetas / secciones ---------- */
@@ -491,6 +518,76 @@
       .card p {
         color: var(--muted);
         font-size: 15px;
+      }
+
+      /* ---------- Autonomía por marcha y peso ---------- */
+      .auto-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(24px, 4vw, 52px);
+        align-items: center;
+      }
+      @media (max-width: 900px) {
+        .auto-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .auto-result {
+        text-align: center;
+        padding-bottom: 22px;
+        border-bottom: 1px solid var(--surface-border);
+        margin-bottom: 24px;
+      }
+      .auto-km {
+        font-size: clamp(48px, 9vw, 76px);
+        font-weight: 800;
+        letter-spacing: -2px;
+        line-height: 1;
+        background: linear-gradient(120deg, var(--accent), var(--accent2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .auto-km-lbl {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 6px;
+      }
+      .auto-cond {
+        margin-top: 14px;
+        font-weight: 700;
+        font-size: 15px;
+      }
+      .auto-lbl {
+        display: block;
+        font-size: 12px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 700;
+        margin: 20px 0 10px;
+      }
+      .auto-lbl:first-child {
+        margin-top: 0;
+      }
+      .auto-hint {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 22px;
+      }
+      .auto-points {
+        list-style: none;
+        display: grid;
+        gap: 16px;
+      }
+      .auto-points li {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        color: var(--muted);
+      }
+      .auto-points li b {
+        color: var(--text);
       }
 
       /* ---------- Pasos ---------- */
@@ -768,6 +865,7 @@
         </a>
         <nav class="nav-links">
           <a href="#funciones">Funciones</a>
+          <a href="#autonomia">Autonomía</a>
           <a href="#como">Cómo funciona</a>
           <a href="#privacidad">Privacidad</a>
           <a href="#faq">Preguntas</a>
@@ -792,8 +890,9 @@
             </h1>
             <p class="lead">
               EvoRange mide los kilómetros reales de cada carga y estima cuánto
-              te queda, con lectura directa de la batería por Bluetooth. Sin
-              cuentas, sin servidores: todo se guarda en tu teléfono.
+              te queda según la marcha y el peso, con lectura directa de la
+              batería por Bluetooth. Sin cuentas, sin servidores: todo se guarda
+              en tu teléfono.
             </p>
             <div class="hero-cta">
               <a
@@ -817,9 +916,16 @@
                     <div class="gauge-lbl">km restantes</div>
                   </div>
                 </div>
+                <p class="screen-note">Útil 51.0 km de 60 km · reserva 15 %</p>
                 <div class="chip-row">
-                  <span class="chip">Útil 51.0 km de 60 km</span>
-                  <span class="chip">reserva 15 %</span>
+                  <span class="chip">1ª</span>
+                  <span class="chip on">2ª</span>
+                  <span class="chip">3ª</span>
+                </div>
+                <div class="chip-row" style="margin-top: 8px">
+                  <span class="chip on">Solo</span>
+                  <span class="chip">2 personas</span>
+                  <span class="chip">Con carga</span>
                 </div>
                 <div class="mini-cards">
                   <div class="mini">
@@ -853,7 +959,8 @@
               <h3>Autonomía en vivo</h3>
               <p>
                 Un anillo muestra los km que te quedan y el porcentaje de
-                batería durante la marcha, con colores de aviso.
+                batería durante la marcha. Elige la marcha y el peso y el valor
+                se recalcula al instante.
               </p>
             </article>
             <article class="card reveal">
@@ -924,6 +1031,91 @@
         </div>
       </section>
 
+      <!-- ===== Autonomía por marcha y peso ===== -->
+      <section id="autonomia">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <div class="kicker">Autonomía por marcha y peso</div>
+            <h2>Los km que te quedan no son un solo número</h2>
+            <p>
+              No es lo mismo ir solo que con carga, ni ir en primera que en
+              tercera. EvoRange estima la autonomía para cada combinación de
+              marcha y peso, y ajusta el anillo al instante.
+            </p>
+          </div>
+          <div class="auto-grid">
+            <div class="card auto-demo reveal">
+              <div class="auto-result">
+                <div class="auto-km" id="autoKm">51.0</div>
+                <div class="auto-km-lbl">km restantes (estimados)</div>
+                <div class="auto-cond" id="autoCond">En 2ª · Solo</div>
+              </div>
+              <span class="auto-lbl">Marcha</span>
+              <div class="chip-row">
+                <button type="button" class="chip chip-btn" data-gear="0">
+                  1ª
+                </button>
+                <button type="button" class="chip chip-btn on" data-gear="1">
+                  2ª
+                </button>
+                <button type="button" class="chip chip-btn" data-gear="2">
+                  3ª
+                </button>
+              </div>
+              <span class="auto-lbl">Peso</span>
+              <div class="chip-row">
+                <button type="button" class="chip chip-btn on" data-weight="0">
+                  Solo
+                </button>
+                <button type="button" class="chip chip-btn" data-weight="1">
+                  2 personas
+                </button>
+                <button type="button" class="chip chip-btn" data-weight="2">
+                  Con carga
+                </button>
+              </div>
+              <p class="auto-hint">
+                Ejemplo con una batería de 60 km y un 15 % de reserva. Con tus
+                datos reales, los números cambian.
+              </p>
+            </div>
+            <ul class="auto-points reveal">
+              <li>
+                <span class="tick">✓</span>
+                <span
+                  ><b>Elige marcha y peso con dos toques.</b> El anillo de
+                  Inicio se recalcula al momento: menos peso y menor velocidad
+                  significan más kilómetros.</span
+                >
+              </li>
+              <li>
+                <span class="tick">✓</span>
+                <span
+                  ><b>Modelo híbrido.</b> Parte de tu Prueba de autonomía y
+                  aplica física real: el consumo sube con el cuadrado de la
+                  velocidad (arrastre) y con el peso total (rodadura).</span
+                >
+              </li>
+              <li>
+                <span class="tick">✓</span>
+                <span
+                  ><b>Se corrige solo.</b> Cada viaje cerrado guarda la marcha y
+                  el peso que llevabas y afina la estimación con el uso.</span
+                >
+              </li>
+              <li>
+                <span class="tick">✓</span>
+                <span
+                  ><b>Todo conectado.</b> Las mismas condiciones se introducen
+                  en el onboarding, la Prueba de autonomía y Ajustes, y viajan
+                  en tu respaldo.</span
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       <!-- ===== Cómo funciona ===== -->
       <section id="como">
         <div class="wrap">
@@ -940,8 +1132,9 @@
               <div class="num"></div>
               <h3>Configura</h3>
               <p>
-                Introduce tu autonomía inicial y el margen de reserva para no
-                apurar la batería.
+                Introduce los datos del vehículo (batería, motor y marchas) y tu
+                autonomía inicial, con un margen de reserva para no apurar la
+                batería.
               </p>
             </div>
             <div class="step reveal">
@@ -983,7 +1176,7 @@
               <b>BMS</b><span>Lectura de batería por Bluetooth</span>
             </div>
             <div class="stat">
-              <b>1–12</b><span>Barras del tablero configurables</span>
+              <b>3×3</b><span>Combinaciones de marcha y peso</span>
             </div>
             <div class="stat">
               <b>0 %</b><span>Datos enviados a terceros</span>
@@ -1047,11 +1240,26 @@
             <details class="reveal">
               <summary>¿Cómo calcula la autonomía?</summary>
               <p>
-                EvoRange parte de la autonomía que configuras, le resta un
-                margen de reserva (por defecto 15 %) y ajusta el valor con cada
-                calibración según los km reales recorridos por carga. Por eso
-                verás, por ejemplo, 51 km útiles de 60 km configurados: esos 9
-                km son tu margen de seguridad.
+                EvoRange parte de la autonomía que configuras y le resta un
+                margen de reserva (por defecto 15 %). Sobre esa base aplica un
+                modelo híbrido: una parte física —el consumo sube con la
+                velocidad y con el peso— anclada a tu Prueba de autonomía, más
+                una corrección que aprende de tus viajes reales. Luego la ajusta
+                según la marcha y el peso que elijas. Por eso verás, por
+                ejemplo, 51 km útiles de 60 km configurados: esos 9 km son tu
+                margen de seguridad.
+              </p>
+            </details>
+            <details class="reveal">
+              <summary>
+                ¿Por qué la autonomía cambia según la marcha y el peso?
+              </summary>
+              <p>
+                Porque el motor gasta más energía cuanto más rápido vas (por el
+                aire) y cuanto más peso lleva. Al elegir la marcha y el peso en
+                Inicio, EvoRange muestra los km que te quedan en esas
+                condiciones: ir en primera y solo da más autonomía que ir en
+                tercera y con carga.
               </p>
             </details>
             <details class="reveal">
@@ -1163,6 +1371,80 @@
           io.observe(el);
         });
       }
+
+      // Demo interactiva: autonomía según marcha y peso.
+      // Misma idea que el modelo híbrido de la app (aquí, solo ilustrativa).
+      (function () {
+        const model = {
+          rangeKm: 60,
+          reserve: 0.15,
+          beta: 0.25,
+          gamma: 0.35,
+          refSpeed: 25,
+          refWeight: 75,
+          gears: [
+            { name: "1ª", speed: 15 },
+            { name: "2ª", speed: 25 },
+            { name: "3ª", speed: 38 },
+          ],
+          weights: [
+            { label: "Solo", kg: 75 },
+            { label: "2 personas", kg: 150 },
+            { label: "Con carga", kg: 190 },
+          ],
+        };
+        const kmEl = document.getElementById("autoKm");
+        const condEl = document.getElementById("autoCond");
+        const gearBtns = Array.prototype.slice.call(
+          document.querySelectorAll("[data-gear]"),
+        );
+        const weightBtns = Array.prototype.slice.call(
+          document.querySelectorAll("[data-weight]"),
+        );
+        if (!kmEl || !condEl || !gearBtns.length) return;
+
+        let gear = 1;
+        let weight = 0;
+
+        function usable(gi, wi) {
+          const v = model.gears[gi].speed;
+          const m = model.weights[wi].kg;
+          const k =
+            1 +
+            model.beta * (Math.pow(v / model.refSpeed, 2) - 1) +
+            model.gamma * (m / model.refWeight - 1);
+          return (model.rangeKm / k) * (1 - model.reserve);
+        }
+
+        function render() {
+          kmEl.textContent = usable(gear, weight).toFixed(1);
+          condEl.textContent =
+            "En " +
+            model.gears[gear].name +
+            " · " +
+            model.weights[weight].label;
+          gearBtns.forEach(function (b, i) {
+            b.classList.toggle("on", i === gear);
+          });
+          weightBtns.forEach(function (b, i) {
+            b.classList.toggle("on", i === weight);
+          });
+        }
+
+        gearBtns.forEach(function (btn, i) {
+          btn.addEventListener("click", function () {
+            gear = i;
+            render();
+          });
+        });
+        weightBtns.forEach(function (btn, i) {
+          btn.addEventListener("click", function () {
+            weight = i;
+            render();
+          });
+        });
+        render();
+      })();
     </script>
   </body>
 </html>
