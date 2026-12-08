@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { View, Alert, ScrollView, StyleSheet } from "react-native";
 import { router } from "expo-router";
-import { Btn, Card, Muted, StatTile, s } from "@/ui/components";
+import { Btn, Card, Chip, Muted, StatTile, s } from "@/ui/components";
 import { RangeGauge } from "@/ui/RangeGauge";
 import { space } from "@/ui/theme";
 import {
@@ -108,10 +108,39 @@ export default function Home() {
           <RangeGauge left={r ? r.left : null} usable={r ? r.usable : null} />
           {set ? (
             <Muted>
-              Útil {r ? r.usable.toFixed(1) : "--"} km de {set.rangeKm} km ·
-              reserva {Math.round(set.reserve * 100)} %
+              Útil {r ? r.usable.toFixed(1) : "--"} km de{" "}
+              {r ? r.total.toFixed(0) : set.rangeKm} km · reserva{" "}
+              {Math.round(set.reserve * 100)} %
             </Muted>
           ) : null}
+        </View>
+        <Muted>Marcha</Muted>
+        <View style={h.chips}>
+          {(set?.gears ?? []).map((g, i) => (
+            <Chip
+              key={g.name}
+              label={g.name}
+              active={set?.selectedGear === i}
+              onPress={async () => {
+                await saveSetting("selectedGear", i);
+                refresh();
+              }}
+            />
+          ))}
+        </View>
+        <Muted>Peso</Muted>
+        <View style={h.chips}>
+          {(set?.weightPresets ?? []).map((w, i) => (
+            <Chip
+              key={w.label}
+              label={w.label}
+              active={set?.selectedWeight === i}
+              onPress={async () => {
+                await saveSetting("selectedWeight", i);
+                refresh();
+              }}
+            />
+          ))}
         </View>
         <Muted>Es una estimación. Mantén un margen de seguridad.</Muted>
       </Card>
@@ -195,4 +224,10 @@ const h = StyleSheet.create({
   metrics: { flexDirection: "row", gap: space.sm },
   metricItem: { flex: 1 },
   bmsRow: { flexDirection: "row", flexWrap: "wrap", gap: space.md },
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    justifyContent: "center",
+  },
 });
