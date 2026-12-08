@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Términos y Condiciones — EvoRange</title>
+    <meta
+      name="description"
+      content="Términos y condiciones de uso de EvoRange, la app de seguimiento de autonomía para bicimotos." />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      :root {
+        --grad-top: #0d1522;
+        --grad-mid: #0f1720;
+        --grad-bottom: #121a26;
+        --glass: rgba(255, 255, 255, 0.06);
+        --glass-border: rgba(255, 255, 255, 0.14);
+        --surface: #141d2b;
+        --text: #f4f7fa;
+        --muted: #9fb0bd;
+        --accent: #3b82f6;
+        --accent2: #22d3ee;
+        --green: #43af56;
+        --radius: 16px;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica,
+          Arial, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(
+            1200px 800px at 80% -10%,
+            rgba(59, 130, 246, 0.16),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 700px at 0% 20%,
+            rgba(34, 211, 238, 0.1),
+            transparent 55%
+          ),
+          linear-gradient(
+            180deg,
+            var(--grad-top) 0%,
+            var(--grad-mid) 45%,
+            var(--grad-bottom) 100%
+          );
+        background-attachment: fixed;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: var(--accent2);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .wrap {
+        width: min(820px, 92vw);
+        margin: 0 auto;
+      }
+      header.nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        background: rgba(15, 23, 32, 0.72);
+        border-bottom: 1px solid var(--glass-border);
+      }
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        font-weight: 700;
+      }
+      .brand img {
+        width: 32px;
+        height: 32px;
+      }
+      .back {
+        margin-left: auto;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      main {
+        padding: clamp(40px, 7vw, 72px) 0 64px;
+      }
+      .doc {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius);
+        padding: clamp(24px, 4vw, 44px);
+      }
+      .kicker {
+        color: var(--green);
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 13px;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 36px);
+        margin: 8px 0 4px;
+        line-height: 1.2;
+      }
+      .updated {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 24px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 32px 0 8px;
+        color: var(--text);
+      }
+      p,
+      li {
+        color: #dbe4ec;
+      }
+      p {
+        margin: 8px 0;
+      }
+      ul {
+        margin: 8px 0 8px 20px;
+      }
+      li {
+        margin: 4px 0;
+      }
+      strong {
+        color: var(--text);
+      }
+      .note {
+        margin-top: 32px;
+        padding: 14px 16px;
+        border: 1px dashed var(--glass-border);
+        border-radius: 12px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      footer {
+        padding: 28px 0 48px;
+        color: var(--muted);
+        font-size: 14px;
+        border-top: 1px solid var(--glass-border);
+      }
+      footer a {
+        color: var(--muted);
+      }
+      footer a:hover {
+        color: var(--text);
+      }
+      @media print {
+        body {
+          background: #fff;
+          color: #111;
+        }
+        header.nav,
+        footer {
+          display: none;
+        }
+        .doc {
+          border: none;
+          padding: 0;
+        }
+        p,
+        li,
+        .updated {
+          color: #222;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="index.html">
+          <img src="favicon.svg" alt="EvoRange" />
+          <span>EvoRange</span>
+        </a>
+        <a class="back" href="index.html">← Volver al inicio</a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <article class="doc">
+        <div class="kicker">Documento legal</div>
+        <h1>Términos y Condiciones de Uso</h1>
+        <p class="updated">Última actualización: 4 de diciembre de 2026</p>
+
+        <p>
+          Estos Términos y Condiciones (en adelante, los «Términos») regulan el
+          uso de la aplicación <strong>EvoRange</strong> (en adelante, «la App»).
+          Al instalar o usar la App, el usuario acepta estos Términos. Si no está
+          de acuerdo, no debe usar la App.
+        </p>
+
+        <h2>1. Titular</h2>
+        <ul>
+          <li><strong>Titular:</strong> Achadev</li>
+          <li><strong>Producto:</strong> EvoRange</li>
+          <li>
+            <strong>Contacto:</strong>
+            <a href="mailto:achacona1998@gmail.com">achacona1998@gmail.com</a>
+          </li>
+        </ul>
+
+        <h2>2. Descripción del servicio</h2>
+        <p>
+          EvoRange es una aplicación de uso propio para el seguimiento de la
+          autonomía de bicimotos. Registra viajes por GPS, estima los kilómetros
+          restantes y permite calibrar la autonomía con datos reales. La App
+          funciona de forma local y no ofrece cuentas ni servicios en la nube.
+        </p>
+
+        <h2>3. Uso permitido</h2>
+        <p>
+          El usuario puede instalar y usar la App en sus dispositivos personales
+          para su uso propio. Se concede una licencia
+          <strong
+            >limitada, no exclusiva, no transferible y revocable</strong
+          >, conforme a la licencia del proyecto.
+        </p>
+
+        <h2>4. Uso prohibido</h2>
+        <p>Queda prohibido:</p>
+        <ul>
+          <li>
+            Copiar, redistribuir, vender, alquilar o sublicenciar la App.
+          </li>
+          <li>
+            Realizar ingeniería inversa, descompilar o intentar obtener el código
+            fuente.
+          </li>
+          <li>
+            Modificar o crear obras derivadas sin autorización escrita del
+            titular.
+          </li>
+          <li>
+            Usar la App para fines ilícitos o que infrinjan derechos de terceros.
+          </li>
+          <li>Eliminar o alterar los avisos de propiedad intelectual.</li>
+        </ul>
+
+        <h2>5. Propiedad intelectual</h2>
+        <p>
+          La App y todos sus componentes (código, diseño, textos, imágenes y
+          logotipos) son propiedad exclusiva de <strong>Achadev</strong> y están
+          protegidos por las leyes de propiedad intelectual y derechos de autor.
+        </p>
+
+        <h2>6. Exactitud de las estimaciones y uso responsable</h2>
+        <ul>
+          <li>
+            La autonomía y los kilómetros restantes que muestra la App son
+            <strong>estimaciones</strong> basadas en datos de sensores y en la
+            calibración del usuario; <strong>no constituyen una garantía</strong>
+            de rendimiento real.
+          </li>
+          <li>
+            El usuario es responsable de mantener un margen de seguridad y de no
+            confiar únicamente en la App para desplazarse.
+          </li>
+          <li>
+            <strong
+              >No manipule el teléfono ni la App durante la conducción.</strong
+            >
+            El uso del dispositivo debe realizarse con el vehículo detenido y en
+            un lugar seguro, respetando la normativa de tránsito aplicable.
+          </li>
+        </ul>
+
+        <h2>7. Limitación de responsabilidad</h2>
+        <p>
+          En la máxima medida permitida por la ley, el titular no será
+          responsable de daños directos o indirectos, pérdida de datos, lesiones
+          o daños materiales derivados del uso o de la imposibilidad de uso de la
+          App, ni de decisiones tomadas a partir de sus estimaciones.
+        </p>
+
+        <h2>8. Garantías</h2>
+        <p>
+          La App se proporciona «TAL CUAL» y «SEGÚN DISPONIBILIDAD», sin
+          garantías de ningún tipo, expresas o implícitas.
+        </p>
+
+        <h2>9. Actualizaciones y cambios</h2>
+        <p>
+          El titular puede publicar actualizaciones de la App y modificar estos
+          Términos. El uso continuado de la App tras una actualización implica la
+          aceptación de los Términos vigentes.
+        </p>
+
+        <h2>10. Terminación</h2>
+        <p>
+          El usuario puede dejar de usar la App y desinstalarla en cualquier
+          momento. El titular puede suspender o retirar la App conforme a la
+          normativa aplicable.
+        </p>
+
+        <h2>11. Ley aplicable y jurisdicción</h2>
+        <p>
+          Estos Términos se rigen por las leyes de <strong>Cuba</strong>, y
+          cualquier controversia se someterá a los tribunales competentes de
+          dicha jurisdicción.
+        </p>
+
+        <h2>12. Contacto</h2>
+        <p>
+          Para consultas sobre estos Términos:
+          <a href="mailto:achacona1998@gmail.com">achacona1998@gmail.com</a>
+        </p>
+
+        <p class="note">
+          Este documento es una base informativa y no constituye asesoría legal.
+          Revísalo con un profesional antes de publicar la App en una tienda.
+        </p>
+      </article>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <a href="index.html">Inicio</a> ·
+        <a href="privacidad.html">Privacidad</a> ·
+        <a href="terminos.html">Términos y condiciones</a>
+        <div style="margin-top: 8px">
+          © 2026 EvoRange · Achadev. Todos los derechos reservados.
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

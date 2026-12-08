@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Política de Privacidad — EvoRange</title>
+    <meta
+      name="description"
+      content="Política de privacidad de EvoRange: la app funciona sin servidores y todos tus datos permanecen en tu teléfono." />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <style>
+      :root {
+        --grad-top: #0d1522;
+        --grad-mid: #0f1720;
+        --grad-bottom: #121a26;
+        --glass: rgba(255, 255, 255, 0.06);
+        --glass-border: rgba(255, 255, 255, 0.14);
+        --surface: #141d2b;
+        --text: #f4f7fa;
+        --muted: #9fb0bd;
+        --accent: #3b82f6;
+        --accent2: #22d3ee;
+        --green: #43af56;
+        --radius: 16px;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          "Inter",
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(
+            1200px 800px at 80% -10%,
+            rgba(59, 130, 246, 0.16),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 700px at 0% 20%,
+            rgba(34, 211, 238, 0.1),
+            transparent 55%
+          ),
+          linear-gradient(
+            180deg,
+            var(--grad-top) 0%,
+            var(--grad-mid) 45%,
+            var(--grad-bottom) 100%
+          );
+        background-attachment: fixed;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: var(--accent2);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .wrap {
+        width: min(820px, 92vw);
+        margin: 0 auto;
+      }
+      header.nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        background: rgba(15, 23, 32, 0.72);
+        border-bottom: 1px solid var(--glass-border);
+      }
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        font-weight: 700;
+      }
+      .brand img {
+        width: 32px;
+        height: 32px;
+      }
+      .back {
+        margin-left: auto;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      main {
+        padding: clamp(40px, 7vw, 72px) 0 64px;
+      }
+      .doc {
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius);
+        padding: clamp(24px, 4vw, 44px);
+      }
+      .kicker {
+        color: var(--green);
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 13px;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 36px);
+        margin: 8px 0 4px;
+        line-height: 1.2;
+      }
+      .updated {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 24px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 32px 0 8px;
+        color: var(--text);
+      }
+      h2 + p,
+      h2 + ul {
+        margin-top: 4px;
+      }
+      p,
+      li {
+        color: #dbe4ec;
+      }
+      p {
+        margin: 8px 0;
+      }
+      ul {
+        margin: 8px 0 8px 20px;
+      }
+      li {
+        margin: 4px 0;
+      }
+      strong {
+        color: var(--text);
+      }
+      .note {
+        margin-top: 32px;
+        padding: 14px 16px;
+        border: 1px dashed var(--glass-border);
+        border-radius: 12px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      footer {
+        padding: 28px 0 48px;
+        color: var(--muted);
+        font-size: 14px;
+        border-top: 1px solid var(--glass-border);
+      }
+      footer a {
+        color: var(--muted);
+      }
+      footer a:hover {
+        color: var(--text);
+      }
+      @media print {
+        body {
+          background: #fff;
+          color: #111;
+        }
+        header.nav,
+        footer {
+          display: none;
+        }
+        .doc {
+          border: none;
+          padding: 0;
+        }
+        p,
+        li,
+        .updated {
+          color: #222;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="index.html">
+          <img src="favicon.svg" alt="EvoRange" />
+          <span>EvoRange</span>
+        </a>
+        <a class="back" href="index.html">← Volver al inicio</a>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <article class="doc">
+        <div class="kicker">Documento legal</div>
+        <h1>Política de Privacidad</h1>
+        <p class="updated">Última actualización: 5 de diciembre de 2026</p>
+
+        <p>
+          Esta política describe cómo la aplicación
+          <strong>EvoRange</strong> (en adelante, «la App») trata la información
+          del usuario. EvoRange está diseñada para funcionar
+          <strong>sin servidores</strong>: toda la información permanece en el
+          dispositivo.
+        </p>
+
+        <h2>1. Responsable</h2>
+        <ul>
+          <li><strong>Titular / Responsable:</strong> Achadev</li>
+          <li><strong>Producto:</strong> EvoRange</li>
+          <li>
+            <strong>Contacto:</strong>
+            <a href="mailto:achacona1998@gmail.com">achacona1998@gmail.com</a>
+          </li>
+        </ul>
+
+        <h2>2. Qué datos trata la App</h2>
+        <ul>
+          <li>
+            <strong>Ubicación (GPS):</strong> latitud, longitud, velocidad y
+            marca de tiempo de cada punto, mientras hay un viaje activo.
+          </li>
+          <li>
+            <strong>Datos de uso generados por la App:</strong> viajes,
+            distancias, cargas, calibraciones, tareas de mantenimiento y
+            preferencias (configuración).
+          </li>
+          <li>
+            <strong>Estado de la batería (BMS):</strong> porcentaje de carga
+            (SOC), voltaje, corriente y temperatura, leídos del BMS por
+            Bluetooth <strong>solo si el usuario vincula su batería</strong>.
+            Estos datos se guardan localmente y no se envían a ningún servidor.
+          </li>
+          <li>
+            <strong>Datos técnicos mínimos:</strong> los que el sistema
+            operativo o las librerías de la App generan localmente para su
+            funcionamiento.
+          </li>
+        </ul>
+        <p>
+          La App <strong>no</strong> solicita ni trata nombre, correo
+          electrónico, teléfono, contactos, fotos ni datos de pago.
+        </p>
+
+        <h2>3. Finalidad</h2>
+        <p>Los datos se usan <strong>exclusivamente</strong> para:</p>
+        <ul>
+          <li>Calcular los kilómetros recorridos y la autonomía estimada.</li>
+          <li>Mostrar el historial, las estadísticas y el mantenimiento.</li>
+          <li>Guardar las preferencias del usuario.</li>
+        </ul>
+
+        <h2>4. Almacenamiento local</h2>
+        <p>
+          Todos los datos se guardan en una
+          <strong>base de datos SQLite en el propio dispositivo</strong>. No se
+          envían a ningún servidor del titular ni a terceros. El usuario puede
+          <strong>exportar</strong> sus datos (CSV o respaldo JSON) y
+          <strong>eliminarlos</strong> desinstalando la App o importando un
+          respaldo vacío.
+        </p>
+
+        <h2>5. Permisos</h2>
+        <ul>
+          <li><strong>Ubicación precisa:</strong> para medir los viajes.</li>
+          <li>
+            <strong>Ubicación en segundo plano:</strong> solo si el usuario
+            activa el seguimiento, para continuar contando los kilómetros
+            mientras el viaje está en curso y la App no está en primer plano.
+          </li>
+          <li>
+            <strong>Notificaciones:</strong> para los recordatorios de
+            inactividad (opcional).
+          </li>
+          <li>
+            <strong>Bluetooth (dispositivos cercanos):</strong> para vincular y
+            leer el estado de la batería (BMS) por Bluetooth (opcional).
+          </li>
+        </ul>
+        <p>
+          El usuario puede revocar estos permisos en cualquier momento desde los
+          ajustes del sistema operativo; algunas funciones dejarán de operar.
+        </p>
+
+        <h2>6. Ausencia de transferencias</h2>
+        <p>
+          La App <strong>no transmite datos personales a servidores</strong>. No
+          hay cuentas de usuario, ni sincronización en la nube, ni publicidad,
+          ni rastreo con fines comerciales.
+        </p>
+
+        <h2>7. Servicios de terceros</h2>
+        <p>
+          La App se distribuye como aplicación nativa. Existen servicios de
+          plataforma que pueden tratar datos técnicos al descargar o actualizar
+          la App (por ejemplo, Google Play o App Store, y la infraestructura de
+          Expo/EAS en el momento del build y de las actualizaciones). Ese
+          tratamiento se rige por las políticas de dichos proveedores y queda
+          fuera del control del titular.
+        </p>
+
+        <h2>8. Conservación</h2>
+        <p>
+          Los datos permanecen en el dispositivo hasta que el usuario los
+          elimine (borrado desde la App, importación de un respaldo que los
+          reemplace, o desinstalación).
+        </p>
+
+        <h2>9. Derechos del usuario</h2>
+        <p>El usuario tiene control total sobre sus datos y puede:</p>
+        <ul>
+          <li><strong>Acceder</strong> a ellos desde la propia App.</li>
+          <li>
+            <strong>Portarlos</strong> mediante la exportación a CSV o JSON.
+          </li>
+          <li>
+            <strong>Suprimirlos</strong> desinstalando la App o reemplazando los
+            datos.
+          </li>
+        </ul>
+
+        <h2>10. Menores</h2>
+        <p>
+          La App no está dirigida a menores y no recopila datos de forma que
+          permita identificarlos.
+        </p>
+
+        <h2>11. Seguridad</h2>
+        <p>
+          Los datos se almacenan localmente en el dispositivo, bajo las
+          protecciones que ofrezca el sistema operativo (por ejemplo, cifrado
+          del almacenamiento). El titular no puede acceder a ellos.
+        </p>
+
+        <h2>12. Cambios en esta política</h2>
+        <p>
+          Esta política puede actualizarse para reflejar cambios en la App o en
+          la normativa. La fecha de «Última actualización» indica la versión
+          vigente.
+        </p>
+
+        <h2>13. Contacto</h2>
+        <p>
+          Para consultas sobre privacidad:
+          <a href="mailto:achacona1998@gmail.com">achacona1998@gmail.com</a>
+        </p>
+
+        <p class="note">
+          Este documento es una base informativa y no constituye asesoría legal.
+          Revísalo con un profesional antes de publicar la App en una tienda.
+        </p>
+      </article>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <a href="index.html">Inicio</a> ·
+        <a href="privacidad.html">Privacidad</a> ·
+        <a href="terminos.html">Términos y condiciones</a>
+        <div style="margin-top: 8px">
+          © 2026 EvoRange · Achadev. Todos los derechos reservados.
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

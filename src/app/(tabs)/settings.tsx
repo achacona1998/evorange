@@ -7,6 +7,7 @@ import {
   View,
   Alert,
   KeyboardAvoidingView,
+  Linking,
   Platform,
 } from "react-native";
 import { router } from "expo-router";
@@ -29,6 +30,10 @@ import {
 import { scheduleIdleReminder } from "@/platform/notifications";
 import { enableWatch, stopWatch } from "@/platform/tracking/service";
 import { resetAll } from "@/data/repositories/resetRepo";
+
+// Documentos legales publicados junto a la landing (GitHub Pages).
+const PRIVACY_URL = "https://achacona1998.github.io/evorange/privacidad.html";
+const TERMS_URL = "https://achacona1998.github.io/evorange/terminos.html";
 
 export default function Settings() {
   const insets = useSafeAreaInsets();
@@ -418,6 +423,18 @@ export default function Settings() {
             onPress={() => router.push("/debug")}
           />
         ) : null}
+        <Text style={s.sectionTitle}>Acerca de</Text>
+        <Muted>EvoRange v1.0.0 · hecho por Achadev.</Muted>
+        <Btn
+          label="Política de privacidad"
+          kind="ghost"
+          onPress={() => Linking.openURL(PRIVACY_URL)}
+        />
+        <Btn
+          label="Términos y condiciones"
+          kind="ghost"
+          onPress={() => Linking.openURL(TERMS_URL)}
+        />
         <Text style={s.sectionTitle}>Zona peligrosa</Text>
         <Muted>
           Borra todos los datos (viajes, cargas, calibraciones, mantenimiento y
