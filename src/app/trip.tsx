@@ -7,6 +7,7 @@ import {
   ScrollView,
   Modal,
   TextInput,
+  KeyboardAvoidingView,
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -147,68 +148,74 @@ export default function Trip() {
         transparent
         animationType="fade"
         onRequestClose={() => setCloseOpen(false)}>
-        <View style={h.backdrop}>
-          <View style={h.modalCard}>
-            <Text style={s.text}>Cerrar viaje</Text>
-            {manual ? (
-              <>
-                <Muted>Km recorridos (km)</Muted>
-                <TextInput
-                  value={manualKm}
-                  onChangeText={setManualKm}
-                  keyboardType="numeric"
-                  autoFocus
-                  placeholder="0"
-                  placeholderTextColor={colors.muted}
-                  style={h.modalInput}
-                />
-              </>
-            ) : null}
-            <Muted>Peso (kg)</Muted>
-            <View style={h.chips}>
-              {(set?.weightPresets ?? []).map((w, i) => (
-                <Chip
-                  key={w.label}
-                  label={w.label}
-                  active={weightIdx === i}
-                  onPress={() => {
-                    setWeightIdx(i);
-                    setWeightKg(String(w.kg));
-                  }}
-                />
-              ))}
+        <KeyboardAvoidingView style={h.backdrop} behavior="padding">
+          <ScrollView
+            style={h.modalScroll}
+            contentContainerStyle={h.modalScrollContent}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}>
+            <View style={h.modalCard}>
+              <Text style={s.text}>Cerrar viaje</Text>
+              {manual ? (
+                <>
+                  <Muted>Km recorridos (km)</Muted>
+                  <TextInput
+                    value={manualKm}
+                    onChangeText={setManualKm}
+                    keyboardType="numeric"
+                    autoFocus
+                    placeholder="0"
+                    placeholderTextColor={colors.muted}
+                    style={h.modalInput}
+                  />
+                </>
+              ) : null}
+              <Muted>Peso (kg)</Muted>
+              <View style={h.chips}>
+                {(set?.weightPresets ?? []).map((w, i) => (
+                  <Chip
+                    key={w.label}
+                    label={w.label}
+                    active={weightIdx === i}
+                    onPress={() => {
+                      setWeightIdx(i);
+                      setWeightKg(String(w.kg));
+                    }}
+                  />
+                ))}
+              </View>
+              <TextInput
+                value={weightKg}
+                onChangeText={setWeightKg}
+                keyboardType="numeric"
+                placeholder="kg"
+                placeholderTextColor={colors.muted}
+                style={h.modalInput}
+              />
+              <Muted>Marcha</Muted>
+              <View style={h.chips}>
+                {(set?.gears ?? []).map((g, i) => (
+                  <Chip
+                    key={g.name}
+                    label={g.name}
+                    active={gearIdx === i}
+                    onPress={() => setGearIdx(i)}
+                  />
+                ))}
+              </View>
+              <Btn
+                label="Guardar y terminar"
+                kind="danger"
+                onPress={finishTrip}
+              />
+              <Btn
+                label="Cancelar"
+                kind="ghost"
+                onPress={() => setCloseOpen(false)}
+              />
             </View>
-            <TextInput
-              value={weightKg}
-              onChangeText={setWeightKg}
-              keyboardType="numeric"
-              placeholder="kg"
-              placeholderTextColor={colors.muted}
-              style={h.modalInput}
-            />
-            <Muted>Marcha</Muted>
-            <View style={h.chips}>
-              {(set?.gears ?? []).map((g, i) => (
-                <Chip
-                  key={g.name}
-                  label={g.name}
-                  active={gearIdx === i}
-                  onPress={() => setGearIdx(i)}
-                />
-              ))}
-            </View>
-            <Btn
-              label="Guardar y terminar"
-              kind="danger"
-              onPress={finishTrip}
-            />
-            <Btn
-              label="Cancelar"
-              kind="ghost"
-              onPress={() => setCloseOpen(false)}
-            />
-          </View>
-        </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
     </>
   );
@@ -227,9 +234,13 @@ const h = StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.6)",
-    alignItems: "center",
-    justifyContent: "center",
     padding: space.md,
+  },
+  modalScroll: { flex: 1, width: "100%" },
+  modalScrollContent: {
+    flexGrow: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
   modalCard: {
     width: "100%",

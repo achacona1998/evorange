@@ -5,7 +5,6 @@ import {
   TextInput,
   Alert,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -82,9 +81,7 @@ export default function TripEdit() {
     ]);
   };
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView
         style={s.screen}
         contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}>

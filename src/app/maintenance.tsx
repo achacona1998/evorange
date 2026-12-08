@@ -6,7 +6,6 @@ import {
   FlatList,
   Alert,
   KeyboardAvoidingView,
-  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -42,10 +41,7 @@ export default function Maintenance() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <View style={[s.screen, { paddingBottom: insets.bottom + 16 }]}>
         <Muted>Odómetro total registrado: {odo.toFixed(1)} km</Muted>
         <FlatList
