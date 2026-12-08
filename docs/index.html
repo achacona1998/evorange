@@ -3,33 +3,45 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>EvoRange — Conoce la autonomía real de tu bicimoto</title>
+    <title>EvoRange — Los km reales de cada carga</title>
     <meta
       name="description"
-      content="EvoRange mide los km reales por carga de tu bicimoto TOPMAQ Evolution y estima la autonomía según la marcha y el peso, con lectura directa de la batería por Bluetooth. Todo en tu teléfono." />
+      content="EvoRange cuenta los kilómetros de tu bicimoto eléctrica por GPS y estima los que te quedan según la marcha y el peso. Sin cuentas ni servidores: todo en el teléfono." />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet" />
     <style>
       :root {
-        /* Colores tomados de src/ui/theme.ts de la app */
-        --grad-top: #0d1522;
-        --grad-mid: #0f1720;
-        --grad-bottom: #121a26;
+        /* ---- Colores de la app (src/ui/theme.ts) ---- */
+        --bg-top: #0d1522;
+        --bg-mid: #0f1720;
+        --bg-bottom: #121a26;
+
         --glass: rgba(255, 255, 255, 0.06);
         --glass-strong: rgba(255, 255, 255, 0.1);
-        --glass-border: rgba(255, 255, 255, 0.14);
-        --glass-highlight: rgba(255, 255, 255, 0.22);
+        --line: rgba(255, 255, 255, 0.14);
+        --line-soft: rgba(255, 255, 255, 0.09);
+
         --surface: #141d2b;
         --surface-alt: #18222f;
-        --surface-border: rgba(255, 255, 255, 0.09);
         --control: #1c2736;
+
         --text: #f4f7fa;
         --muted: #9fb0bd;
-        --accent: #3b82f6;
-        --accent2: #22d3ee;
+
+        --accent: #22d3ee; /* ÚNICO acento del sitio */
+        --accent-blue: #3b82f6;
+        --brand-green: #43af56;
         --ok: #39d98a;
-        --warn: #f5b942;
-        --crit: #ef5b5b;
-        /* Neumorfismo (neu.out / neu.outSm de theme.ts) */
+
+        /* ---- Forma: la de la app (controles 16, superficies 22) ---- */
+        --radius: 16px;
+        --radius-lg: 22px;
+
+        /* ---- Neumorfismo (src/ui/theme.ts) ---- */
         --neu-out:
           6px 6px 14px rgba(0, 0, 0, 0.55),
           -4px -4px 10px rgba(255, 255, 255, 0.1);
@@ -39,16 +51,14 @@
         --neu-in:
           inset 4px 4px 9px rgba(0, 0, 0, 0.6),
           inset -3px -3px 8px rgba(255, 255, 255, 0.12);
-        --radius-sm: 12px;
-        --radius-md: 16px;
-        --radius-lg: 22px;
+
+        --veil: rgba(11, 18, 28, 0.32);
         --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --t: 200ms;
       }
 
       * {
         box-sizing: border-box;
-        margin: 0;
-        padding: 0;
       }
 
       html {
@@ -56,46 +66,48 @@
       }
 
       body {
+        margin: 0;
+        color: var(--text);
         font-family:
-          "Inter",
-          "Segoe UI",
+          "Public Sans",
           system-ui,
           -apple-system,
-          Roboto,
-          Helvetica,
-          Arial,
           sans-serif;
-        color: var(--text);
+        font-size: 17px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
         background:
           radial-gradient(
-            1200px 800px at 80% -10%,
+            1200px 800px at 84% -12%,
             rgba(59, 130, 246, 0.16),
             transparent 60%
           ),
           radial-gradient(
-            900px 700px at 0% 20%,
-            rgba(34, 211, 238, 0.1),
+            900px 700px at -6% 18%,
+            rgba(34, 211, 238, 0.09),
             transparent 55%
           ),
           linear-gradient(
             180deg,
-            var(--grad-top) 0%,
-            var(--grad-mid) 45%,
-            var(--grad-bottom) 100%
+            var(--bg-top) 0%,
+            var(--bg-mid) 45%,
+            var(--bg-bottom) 100%
           );
         background-attachment: fixed;
-        line-height: 1.6;
-        -webkit-font-smoothing: antialiased;
-        overflow-x: hidden;
       }
 
-      .wrap {
-        width: min(1160px, 92vw);
-        margin: 0 auto;
+      h1,
+      h2,
+      h3 {
+        font-family: "Fraunces", Georgia, "Times New Roman", serif;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        line-height: 1.08;
+        margin: 0;
       }
 
-      section {
-        padding: clamp(56px, 9vw, 120px) 0;
+      p {
+        margin: 0;
       }
 
       a {
@@ -103,245 +115,285 @@
         text-decoration: none;
       }
 
-      /* ---------- Barra superior ---------- */
-      header.nav {
-        position: sticky;
-        top: 0;
-        z-index: 50;
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        background: rgba(15, 23, 32, 0.72);
-        border-bottom: 1px solid var(--glass-border);
-      }
-      .nav-inner {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        padding: 14px 0;
-      }
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-weight: 800;
-        letter-spacing: 0.5px;
-        font-size: 20px;
-      }
-      .brand small {
+      img {
         display: block;
-        font-weight: 500;
-        font-size: 11px;
-        letter-spacing: 2px;
-        color: var(--muted);
-        text-transform: uppercase;
-      }
-      .nav-links {
-        display: flex;
-        gap: 28px;
-        margin-left: auto;
-        color: var(--muted);
-        font-size: 15px;
-      }
-      .nav-links a {
-        transition: color 0.3s var(--ease);
-      }
-      .nav-links a:hover {
-        color: var(--text);
-      }
-      @media (max-width: 860px) {
-        .nav-links {
-          display: none;
-        }
       }
 
-      /* Logo real de la app (assets/Logo.svg) sobre chip blanco fiel al icono */
-      .logo-chip {
+      .wrap {
+        width: min(1120px, 100% - 40px);
+        margin-inline: auto;
+      }
+
+      .grid-12 {
         display: grid;
-        place-items: center;
-        background: #ffffff;
-        border-radius: 22%;
-        box-shadow:
-          0 8px 24px rgba(0, 0, 0, 0.45),
-          inset 0 0 0 1px rgba(0, 0, 0, 0.05);
-      }
-      .logo-chip svg {
-        width: 90%;
-        height: 90%;
-        display: block;
+        grid-template-columns: repeat(12, 1fr);
+        gap: clamp(16px, 2vw, 28px);
       }
 
-      /* ---------- Botones neumórficos ---------- */
+      section {
+        scroll-margin-top: 92px;
+      }
+
+      /* ============ Botones: vidrio + neumorfismo (una sola familia) ============ */
       .btn {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 10px;
-        padding: 16px 30px;
-        border-radius: var(--radius-md);
-        font-weight: 700;
-        font-size: 16px;
-        cursor: pointer;
-        border: 1px solid var(--glass-border);
-        background: var(--control);
+        gap: 8px;
+        padding: 15px 26px;
+        border-radius: var(--radius);
+        border: 1px solid var(--line);
+        background:
+          linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.07),
+            rgba(255, 255, 255, 0.04)
+          ),
+          var(--control);
         color: var(--text);
+        font: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        overflow: hidden;
         box-shadow: var(--neu-out);
         transition:
-          transform 0.25s var(--ease),
-          box-shadow 0.25s var(--ease);
+          transform var(--t) var(--ease),
+          box-shadow var(--t) var(--ease);
+      }
+      /* Velo interior: garantiza el contraste del texto sobre el vidrio. */
+      .btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--veil);
+        pointer-events: none;
+      }
+      /* Línea de luz superior del vidrio. */
+      .btn::after {
+        content: "";
+        position: absolute;
+        top: 1px;
+        left: 14px;
+        right: 14px;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.22),
+          transparent
+        );
+        pointer-events: none;
       }
       .btn:hover {
         transform: translateY(-2px);
       }
+      /* Al pulsar, el botón se hunde (neumorfismo). */
       .btn:active {
-        transform: translateY(0);
+        transform: translateY(0) scale(0.985);
         box-shadow: var(--neu-in);
       }
-      .btn.primary {
-        border: none;
-        background: linear-gradient(135deg, var(--accent), var(--accent2));
-        color: #04121f;
-        box-shadow:
-          6px 6px 16px rgba(0, 0, 0, 0.5),
-          0 0 24px rgba(34, 211, 238, 0.28);
+      .btn > span {
+        position: relative;
       }
-      .btn.primary:active {
-        box-shadow:
-          inset 4px 4px 9px rgba(0, 0, 0, 0.35),
-          inset -3px -3px 8px rgba(255, 255, 255, 0.25);
+      .btn-primary {
+        border-color: rgba(34, 211, 238, 0.45);
+        background:
+          linear-gradient(
+            135deg,
+            rgba(59, 130, 246, 0.22),
+            rgba(34, 211, 238, 0.18)
+          ),
+          var(--control);
       }
-      .btn.ghost {
-        background: transparent;
+      .btn-sm {
+        padding: 10px 18px;
+        font-size: 14px;
       }
 
-      /* ---------- Hero ---------- */
-      .hero {
-        position: relative;
-        padding-top: clamp(40px, 7vw, 90px);
-      }
-      .hero-grid {
-        display: grid;
-        grid-template-columns: 1.1fr 0.9fr;
-        gap: clamp(32px, 6vw, 72px);
+      .eyebrow {
+        display: flex;
         align-items: center;
+        gap: 12px;
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .eyebrow::before {
+        content: "";
+        width: 30px;
+        height: 2px;
+        background: var(--accent);
+      }
+
+      .h2 {
+        font-size: clamp(28px, 3.4vw, 42px);
+        margin-top: 20px;
+      }
+
+      .lede {
+        color: var(--muted);
+        margin-top: 18px;
+        max-width: 46ch;
+      }
+
+      /* ============ Barra superior ============ */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        background: rgba(13, 21, 34, 0.72);
+        border-bottom: 1px solid var(--line-soft);
+      }
+      .nav-in {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        padding: 12px 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      /* El logo original es tinta navy + verde: sobre el fondo oscuro se
+         invierte el tono (sin girar el matiz) para que sea legible. */
+      .brand img {
+        height: 26px;
+        width: auto;
+        filter: invert(1) hue-rotate(180deg);
+      }
+      .nav-links {
+        display: flex;
+        gap: 26px;
+        margin-left: auto;
+        font-size: 15px;
+        color: var(--muted);
+      }
+      .nav-links a {
+        transition: color var(--t) var(--ease);
+      }
+      .nav-links a:hover,
+      .nav-links a:focus-visible {
+        color: var(--accent);
+      }
+      .nav .btn {
+        flex-shrink: 0;
+      }
+      @media (max-width: 880px) {
+        .nav-in {
+          gap: 14px;
+        }
+        .nav-links {
+          order: 3;
+          width: 100%;
+          margin-left: 0;
+          gap: 20px;
+          overflow-x: auto;
+          scrollbar-width: none;
+          padding-bottom: 2px;
+          font-size: 14px;
+        }
+        .nav-links::-webkit-scrollbar {
+          display: none;
+        }
+        .nav-in {
+          flex-wrap: wrap;
+        }
+      }
+
+      /* ============ Héroe ============ */
+      .hero {
+        padding: clamp(48px, 8vw, 104px) 0 clamp(52px, 7vw, 92px);
+      }
+      .hero-copy {
+        grid-column: 1 / 6;
+        align-self: center;
+      }
+      .hero h1 {
+        font-size: clamp(34px, 4.7vw, 56px);
+        margin-top: 26px;
+      }
+      .hero .cta {
+        margin-top: 34px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px 20px;
+      }
+      .fineprint {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .fineprint b {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .hero-shot {
+        grid-column: 7 / 13;
+        align-self: end;
       }
       @media (max-width: 900px) {
-        .hero-grid {
-          grid-template-columns: 1fr;
-          text-align: center;
+        .hero-copy,
+        .hero-shot {
+          grid-column: 1 / -1;
         }
-        .hero-cta {
-          justify-content: center;
+        .hero-shot {
+          margin-top: 44px;
         }
       }
-      .eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 16px;
-        border-radius: 999px;
-        background: var(--glass);
-        border: 1px solid var(--glass-border);
-        color: var(--accent2);
+
+      /* ============ Recreación del Inicio real de la app ============ */
+      .plate {
+        background: var(--surface-alt);
+        border: 1px solid var(--line-soft);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--neu-out);
+        padding: clamp(16px, 2.2vw, 26px);
+      }
+      .plate-cap {
+        margin-top: 14px;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        text-align: center;
+      }
+      .app {
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        color: var(--text);
+        background:
+          radial-gradient(
+            420px 320px at 92% -6%,
+            rgba(59, 130, 246, 0.14),
+            transparent 62%
+          ),
+          linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+        border: 1px solid var(--line-soft);
+        font-size: 14px;
+      }
+      .app-cap {
         font-size: 13px;
         font-weight: 700;
         letter-spacing: 1px;
         text-transform: uppercase;
-      }
-      h1 {
-        font-size: clamp(34px, 5.2vw, 60px);
-        line-height: 1.06;
-        letter-spacing: -1px;
-        margin: 22px 0 20px;
-        font-weight: 800;
-      }
-      h1 .grad {
-        background: linear-gradient(120deg, var(--accent), var(--accent2));
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-      }
-      .lead {
         color: var(--muted);
-        font-size: clamp(16px, 2vw, 19px);
-        max-width: 56ch;
-      }
-      .hero-cta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
-        margin-top: 32px;
-      }
-      @media (max-width: 900px) {
-        .lead {
-          margin: 0 auto;
-        }
-      }
-
-      /* ---------- Maqueta del teléfono ---------- */
-      .phone {
-        position: relative;
-        width: min(320px, 80vw);
-        margin: 0 auto;
-        padding: 18px;
-        border-radius: 40px;
-        background: linear-gradient(160deg, #1b2636, #0c131d);
-        border: 1px solid var(--glass-border);
-        box-shadow:
-          0 30px 70px rgba(0, 0, 0, 0.6),
-          inset 0 0 0 6px rgba(0, 0, 0, 0.4),
-          inset 0 0 0 8px rgba(255, 255, 255, 0.04);
-      }
-      .phone::before {
-        content: "";
-        position: absolute;
-        top: 10px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 46%;
-        height: 20px;
-        border-radius: 0 0 14px 14px;
-        background: rgba(0, 0, 0, 0.55);
-      }
-      .screen {
-        border-radius: 26px;
-        padding: 26px 20px 22px;
-        background:
-          radial-gradient(
-            400px 300px at 90% 0%,
-            rgba(59, 130, 246, 0.16),
-            transparent 60%
-          ),
-          linear-gradient(180deg, var(--grad-top), var(--grad-bottom));
-        border: 1px solid var(--surface-border);
-        min-height: 420px;
-      }
-      .screen h4 {
-        font-size: 12px;
-        letter-spacing: 1.5px;
-        text-transform: uppercase;
-        color: var(--muted);
-        font-weight: 700;
-        margin-bottom: 14px;
+        margin-bottom: 6px;
       }
       .gauge {
         position: relative;
-        width: 190px;
-        height: 190px;
-        margin: 6px auto 4px;
+        width: min(190px, 62%);
+        aspect-ratio: 1;
+        margin: 8px auto 4px;
       }
-      .gauge-ring {
-        position: absolute;
-        inset: 0;
-        border-radius: 50%;
-        background: conic-gradient(
-          from 180deg,
-          var(--accent) 0%,
-          var(--accent2) calc(var(--p, 64) * 1%),
-          rgba(255, 255, 255, 0.08) 0
-        );
-        -webkit-mask: radial-gradient(farthest-side, transparent 61%, #000 62%);
-        mask: radial-gradient(farthest-side, transparent 61%, #000 62%);
-        filter: drop-shadow(0 0 16px rgba(59, 130, 246, 0.4));
+      .gauge svg {
+        width: 100%;
+        height: 100%;
       }
       .gauge-center {
         position: absolute;
@@ -352,1099 +404,923 @@
         justify-content: center;
       }
       .gauge-num {
-        font-size: 40px;
-        font-weight: 800;
+        font-size: 46px;
+        font-weight: 700;
+        line-height: 1;
         letter-spacing: -1px;
       }
       .gauge-lbl {
-        font-size: 12px;
+        font-size: 13px;
         color: var(--muted);
+        margin-top: 4px;
       }
-      .chip-row {
-        display: flex;
-        gap: 8px;
-        justify-content: center;
-        flex-wrap: wrap;
-        margin-top: 6px;
-      }
-      .chip {
-        font-size: 12px;
-        padding: 6px 12px;
-        border-radius: 999px;
-        border: 1px solid var(--glass-border);
-        background: var(--glass);
+      .app-muted {
         color: var(--muted);
+        font-size: 13px;
       }
-      .chip.on {
-        background: linear-gradient(135deg, var(--accent), var(--accent2));
-        color: #04121f;
-        border-color: transparent;
+      .app-note {
+        margin-top: 14px;
+      }
+      .app-label {
+        margin: 14px 0 8px;
+        font-size: 12px;
         font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted);
       }
-      .chip-btn {
-        cursor: pointer;
-        font-family: inherit;
-        transition:
-          color 0.25s var(--ease),
-          border-color 0.25s var(--ease),
-          transform 0.25s var(--ease);
+      .app-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
       }
-      .chip-btn:hover {
+      .app-chip {
+        padding: 5px 15px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--glass);
         color: var(--text);
-        border-color: var(--glass-highlight);
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: var(--neu-out-sm);
       }
-      .chip-btn:active {
-        transform: translateY(1px);
+      .app-chip.is-active {
+        border-color: var(--accent);
+        color: var(--accent);
       }
-      .mini-cards {
+      .app-metrics {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 10px;
         margin-top: 16px;
       }
-      .mini {
+      .app-tile {
         background: var(--surface);
-        border: 1px solid var(--surface-border);
-        border-radius: var(--radius-sm);
-        padding: 12px;
+        border: 1px solid var(--line-soft);
+        border-radius: var(--radius);
+        padding: 12px 14px;
       }
-      .mini b {
+      .app-tile b {
         display: block;
-        font-size: 18px;
-        font-weight: 800;
-      }
-      .mini span {
-        font-size: 11px;
-        color: var(--muted);
-      }
-      .pillbar {
-        margin-top: 14px;
-        height: 10px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.08);
-        overflow: hidden;
-        display: flex;
-      }
-      .pillbar i {
-        display: block;
-        height: 100%;
-      }
-      .screen-note {
-        font-size: 12px;
-        color: var(--muted);
-        text-align: center;
-        margin: 10px 0 6px;
-      }
-
-      /* ---------- Tarjetas / secciones ---------- */
-      .section-head {
-        max-width: 720px;
-        margin-bottom: clamp(28px, 5vw, 56px);
-      }
-      .section-head h2 {
-        font-size: clamp(26px, 3.6vw, 40px);
-        font-weight: 800;
-        letter-spacing: -0.5px;
-        margin-bottom: 14px;
-      }
-      .section-head p {
-        color: var(--muted);
-        font-size: 17px;
-      }
-      .kicker {
-        color: var(--accent2);
+        margin-top: 4px;
+        font-size: 26px;
         font-weight: 700;
-        letter-spacing: 2px;
-        text-transform: uppercase;
-        font-size: 13px;
-        margin-bottom: 12px;
       }
 
-      .grid {
-        display: grid;
-        gap: 20px;
+      /* ============ Secciones ============ */
+      .band {
+        padding: clamp(56px, 8vw, 104px) 0;
+        border-top: 1px solid var(--line-soft);
       }
-      .grid.cols-3 {
-        grid-template-columns: repeat(3, 1fr);
+      .sec-head {
+        grid-column: 1 / 6;
       }
-      .grid.cols-2 {
-        grid-template-columns: repeat(2, 1fr);
+      .sec-body {
+        grid-column: 6 / 13;
       }
       @media (max-width: 900px) {
-        .grid.cols-3,
-        .grid.cols-2 {
-          grid-template-columns: 1fr;
+        .sec-head,
+        .sec-body {
+          grid-column: 1 / -1;
         }
       }
 
-      .card {
-        background: linear-gradient(
-          165deg,
-          var(--glass-strong),
-          var(--glass) 60%
-        );
-        border: 1px solid var(--glass-border);
-        border-radius: var(--radius-lg);
-        padding: 28px;
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        transition:
-          transform 0.35s var(--ease),
-          border-color 0.35s var(--ease),
-          box-shadow 0.35s var(--ease);
-      }
-      .card:hover {
-        transform: translateY(-6px);
-        border-color: var(--glass-highlight);
-        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
-      }
-      .card .ico {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
-        display: grid;
-        place-items: center;
-        margin-bottom: 18px;
-        background: var(--control);
-        border: 1px solid var(--glass-border);
-        box-shadow: var(--neu-out-sm);
-        font-size: 24px;
-      }
-      .card h3 {
-        font-size: 19px;
-        margin-bottom: 8px;
-        font-weight: 700;
-      }
-      .card p {
-        color: var(--muted);
-        font-size: 15px;
-      }
-
-      /* ---------- Autonomía por marcha y peso ---------- */
-      .auto-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: clamp(24px, 4vw, 52px);
-        align-items: center;
-      }
-      @media (max-width: 900px) {
-        .auto-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-      .auto-result {
-        text-align: center;
-        padding-bottom: 22px;
-        border-bottom: 1px solid var(--surface-border);
-        margin-bottom: 24px;
-      }
-      .auto-km {
-        font-size: clamp(48px, 9vw, 76px);
-        font-weight: 800;
-        letter-spacing: -2px;
-        line-height: 1;
-        background: linear-gradient(120deg, var(--accent), var(--accent2));
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-      }
-      .auto-km-lbl {
-        color: var(--muted);
-        font-size: 14px;
-        margin-top: 6px;
-      }
-      .auto-cond {
-        margin-top: 14px;
-        font-weight: 700;
-        font-size: 15px;
-      }
-      .auto-lbl {
-        display: block;
-        font-size: 12px;
-        letter-spacing: 1.5px;
-        text-transform: uppercase;
-        color: var(--muted);
-        font-weight: 700;
-        margin: 20px 0 10px;
-      }
-      .auto-lbl:first-child {
-        margin-top: 0;
-      }
-      .auto-hint {
-        color: var(--muted);
-        font-size: 13px;
-        margin-top: 22px;
-      }
-      .auto-points {
-        list-style: none;
-        display: grid;
-        gap: 16px;
-      }
-      .auto-points li {
+      /* --- Qué hace: lista numerada, no tarjetas --- */
+      .feat {
         display: flex;
-        gap: 14px;
-        align-items: flex-start;
+        gap: 22px;
+        padding: 26px 0;
+        border-top: 1px solid var(--line-soft);
+      }
+      .feat:first-child {
+        border-top: 0;
+        padding-top: 4px;
+      }
+      .feat-num {
+        flex-shrink: 0;
+        width: 42px;
+        font-family: "Fraunces", serif;
+        font-size: 20px;
+        color: var(--accent);
+      }
+      .feat h3 {
+        font-size: 21px;
+        font-family: "Public Sans", sans-serif;
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+      .feat p {
         color: var(--muted);
-      }
-      .auto-points li b {
-        color: var(--text);
-      }
-
-      /* ---------- Pasos ---------- */
-      .steps {
-        display: grid;
-        gap: 18px;
-        grid-template-columns: repeat(4, 1fr);
-        counter-reset: step;
-      }
-      @media (max-width: 980px) {
-        .steps {
-          grid-template-columns: repeat(2, 1fr);
-        }
+        margin-top: 8px;
+        max-width: 58ch;
       }
       @media (max-width: 560px) {
-        .steps {
-          grid-template-columns: 1fr;
+        .feat {
+          gap: 14px;
         }
       }
-      .step {
-        position: relative;
+
+      /* --- Autonomía: tabla de datos + fórmula --- */
+      .formula {
+        margin-top: 26px;
+        padding: 16px 18px;
+        border-radius: var(--radius);
+        border: 1px solid var(--line-soft);
         background: var(--surface);
-        border: 1px solid var(--surface-border);
+        font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--text);
+        overflow-x: auto;
+      }
+      .formula em {
+        color: var(--accent);
+        font-style: normal;
+      }
+      .model-notes {
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .model-notes li {
+        margin: 8px 0;
+      }
+      .table-wrap {
         border-radius: var(--radius-lg);
-        padding: 28px 24px;
+        border: 1px solid var(--line-soft);
+        background: var(--surface);
+        padding: clamp(14px, 2vw, 22px);
+        box-shadow: var(--neu-out);
       }
-      .step .num {
-        counter-increment: step;
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
+      table.range {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+      table.range caption {
+        text-align: left;
+        color: var(--muted);
+        font-size: 13px;
+        padding-bottom: 12px;
+      }
+      table.range th,
+      table.range td {
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--line-soft);
+        text-align: right;
+      }
+      table.range th:first-child,
+      table.range td:first-child {
+        text-align: left;
+      }
+      table.range thead th {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      table.range tbody th {
+        font-weight: 600;
+      }
+      table.range tbody tr:last-child th,
+      table.range tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      table.range td {
+        font-variant-numeric: tabular-nums;
+      }
+      table.range .ref {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .table-foot {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      /* --- Cómo se usa: rail de pasos --- */
+      .steps {
         display: grid;
-        place-items: center;
-        font-weight: 800;
-        font-size: 18px;
-        color: #04121f;
-        background: linear-gradient(135deg, var(--accent), var(--accent2));
-        margin-bottom: 16px;
-        box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+        grid-template-columns: repeat(4, 1fr);
+        gap: clamp(16px, 2vw, 28px);
+        margin-top: 8px;
       }
-      .step .num::before {
-        content: counter(step);
+      .step {
+        padding-top: 22px;
+        border-top: 2px solid var(--line);
+      }
+      .step-num {
+        font-family: "Fraunces", serif;
+        font-size: 15px;
+        color: var(--accent);
+        letter-spacing: 0.08em;
       }
       .step h3 {
-        font-size: 17px;
-        margin-bottom: 8px;
+        font-family: "Public Sans", sans-serif;
+        font-weight: 600;
+        font-size: 18px;
+        letter-spacing: 0;
+        margin-top: 14px;
       }
       .step p {
         color: var(--muted);
-        font-size: 14px;
+        margin-top: 8px;
+        font-size: 15px;
       }
-
-      /* ---------- Banda de estadísticas ---------- */
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 18px;
-        background: var(--surface);
-        border: 1px solid var(--surface-border);
-        border-radius: var(--radius-lg);
-        padding: 34px;
-      }
-      @media (max-width: 720px) {
-        .stats {
-          grid-template-columns: repeat(2, 1fr);
+      @media (max-width: 880px) {
+        .steps {
+          grid-template-columns: 1fr 1fr;
         }
       }
-      .stat b {
-        display: block;
-        font-size: clamp(26px, 3.4vw, 38px);
-        font-weight: 800;
-        background: linear-gradient(120deg, var(--accent), var(--accent2));
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-      }
-      .stat span {
-        color: var(--muted);
-        font-size: 14px;
-      }
-
-      /* ---------- Privacidad ---------- */
-      .privacy {
-        display: grid;
-        grid-template-columns: 0.9fr 1.1fr;
-        gap: clamp(24px, 5vw, 56px);
-        align-items: center;
-      }
-      @media (max-width: 900px) {
-        .privacy {
+      @media (max-width: 520px) {
+        .steps {
           grid-template-columns: 1fr;
         }
       }
-      .privacy ul {
-        list-style: none;
-        display: grid;
-        gap: 14px;
-      }
-      .privacy li {
-        display: flex;
-        gap: 14px;
-        align-items: flex-start;
-        color: var(--muted);
-      }
-      .privacy li b {
-        color: var(--text);
-      }
-      .tick {
-        flex: none;
-        width: 26px;
-        height: 26px;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
-        background: rgba(57, 217, 138, 0.14);
-        color: var(--ok);
-        font-weight: 800;
-        font-size: 14px;
-        border: 1px solid rgba(57, 217, 138, 0.3);
-      }
 
-      /* ---------- FAQ ---------- */
-      .faq {
-        display: grid;
-        gap: 14px;
-        max-width: 860px;
-        margin: 0 auto;
+      /* --- Preguntas: acordeón de altura fluida --- */
+      .faq-item {
+        border-top: 1px solid var(--line-soft);
       }
-      #faq .section-head {
-        text-align: center;
-        margin-left: auto;
-        margin-right: auto;
+      .faq-item:last-child {
+        border-bottom: 1px solid var(--line-soft);
       }
-      details {
-        background: var(--surface);
-        border: 1px solid var(--surface-border);
-        border-radius: var(--radius-md);
-        overflow: hidden;
-        transition: border-color 0.35s var(--ease);
-      }
-      details[open] {
-        border-color: var(--glass-border);
-      }
-      summary {
-        cursor: pointer;
-        list-style: none;
-        padding: 20px 24px;
-        font-weight: 700;
-        font-size: 16px;
+      .faq-q {
+        width: 100%;
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        gap: 16px;
-      }
-      summary::-webkit-details-marker {
-        display: none;
-      }
-      summary::after {
-        content: "+";
-        font-size: 22px;
-        color: var(--accent2);
-        transition: transform 0.35s var(--ease);
-      }
-      details[open] summary::after {
-        transform: rotate(45deg);
-      }
-      details p {
-        padding: 0 24px 22px;
-        color: var(--muted);
-        font-size: 15px;
-      }
-
-      /* ---------- CTA final ---------- */
-      .cta {
-        text-align: center;
-        background: linear-gradient(
-          160deg,
-          rgba(59, 130, 246, 0.14),
-          rgba(34, 211, 238, 0.06)
-        );
-        border: 1px solid var(--glass-border);
-        border-radius: 28px;
-        padding: clamp(36px, 6vw, 72px) 24px;
-      }
-      .cta h2 {
-        font-size: clamp(26px, 3.8vw, 42px);
-        font-weight: 800;
-        letter-spacing: -0.5px;
-        margin-bottom: 14px;
-      }
-      .cta p {
-        color: var(--muted);
-        max-width: 60ch;
-        margin: 0 auto 28px;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 20px 0;
+        background: none;
+        border: 0;
+        color: inherit;
+        font: inherit;
+        font-weight: 600;
         font-size: 17px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .faq-q:hover {
+        color: var(--accent);
+      }
+      .faq-sign {
+        position: relative;
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+      }
+      .faq-sign::before,
+      .faq-sign::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        background: var(--accent);
+        transition: transform 0.36s var(--ease);
+      }
+      .faq-sign::before {
+        width: 14px;
+        height: 2px;
+      }
+      .faq-sign::after {
+        width: 2px;
+        height: 14px;
+      }
+      .faq-item.open .faq-sign::after {
+        transform: scaleY(0);
+      }
+      .faq-a {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.4s var(--ease);
+      }
+      .faq-a > div {
+        overflow: hidden;
+      }
+      .faq-item.open .faq-a {
+        grid-template-rows: 1fr;
+      }
+      .faq-a p {
+        color: var(--muted);
+        padding-bottom: 22px;
+        max-width: 62ch;
       }
 
-      /* ---------- Footer ---------- */
-      footer {
-        border-top: 1px solid var(--glass-border);
-        padding: 48px 0;
-        margin-top: 40px;
+      /* ============ CTA final + pie ============ */
+      .cta-band {
+        padding: clamp(56px, 8vw, 96px) 0;
+        border-top: 1px solid var(--line-soft);
       }
-      .foot {
+      .cta-inner {
         display: flex;
         flex-wrap: wrap;
-        gap: 28px;
         align-items: center;
         justify-content: space-between;
+        gap: 32px;
       }
-      .foot .brand {
-        font-size: 18px;
+      .cta-inner h2 {
+        font-size: clamp(26px, 3.2vw, 38px);
+        max-width: 20ch;
       }
-      .foot small {
+      .cta-inner .fineprint {
+        margin-top: 14px;
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .fact {
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line-soft);
+        background: var(--glass);
         color: var(--muted);
-        display: block;
         font-size: 13px;
-        margin-top: 4px;
-      }
-      .foot .meta {
-        color: var(--muted);
-        font-size: 14px;
-        text-align: right;
-      }
-      .foot .meta a {
-        color: var(--accent2);
       }
 
-      /* ---------- Reveal ---------- */
-      .reveal {
-        opacity: 0;
-        transform: translateY(24px);
-        transition:
-          opacity 0.7s var(--ease),
-          transform 0.7s var(--ease);
+      footer {
+        border-top: 1px solid var(--line-soft);
+        padding: 44px 0 56px;
+        color: var(--muted);
+        font-size: 14px;
       }
-      .reveal.in {
+      .foot-in {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 32px;
+      }
+      .foot-brand img {
+        height: 24px;
+        width: auto;
+        filter: invert(1) hue-rotate(180deg);
+      }
+      .foot-brand p {
+        margin-top: 14px;
+        max-width: 34ch;
+      }
+      .foot-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 34px;
+      }
+      .foot-col h4 {
+        margin: 0 0 12px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text);
+      }
+      .foot-col a {
+        display: block;
+        margin: 8px 0;
+        transition: color var(--t) var(--ease);
+      }
+      .foot-col a:hover {
+        color: var(--accent);
+      }
+      .foot-legal {
+        margin-top: 34px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line-soft);
+        font-size: 13px;
+      }
+
+      /* ============ Entrada escalonada (fade-up) ============ */
+      [data-anim] {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      [data-anim].is-in {
         opacity: 1;
         transform: none;
+        transition:
+          opacity 0.6s var(--ease),
+          transform 0.6s var(--ease);
       }
       @media (prefers-reduced-motion: reduce) {
-        .reveal {
-          opacity: 1;
-          transform: none;
-          transition: none;
-        }
         html {
           scroll-behavior: auto;
+        }
+        [data-anim] {
+          opacity: 1;
+          transform: none;
+        }
+        .faq-a {
+          transition: none;
         }
       }
     </style>
   </head>
-  <body>
+  <body id="top">
     <!-- ===== Barra superior ===== -->
     <header class="nav">
-      <div class="wrap nav-inner">
-        <a class="brand" href="#top">
-          <span class="logo-chip" style="width: 42px; height: 42px">
-            <svg viewBox="0 0 2048 1100" aria-hidden="true">
-              <path
-                fill="#43af56"
-                d="M784 46h506l3 2-1 7-13 24-14 26-13 24-13 23-17 32-13 23-6 10-5 4-3 1-365 1-22 3-22 6-20 8-19 10-14 10-10 9-8 7-13 16-10 16-8 16-8 21-10 36-15 56-1 9 2 2 58 1h360l4 3-1 7-16 33-11 23-20 41-16 33-11 23-5 9-5 4-3 1-384 1-3 3-8 29-34 127-3 16v19l4 16 6 10 5 6 14 9 17 6 13 2 451 1 4 3-1 7-14 26-10 18-14 26-13 23-15 28-12 22-12 21-4 4-3 1H514l-22-2-23-4-24-7-16-7-19-10-16-12-10-9-10-10-10-13-9-15-8-17-6-18-4-22-2-31-3-3-26-4-189-26-16-3-1-3 8-2 112-13 122-14 5-2 3-6 21-82v-5l-4-2-295-33-13-2-1-3 10-2 251-25 62-6 9-2 3-3 15-57 10-40-18-3-159-18-95-11-10-2v-4l8-2 74-9 149-17 66-8 6-3 5-16 22-84 18-67 10-30 9-21 10-21 13-22 12-17 11-14 12-14 22-22 11-9 14-11 24-16 19-11 25-12 24-9 24-7 31-6z" />
-              <path
-                fill="#0e2a46"
-                d="m1357 45 302 1 35 3 33 5 28 6 27 8 24 9 20 9 21 11 19 12 14 10 13 10 24 22 10 11 9 11 10 13 13 20 10 18 11 23 9 24 7 23 6 28 4 27 2 27v29l-2 28-4 30-6 28-6 22-9 27-10 25-13 27-13 23-12 18-10 14-13 16-12 14-29 29-11 9-12 10-18 13-17 11-21 12-20 10-3 1 8 11 14 18 26 34 14 18 10 13 14 18 12 16 11 14 13 17 14 18 10 13 14 18 12 16 14 18 13 17 10 14-1 4-1 1h-254l-7-4-14-17-12-16-13-16-11-14-12-15-10-13-9-11-14-18-9-11-22-28-12-15-11-14-12-15-11-14-14-18-7-8-2-1h-118l-6 3-5 6-14 26-13 23-13 24-13 23-15 28-10 18-13 23-10 19-8 14-15 28-7 10-6 3h-223l-3-3 2-6 14-26 13-23 16-30 10-18 13-24 16-29 12-22 14-26 48-88 14-26 12-22 15-28 13-24 9-10 8-4 4-1 24-1h317l20-1 26-4 22-6 19-7 21-10 17-11 13-10 10-9 17-17 15-20 11-18 8-15 8-20 7-23 4-21 2-20v-24l-2-19-5-23-8-23-12-23-8-12-8-10-9-10-11-11-13-10-14-9-23-12-21-8-24-6-20-3-12-1-374-1-4-4 2-6 14-26 12-22 16-29 14-26 10-18 16-29 8-13 4-3z" />
-              <path
-                fill="#43af56"
-                d="M1550 255h44l25 3 30 7 20 7 21 10 16 10 13 10 10 9 10 10 10 13 8 13 7 14 6 16 4 16 2 13 1 22-2 21-5 23-7 19-8 16-9 15-12 16-14 15-10 9-19 14-22 12-14 6-15 5-3-1 10-9 10-10 9-11 10-13 12-20 8-16 7-18 5-19 2-14v-30l-3-17-7-21-10-19-1-3 7-8 14-15 1-2v-7l-3-4h-8l-18 10-8 5-4-1-14-12-17-11-21-11-20-7-18-5-22-4-9-1h-48l-30 4-27 6-36 12-23 10-16 8-15 8-24 15-18 13-13 10-28 24-5 4 2-5 11-13 9-11 12-13 24-24 11-9 15-12 23-16 22-13 27-14 23-10 36-12 30-7 28-4z" />
-              <path
-                fill="#0f2c46"
-                d="m1675 369 2 1-73 73-7 8-27 27-7 8-27 27-7 8-22 22-7 8-11 11-11 22-9 10-11 7-13 4h-17l-12-4-10-7-5-5-4-5-5-10-2-9v-12l3-12 6-11 7-8 11-7 11-4 12-3 14-8 21-13 22-13 20-12 28-17 14-8 25-15 29-17 27-16 28-16z" />
-            </svg>
-          </span>
-          <span>EvoRange<small>Autonomía real</small></span>
+      <div class="wrap nav-in">
+        <a class="brand" href="#top" aria-label="EvoRange, ir arriba">
+          <img src="logo.svg" alt="EvoRange" />
         </a>
-        <nav class="nav-links">
-          <a href="#funciones">Funciones</a>
+        <nav class="nav-links" aria-label="Secciones del sitio">
+          <a href="#funciones">Qué hace</a>
           <a href="#autonomia">Autonomía</a>
-          <a href="#como">Cómo funciona</a>
-          <a href="#privacidad">Privacidad</a>
-          <a href="#faq">Preguntas</a>
+          <a href="#como">Cómo se usa</a>
+          <a href="#preguntas">Preguntas</a>
         </nav>
         <a
-          class="btn primary"
+          class="btn btn-primary btn-sm"
           href="https://github.com/achacona1998/evorange/releases/latest/download/evorange.apk"
-          style="padding: 12px 22px"
-          >Descargar</a
+          ><span>Descargar</span></a
         >
       </div>
     </header>
 
-    <main id="top">
-      <!-- ===== Hero ===== -->
+    <main>
+      <!-- ===== Héroe ===== -->
       <section class="hero">
-        <div class="wrap hero-grid">
-          <div class="reveal">
-            <span class="eyebrow">Bicimoto TOPMAQ Evolution 2025</span>
-            <h1>
-              Conoce tu <span class="grad">autonomía real</span> antes de salir.
+        <div class="wrap grid-12" data-group>
+          <div class="hero-copy">
+            <h1 data-anim>
+              Los kilómetros reales de cada carga, y los que te quedan.
             </h1>
-            <p class="lead">
-              EvoRange mide los kilómetros reales de cada carga y estima cuánto
-              te queda según la marcha y el peso, con lectura directa de la
-              batería por Bluetooth. Sin cuentas, sin servidores: todo se guarda
-              en tu teléfono.
+            <p class="lede" data-anim>
+              EvoRange suma tus kilómetros por GPS y estima la autonomía
+              restante según la marcha y el peso que lleves. Si tu batería tiene
+              Bluetooth, lee el porcentaje real en lugar de fiarse de las barras
+              del tablero.
             </p>
-            <div class="hero-cta">
+            <div class="cta" data-anim>
               <a
-                class="btn primary"
+                class="btn btn-primary"
                 href="https://github.com/achacona1998/evorange/releases/latest/download/evorange.apk"
-                >Descargar para Android</a
+                ><span>Descargar para Android</span></a
               >
-              <a class="btn ghost" href="#funciones">Ver funciones</a>
+              <span class="fineprint"
+                >APK desde GitHub · <b>sin cuenta y sin conexión</b></span
+              >
             </div>
           </div>
 
-          <!-- Maqueta de la pantalla de Inicio -->
-          <div class="reveal">
-            <div class="phone">
-              <div class="screen">
-                <h4>Autonomía restante</h4>
+          <!-- Placa: Inicio real de la app (recreado) -->
+          <div class="hero-shot" data-anim>
+            <div class="plate">
+              <div class="app">
+                <p class="app-cap">Autonomía restante</p>
                 <div class="gauge">
-                  <div class="gauge-ring" style="--p: 64"></div>
+                  <svg viewBox="0 0 210 210" aria-hidden="true">
+                    <circle
+                      cx="105"
+                      cy="105"
+                      r="97"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.10)"
+                      stroke-width="16" />
+                    <circle
+                      cx="105"
+                      cy="105"
+                      r="97"
+                      fill="none"
+                      stroke="#39d98a"
+                      stroke-width="16"
+                      stroke-linecap="round"
+                      stroke-dasharray="609.5"
+                      stroke-dashoffset="149.4"
+                      transform="rotate(-90 105 105)" />
+                  </svg>
                   <div class="gauge-center">
-                    <div class="gauge-num">51.0</div>
-                    <div class="gauge-lbl">km restantes</div>
+                    <span class="gauge-num">38.5</span>
+                    <span class="gauge-lbl">km restantes</span>
                   </div>
                 </div>
-                <p class="screen-note">Útil 51.0 km de 60 km · reserva 15 %</p>
-                <div class="chip-row">
-                  <span class="chip">1ª</span>
-                  <span class="chip on">2ª</span>
-                  <span class="chip">3ª</span>
+                <p class="app-muted">Útil 51.0 km de 60 km · reserva 15 %</p>
+                <p class="app-label">Marcha</p>
+                <div class="app-chips">
+                  <span class="app-chip">1ª</span>
+                  <span class="app-chip is-active">2ª</span>
+                  <span class="app-chip">3ª</span>
                 </div>
-                <div class="chip-row" style="margin-top: 8px">
-                  <span class="chip on">Solo</span>
-                  <span class="chip">2 personas</span>
-                  <span class="chip">Con carga</span>
+                <p class="app-label">Peso</p>
+                <div class="app-chips">
+                  <span class="app-chip is-active">Solo</span>
+                  <span class="app-chip">2 personas</span>
+                  <span class="app-chip">Con carga</span>
                 </div>
-                <div class="mini-cards">
-                  <div class="mini">
-                    <b>12.4</b><span>km última carga</span>
+                <p class="app-muted app-note">
+                  Es una estimación. Mantén un margen de seguridad.
+                </p>
+                <div class="app-metrics">
+                  <div class="app-tile">
+                    <span class="app-muted">Recorridos</span><b>12.4 km</b>
                   </div>
-                  <div class="mini"><b>78 %</b><span>batería (BMS)</span></div>
-                </div>
-                <div class="pillbar">
-                  <i style="width: 78%; background: #39d98a"></i>
+                  <div class="app-tile">
+                    <span class="app-muted">Batería</span><b>78 %</b>
+                  </div>
                 </div>
               </div>
             </div>
+            <p class="plate-cap">Inicio · autonomía restante</p>
           </div>
         </div>
       </section>
 
-      <!-- ===== Funciones ===== -->
-      <section id="funciones">
-        <div class="wrap">
-          <div class="section-head reveal">
-            <div class="kicker">Qué hace la app</div>
-            <h2>Todo lo que necesitas para no quedarte sin batería</h2>
-            <p>
-              Desde el anillo de autonomía en tiempo real hasta el historial de
-              cargas y el mantenimiento por kilómetros.
+      <!-- ===== Qué hace ===== -->
+      <section class="band" id="funciones">
+        <div class="wrap grid-12" data-group>
+          <div class="sec-head">
+            <p class="eyebrow" data-anim>Qué hace</p>
+            <h2 class="h2" data-anim>Cuenta lo que el tablero no dice.</h2>
+            <p class="lede" data-anim>
+              Cuatro cosas concretas. Nada de gráficos decorativos: los números
+              salen de tus viajes.
             </p>
           </div>
-          <div class="grid cols-3">
-            <article class="card reveal">
-              <div class="ico">🔋</div>
-              <h3>Autonomía en vivo</h3>
-              <p>
-                Un anillo muestra los km que te quedan y el porcentaje de
-                batería durante la marcha. Elige la marcha y el peso y el valor
-                se recalcula al instante.
-              </p>
+          <div class="sec-body">
+            <article class="feat" data-anim>
+              <div class="feat-num">01</div>
+              <div>
+                <h3>Kilómetros por GPS</h3>
+                <p>
+                  Con la ubicación activa, suma la distancia punto a punto y
+                  guarda la velocidad máxima de cada viaje. Si prefieres el modo
+                  manual, escribes los km al cerrar y la app no pide permisos de
+                  ubicación.
+                </p>
+              </div>
             </article>
-            <article class="card reveal">
-              <div class="ico">📍</div>
-              <h3>Viajes por GPS</h3>
-              <p>
-                Registra distancia, tiempo y velocidad media y máxima de cada
-                recorrido, incluso con la pantalla apagada.
-              </p>
+            <article class="feat" data-anim>
+              <div class="feat-num">02</div>
+              <div>
+                <h3>Autonomía por marcha y peso</h3>
+                <p>
+                  El consumo crece con el cuadrado de la velocidad y de forma
+                  lineal con el peso. Eliges 1ª, 2ª o 3ª y el peso (solo, dos
+                  personas, con carga) y el anillo cambia al momento.
+                </p>
+              </div>
             </article>
-            <article class="card reveal">
-              <div class="ico">📶</div>
-              <h3>Lectura de la batería</h3>
-              <p>
-                Se conecta al BMS por Bluetooth y lee el estado de carga real,
-                en lugar de adivinar por las barras del tablero.
-              </p>
+            <article class="feat" data-anim>
+              <div class="feat-num">03</div>
+              <div>
+                <h3>Batería real por Bluetooth (BMS)</h3>
+                <p>
+                  Si tu batería habla BMS, vincula el dispositivo y lee el
+                  estado de carga, el voltaje, la corriente y la temperatura. Si
+                  no lo tiene, EvoRange sigue funcionando con las barras del
+                  tablero.
+                </p>
+              </div>
             </article>
-            <article class="card reveal">
-              <div class="ico">🎯</div>
-              <h3>Calibración que aprende</h3>
-              <p>
-                Marca cuánta batería gastaste y EvoRange ajusta tu autonomía
-                estimada con cada uso.
-              </p>
-            </article>
-            <article class="card reveal">
-              <div class="ico">📊</div>
-              <h3>Historial y estadísticas</h3>
-              <p>
-                Consulta tus cargas anteriores, la tendencia de autonomía y tus
-                kilómetros acumulados.
-              </p>
-            </article>
-            <article class="card reveal">
-              <div class="ico">🛠️</div>
-              <h3>Mantenimiento por km</h3>
-              <p>
-                Tareas como la presión de las llantas que te avisan cuando toca,
-                calculadas por el odómetro.
-              </p>
-            </article>
-            <article class="card reveal">
-              <div class="ico">🚀</div>
-              <h3>Inicio automático</h3>
-              <p>
-                Detecta el movimiento de forma opcional y abre y cierra el viaje
-                solo, sin tocar el teléfono.
-              </p>
-            </article>
-            <article class="card reveal">
-              <div class="ico">💾</div>
-              <h3>Respaldos y exportación</h3>
-              <p>
-                Exporta tus viajes y cargas a CSV o crea un respaldo completo en
-                JSON para llevarlo contigo.
-              </p>
-            </article>
-            <article class="card reveal">
-              <div class="ico">🔒</div>
-              <h3>Sin conexión</h3>
-              <p>
-                Funciona 100 % en el dispositivo. No necesitas internet ni crear
-                una cuenta.
-              </p>
+            <article class="feat" data-anim>
+              <div class="feat-num">04</div>
+              <div>
+                <h3>Historial y estadísticas</h3>
+                <p>
+                  Cada viaje guarda kilómetros, peso y marcha. Consultas el
+                  detalle por día, las cargas registradas y los avisos de
+                  mantenimiento, todo en el mismo sitio.
+                </p>
+              </div>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- ===== Autonomía por marcha y peso ===== -->
-      <section id="autonomia">
-        <div class="wrap">
-          <div class="section-head reveal">
-            <div class="kicker">Autonomía por marcha y peso</div>
-            <h2>Los km que te quedan no son un solo número</h2>
-            <p>
-              No es lo mismo ir solo que con carga, ni ir en primera que en
-              tercera. EvoRange estima la autonomía para cada combinación de
-              marcha y peso, y ajusta el anillo al instante.
+      <!-- ===== Autonomía ===== -->
+      <section class="band" id="autonomia">
+        <div class="wrap grid-12" data-group>
+          <div class="sec-head">
+            <p class="eyebrow" data-anim>Autonomía</p>
+            <h2 class="h2" data-anim>El mismo trayecto no gasta lo mismo.</h2>
+            <p class="lede" data-anim>
+              A 38 km/h y con 190 kg a bordo el consumo se dispara; bajando a 15
+              km/h y solo, la batería dura bastante más. EvoRange parte de la
+              autonomía que mides y calcula el resto con un modelo de consumo.
             </p>
-          </div>
-          <div class="auto-grid">
-            <div class="card auto-demo reveal">
-              <div class="auto-result">
-                <div class="auto-km" id="autoKm">51.0</div>
-                <div class="auto-km-lbl">km restantes (estimados)</div>
-                <div class="auto-cond" id="autoCond">En 2ª · Solo</div>
-              </div>
-              <span class="auto-lbl">Marcha</span>
-              <div class="chip-row">
-                <button type="button" class="chip chip-btn" data-gear="0">
-                  1ª
-                </button>
-                <button type="button" class="chip chip-btn on" data-gear="1">
-                  2ª
-                </button>
-                <button type="button" class="chip chip-btn" data-gear="2">
-                  3ª
-                </button>
-              </div>
-              <span class="auto-lbl">Peso</span>
-              <div class="chip-row">
-                <button type="button" class="chip chip-btn on" data-weight="0">
-                  Solo
-                </button>
-                <button type="button" class="chip chip-btn" data-weight="1">
-                  2 personas
-                </button>
-                <button type="button" class="chip chip-btn" data-weight="2">
-                  Con carga
-                </button>
-              </div>
-              <p class="auto-hint">
-                Ejemplo con una batería de 60 km y un 15 % de reserva. Con tus
-                datos reales, los números cambian.
-              </p>
+            <div class="formula" data-anim>
+              consumo(v, m) = 1 + <em>0,3</em> · ((v / 25)² − 1) +
+              <em>0,4</em> · (m / 75 − 1)
             </div>
-            <ul class="auto-points reveal">
+            <ul class="model-notes" data-anim>
               <li>
-                <span class="tick">✓</span>
-                <span
-                  ><b>Elige marcha y peso con dos toques.</b> El anillo de
-                  Inicio se recalcula al momento: menos peso y menor velocidad
-                  significan más kilómetros.</span
-                >
+                Los coeficientes salen de la física del vehículo: una parte por
+                arrastre (v²) y otra por rodadura (peso).
               </li>
               <li>
-                <span class="tick">✓</span>
-                <span
-                  ><b>Modelo híbrido.</b> Parte de tu Prueba de autonomía y
-                  aplica física real: el consumo sube con el cuadrado de la
-                  velocidad (arrastre) y con el peso total (rodadura).</span
-                >
+                Cada viaje cerrado con condiciones conocidas corrige la
+                estimación de su banda con un promedio exponencial (α = 0,3).
               </li>
               <li>
-                <span class="tick">✓</span>
-                <span
-                  ><b>Se corrige solo.</b> Cada viaje cerrado guarda la marcha y
-                  el peso que llevabas y afina la estimación con el uso.</span
-                >
-              </li>
-              <li>
-                <span class="tick">✓</span>
-                <span
-                  ><b>Todo conectado.</b> Las mismas condiciones se introducen
-                  en el onboarding, la Prueba de autonomía y Ajustes, y viajan
-                  en tu respaldo.</span
-                >
+                La reserva de seguridad (por defecto 15 %) es margen que no
+                cuentas para no quedarte sin batería.
               </li>
             </ul>
           </div>
+          <div class="sec-body">
+            <div class="table-wrap" data-anim>
+              <table class="range">
+                <caption>
+                  Km restantes estimados. Ejemplo con autonomía medida de 60 km,
+                  reserva del 15 % y las marchas por defecto (1ª a 15, 2ª a 25 y
+                  3ª a 38 km/h).
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Marcha</th>
+                    <th scope="col">Solo · 75 kg</th>
+                    <th scope="col">2 personas · 150 kg</th>
+                    <th scope="col">Con carga · 190 kg</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">1ª · 15 km/h</th>
+                    <td>63 km</td>
+                    <td>42 km</td>
+                    <td>36 km</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">2ª · 25 km/h</th>
+                    <td class="ref">51 km</td>
+                    <td>36 km</td>
+                    <td>32 km</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">3ª · 38 km/h</th>
+                    <td>37 km</td>
+                    <td>28 km</td>
+                    <td>25 km</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="table-foot">
+                En cian, la combinación de referencia: las condiciones de la
+                Prueba de autonomía. Todo lo demás se calcula respecto a ella.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- ===== Cómo funciona ===== -->
-      <section id="como">
-        <div class="wrap">
-          <div class="section-head reveal">
-            <div class="kicker">Cómo funciona</div>
-            <h2>Cuatro pasos y listo</h2>
-            <p>
-              Configúrala una vez y deja que la calibración afine tu autonomía
-              con el uso.
-            </p>
-          </div>
+      <!-- ===== Cómo se usa ===== -->
+      <section class="band" id="como">
+        <div class="wrap" data-group>
+          <p class="eyebrow" data-anim>Cómo se usa</p>
+          <h2 class="h2" data-anim>Cuatro pasos, sin configurar nada raro.</h2>
           <div class="steps">
-            <div class="step reveal">
-              <div class="num"></div>
-              <h3>Configura</h3>
+            <div class="step" data-anim>
+              <div class="step-num">Paso 01</div>
+              <h3>Instala y mide</h3>
               <p>
-                Introduce los datos del vehículo (batería, motor y marchas) y tu
-                autonomía inicial, con un margen de reserva para no apurar la
-                batería.
+                Instala el APK y pon tu autonomía inicial. Si puedes, haz una
+                Prueba de autonomía con las condiciones en las que sueles ir.
               </p>
             </div>
-            <div class="step reveal">
-              <div class="num"></div>
-              <h3>Inicia el viaje</h3>
+            <div class="step" data-anim>
+              <div class="step-num">Paso 02</div>
+              <h3>Elige condiciones</h3>
               <p>
-                Pulsa «Iniciar viaje» o activa la detección automática de
-                movimiento.
+                En Inicio marca la marcha y el peso. El anillo y el texto te
+                dicen cuántos km te quedan en esa combinación concreta.
               </p>
             </div>
-            <div class="step reveal">
-              <div class="num"></div>
-              <h3>Calibra</h3>
+            <div class="step" data-anim>
+              <div class="step-num">Paso 03</div>
+              <h3>Pon el viaje</h3>
               <p>
-                Al terminar la carga, indica las barras restantes y la app
-                ajustará su estimación.
+                Pulsa Iniciar, o deja que la detección automática te avise con
+                una notificación cuando detecte movimiento. Con GPS los km se
+                suman solos.
               </p>
             </div>
-            <div class="step reveal">
-              <div class="num"></div>
-              <h3>Consulta</h3>
+            <div class="step" data-anim>
+              <div class="step-num">Paso 04</div>
+              <h3>Cierra y afina</h3>
               <p>
-                Mira cuántos km te quedan, el historial y la tendencia de tu
-                autonomía.
+                Al terminar, confirma el peso y la marcha del viaje. Se guarda
+                en el historial y corrige la estimación para la próxima vez.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ===== Banda de datos ===== -->
-      <section>
-        <div class="wrap">
-          <div class="stats reveal">
-            <div class="stat">
-              <b>GPS</b><span>Contador de km con pantalla apagada</span>
+      <!-- ===== Preguntas ===== -->
+      <section class="band" id="preguntas">
+        <div class="wrap grid-12" data-group>
+          <div class="sec-head">
+            <p class="eyebrow" data-anim>Preguntas</p>
+            <h2 class="h2" data-anim>Lo que suele preguntarse.</h2>
+            <p class="lede" data-anim>Si falta algo, escríbeme y lo añado.</p>
+          </div>
+          <div class="sec-body">
+            <div class="faq-item" data-anim>
+              <button class="faq-q" type="button" aria-expanded="false">
+                ¿Necesita internet o una cuenta?
+                <span class="faq-sign" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a">
+                <div>
+                  <p>
+                    No. EvoRange no tiene registro ni servidores. Funciona
+                    entera en el teléfono y no pide ningún dato personal.
+                  </p>
+                </div>
+              </div>
             </div>
-            <div class="stat">
-              <b>BMS</b><span>Lectura de batería por Bluetooth</span>
+            <div class="faq-item" data-anim>
+              <button class="faq-q" type="button" aria-expanded="false">
+                ¿De dónde sale la autonomía que muestra?
+                <span class="faq-sign" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a">
+                <div>
+                  <p>
+                    De dos fuentes: la autonomía que mides en la Prueba de
+                    autonomía y un modelo de consumo que sube con la velocidad y
+                    con el peso. Cada viaje que cierras corrige la estimación de
+                    su banda de velocidad y de peso.
+                  </p>
+                </div>
+              </div>
             </div>
-            <div class="stat">
-              <b>3×3</b><span>Combinaciones de marcha y peso</span>
+            <div class="faq-item" data-anim>
+              <button class="faq-q" type="button" aria-expanded="false">
+                ¿Y si mi batería no tiene Bluetooth?
+                <span class="faq-sign" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a">
+                <div>
+                  <p>
+                    No pasa nada. EvoRange funciona con las barras del tablero.
+                    La lectura BMS por Bluetooth es opcional y solo añade el
+                    porcentaje, el voltaje y la temperatura reales.
+                  </p>
+                </div>
+              </div>
             </div>
-            <div class="stat">
-              <b>0 %</b><span>Datos enviados a terceros</span>
+            <div class="faq-item" data-anim>
+              <button class="faq-q" type="button" aria-expanded="false">
+                ¿Cuenta los kilómetros sin GPS?
+                <span class="faq-sign" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a">
+                <div>
+                  <p>
+                    Sí. En modo manual inicias y terminas el viaje y escribes
+                    los kilómetros. Esa modalidad no usa ubicación ni pide
+                    permisos en segundo plano.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="faq-item" data-anim>
+              <button class="faq-q" type="button" aria-expanded="false">
+                ¿Mis datos se suben a algún sitio?
+                <span class="faq-sign" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a">
+                <div>
+                  <p>
+                    No. Se guardan en una base de datos local en tu teléfono.
+                    Puedes exportarlos a CSV o crear un respaldo JSON, e
+                    importarlo cuando quieras.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="faq-item" data-anim>
+              <button class="faq-q" type="button" aria-expanded="false">
+                ¿Sirve para otra moto eléctrica?
+                <span class="faq-sign" aria-hidden="true"></span>
+              </button>
+              <div class="faq-a">
+                <div>
+                  <p>
+                    Sí, si ajustas sus datos: tara, batería (V y Ah), motor,
+                    velocidad máxima y marchas. Vienen unos valores por defecto
+                    que puedes cambiar.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ===== Privacidad ===== -->
-      <section id="privacidad">
-        <div class="wrap privacy">
-          <div class="section-head reveal" style="margin-bottom: 0">
-            <div class="kicker">Privacidad por diseño</div>
-            <h2>Tus datos son tuyos</h2>
-            <p>
-              EvoRange está pensada para funcionar de forma local y
-              transparente.
+      <!-- ===== Descarga ===== -->
+      <section class="cta-band" id="descargar">
+        <div class="wrap cta-inner" data-group>
+          <div data-anim>
+            <h2>Lleva la cuenta en el móvil.</h2>
+            <p class="fineprint">
+              Descarga directa del APK. Android te pedirá permitir «instalar
+              apps desconocidas» la primera vez.
             </p>
+            <div class="facts">
+              <span class="fact">Sin cuentas</span>
+              <span class="fact">Sin servidores</span>
+              <span class="fact">Datos en tu teléfono</span>
+              <span class="fact">Funciona sin conexión</span>
+            </div>
           </div>
-          <ul class="reveal">
-            <li>
-              <span class="tick">✓</span>
-              <span
-                ><b>Todo en el teléfono.</b> Viajes, cargas y ajustes se guardan
-                en una base de datos local, sin cuentas ni servidores.</span
-              >
-            </li>
-            <li>
-              <span class="tick">✓</span>
-              <span
-                ><b>Ubicación solo para contar km.</b> Se usa mientras hay un
-                viaje activo y nunca se comparte.</span
-              >
-            </li>
-            <li>
-              <span class="tick">✓</span>
-              <span
-                ><b>Exporta cuando quieras.</b> Respaldos en JSON y viajes en
-                CSV, listos para ti.</span
-              >
-            </li>
-            <li>
-              <span class="tick">✓</span>
-              <span
-                ><b>Control total.</b> Puedes borrar cualquier viaje o carga y
-                deshacer el cambio al momento.</span
-              >
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- ===== FAQ ===== -->
-      <section id="faq">
-        <div class="wrap">
-          <div class="section-head reveal">
-            <div class="kicker">Preguntas frecuentes</div>
-            <h2>Lo que suele preguntarse</h2>
-          </div>
-          <div class="faq">
-            <details class="reveal">
-              <summary>¿Cómo calcula la autonomía?</summary>
-              <p>
-                EvoRange parte de la autonomía que configuras y le resta un
-                margen de reserva (por defecto 15 %). Sobre esa base aplica un
-                modelo híbrido: una parte física —el consumo sube con la
-                velocidad y con el peso— anclada a tu Prueba de autonomía, más
-                una corrección que aprende de tus viajes reales. Luego la ajusta
-                según la marcha y el peso que elijas. Por eso verás, por
-                ejemplo, 51 km útiles de 60 km configurados: esos 9 km son tu
-                margen de seguridad.
-              </p>
-            </details>
-            <details class="reveal">
-              <summary>
-                ¿Por qué la autonomía cambia según la marcha y el peso?
-              </summary>
-              <p>
-                Porque el motor gasta más energía cuanto más rápido vas (por el
-                aire) y cuanto más peso lleva. Al elegir la marcha y el peso en
-                Inicio, EvoRange muestra los km que te quedan en esas
-                condiciones: ir en primera y solo da más autonomía que ir en
-                tercera y con carga.
-              </p>
-            </details>
-            <details class="reveal">
-              <summary>¿Necesito que la batería tenga Bluetooth?</summary>
-              <p>
-                No. La lectura por BMS es opcional y mejora la precisión, pero
-                también puedes calibrar indicando las barras del tablero.
-              </p>
-            </details>
-            <details class="reveal">
-              <summary>¿Consume mucha batería del teléfono?</summary>
-              <p>
-                La detección automática usa ubicación en segundo plano y consume
-                algo más, así que es opcional. Puedes usarla solo cuando la
-                necesites.
-              </p>
-            </details>
-            <details class="reveal">
-              <summary>¿Funciona sin conexión a internet?</summary>
-              <p>
-                Sí. Todo funciona sin conexión: los datos se guardan en el
-                teléfono y no se envían a ningún servidor.
-              </p>
-            </details>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===== CTA final ===== -->
-      <section id="descargar">
-        <div class="wrap">
-          <div class="cta reveal">
-            <h2>Lleva el control de tu autonomía</h2>
-            <p>
-              Descarga la vista previa para Android y empieza a medir los km
-              reales de tu bicimoto.
-            </p>
-            <a
-              class="btn primary"
-              href="https://github.com/achacona1998/evorange/releases/latest/download/evorange.apk"
-              >Descargar para Android</a
-            >
-          </div>
+          <a
+            class="btn btn-primary"
+            data-anim
+            href="https://github.com/achacona1998/evorange/releases/latest/download/evorange.apk"
+            ><span>Descargar para Android</span></a
+          >
         </div>
       </section>
     </main>
 
-    <!-- ===== Footer ===== -->
+    <!-- ===== Pie ===== -->
     <footer>
-      <div class="wrap foot">
-        <div class="brand">
-          <span class="logo-chip" style="width: 40px; height: 40px">
-            <svg viewBox="0 0 2048 1100" aria-hidden="true">
-              <path
-                fill="#43af56"
-                d="M784 46h506l3 2-1 7-13 24-14 26-13 24-13 23-17 32-13 23-6 10-5 4-3 1-365 1-22 3-22 6-20 8-19 10-14 10-10 9-8 7-13 16-10 16-8 16-8 21-10 36-15 56-1 9 2 2 58 1h360l4 3-1 7-16 33-11 23-20 41-16 33-11 23-5 9-5 4-3 1-384 1-3 3-8 29-34 127-3 16v19l4 16 6 10 5 6 14 9 17 6 13 2 451 1 4 3-1 7-14 26-10 18-14 26-13 23-15 28-12 22-12 21-4 4-3 1H514l-22-2-23-4-24-7-16-7-19-10-16-12-10-9-10-10-10-13-9-15-8-17-6-18-4-22-2-31-3-3-26-4-189-26-16-3-1-3 8-2 112-13 122-14 5-2 3-6 21-82v-5l-4-2-295-33-13-2-1-3 10-2 251-25 62-6 9-2 3-3 15-57 10-40-18-3-159-18-95-11-10-2v-4l8-2 74-9 149-17 66-8 6-3 5-16 22-84 18-67 10-30 9-21 10-21 13-22 12-17 11-14 12-14 22-22 11-9 14-11 24-16 19-11 25-12 24-9 24-7 31-6z" />
-              <path
-                fill="#0e2a46"
-                d="m1357 45 302 1 35 3 33 5 28 6 27 8 24 9 20 9 21 11 19 12 14 10 13 10 24 22 10 11 9 11 10 13 13 20 10 18 11 23 9 24 7 23 6 28 4 27 2 27v29l-2 28-4 30-6 28-6 22-9 27-10 25-13 27-13 23-12 18-10 14-13 16-12 14-29 29-11 9-12 10-18 13-17 11-21 12-20 10-3 1 8 11 14 18 26 34 14 18 10 13 14 18 12 16 11 14 13 17 14 18 10 13 14 18 12 16 14 18 13 17 10 14-1 4-1 1h-254l-7-4-14-17-12-16-13-16-11-14-12-15-10-13-9-11-14-18-9-11-22-28-12-15-11-14-12-15-11-14-14-18-7-8-2-1h-118l-6 3-5 6-14 26-13 23-13 24-13 23-15 28-10 18-13 23-10 19-8 14-15 28-7 10-6 3h-223l-3-3 2-6 14-26 13-23 16-30 10-18 13-24 16-29 12-22 14-26 48-88 14-26 12-22 15-28 13-24 9-10 8-4 4-1 24-1h317l20-1 26-4 22-6 19-7 21-10 17-11 13-10 10-9 17-17 15-20 11-18 8-15 8-20 7-23 4-21 2-20v-24l-2-19-5-23-8-23-12-23-8-12-8-10-9-10-11-11-13-10-14-9-23-12-21-8-24-6-20-3-12-1-374-1-4-4 2-6 14-26 12-22 16-29 14-26 10-18 16-29 8-13 4-3z" />
-              <path
-                fill="#43af56"
-                d="M1550 255h44l25 3 30 7 20 7 21 10 16 10 13 10 10 9 10 10 10 13 8 13 7 14 6 16 4 16 2 13 1 22-2 21-5 23-7 19-8 16-9 15-12 16-14 15-10 9-19 14-22 12-14 6-15 5-3-1 10-9 10-10 9-11 10-13 12-20 8-16 7-18 5-19 2-14v-30l-3-17-7-21-10-19-1-3 7-8 14-15 1-2v-7l-3-4h-8l-18 10-8 5-4-1-14-12-17-11-21-11-20-7-18-5-22-4-9-1h-48l-30 4-27 6-36 12-23 10-16 8-15 8-24 15-18 13-13 10-28 24-5 4 2-5 11-13 9-11 12-13 24-24 11-9 15-12 23-16 22-13 27-14 23-10 36-12 30-7 28-4z" />
-              <path
-                fill="#0f2c46"
-                d="m1675 369 2 1-73 73-7 8-27 27-7 8-27 27-7 8-22 22-7 8-11 11-11 22-9 10-11 7-13 4h-17l-12-4-10-7-5-5-4-5-5-10-2-9v-12l3-12 6-11 7-8 11-7 11-4 12-3 14-8 21-13 22-13 20-12 28-17 14-8 25-15 29-17 27-16 28-16z" />
-            </svg>
-          </span>
-          <span>EvoRange<small>Hecho por Achadev</small></span>
+      <div class="wrap">
+        <div class="foot-in">
+          <div class="foot-brand">
+            <img src="logo.svg" alt="EvoRange" />
+            <p>
+              Autonomía real para bicimotos eléctricas. Hecha por Achadev, desde
+              Cuba.
+            </p>
+          </div>
+          <div class="foot-links">
+            <div class="foot-col">
+              <h4>App</h4>
+              <a href="#funciones">Qué hace</a>
+              <a href="#autonomia">Autonomía</a>
+              <a href="#como">Cómo se usa</a>
+              <a href="#preguntas">Preguntas</a>
+            </div>
+            <div class="foot-col">
+              <h4>Legal</h4>
+              <a href="privacidad.html">Política de privacidad</a>
+              <a href="terminos.html">Términos y condiciones</a>
+              <a href="AVISO-DE-COPYRIGHT.md">Aviso de copyright</a>
+              <a href="LICENCIAS-DE-TERCEROS.md">Licencias de terceros</a>
+            </div>
+            <div class="foot-col">
+              <h4>Descarga y soporte</h4>
+              <a
+                href="https://github.com/achacona1998/evorange/releases/latest/download/evorange.apk"
+                >Descargar el APK</a
+              >
+              <a href="https://github.com/achacona1998/evorange/releases"
+                >Versiones anteriores</a
+              >
+              <a href="mailto:achacona1998@gmail.com">achacona1998@gmail.com</a>
+            </div>
+          </div>
         </div>
-        <div class="meta">
-          <div>com.achadev.evorange · v1.0.0</div>
-          <div>
-            Contacto:
-            <a href="mailto:achacona1998@gmail.com">achacona1998@gmail.com</a>
-          </div>
-          <div style="margin-top: 8px">
-            <a href="privacidad.html">Política de privacidad</a> ·
-            <a href="terminos.html">Términos y condiciones</a>
-          </div>
-          <div style="margin-top: 6px">
-            © 2026 EvoRange. Todos los derechos reservados.
-          </div>
+        <div class="foot-legal">
+          © 2026 EvoRange · Achadev. Todos los derechos reservados.
         </div>
       </div>
     </footer>
 
     <script>
-      // Aparición suave al hacer scroll (respeta "reduced motion").
+      // Entrada escalonada: fade-up con 80 ms entre elementos de un grupo.
       const reduce = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
-      const items = document.querySelectorAll(".reveal");
+
+      document.querySelectorAll("[data-group]").forEach((group) => {
+        group.querySelectorAll("[data-anim]").forEach((el, i) => {
+          el.style.transitionDelay = i * 80 + "ms";
+        });
+      });
+
+      const items = document.querySelectorAll("[data-anim]");
       if (reduce || !("IntersectionObserver" in window)) {
-        items.forEach((el) => el.classList.add("in"));
+        items.forEach((el) => el.classList.add("is-in"));
       } else {
         const io = new IntersectionObserver(
           (entries) => {
             entries.forEach((e) => {
               if (e.isIntersecting) {
-                e.target.classList.add("in");
+                e.target.classList.add("is-in");
                 io.unobserve(e.target);
               }
             });
           },
-          { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+          { threshold: 0.15, rootMargin: "0px 0px -40px 0px" },
         );
-        items.forEach((el, i) => {
-          el.style.transitionDelay = (i % 3) * 60 + "ms";
-          io.observe(el);
-        });
+        items.forEach((el) => io.observe(el));
       }
 
-      // Demo interactiva: autonomía según marcha y peso.
-      // Misma idea que el modelo híbrido de la app (aquí, solo ilustrativa).
-      (function () {
-        const model = {
-          rangeKm: 60,
-          reserve: 0.15,
-          beta: 0.25,
-          gamma: 0.35,
-          refSpeed: 25,
-          refWeight: 75,
-          gears: [
-            { name: "1ª", speed: 15 },
-            { name: "2ª", speed: 25 },
-            { name: "3ª", speed: 38 },
-          ],
-          weights: [
-            { label: "Solo", kg: 75 },
-            { label: "2 personas", kg: 150 },
-            { label: "Con carga", kg: 190 },
-          ],
-        };
-        const kmEl = document.getElementById("autoKm");
-        const condEl = document.getElementById("autoCond");
-        const gearBtns = Array.prototype.slice.call(
-          document.querySelectorAll("[data-gear]"),
-        );
-        const weightBtns = Array.prototype.slice.call(
-          document.querySelectorAll("[data-weight]"),
-        );
-        if (!kmEl || !condEl || !gearBtns.length) return;
-
-        let gear = 1;
-        let weight = 0;
-
-        function usable(gi, wi) {
-          const v = model.gears[gi].speed;
-          const m = model.weights[wi].kg;
-          const k =
-            1 +
-            model.beta * (Math.pow(v / model.refSpeed, 2) - 1) +
-            model.gamma * (m / model.refWeight - 1);
-          return (model.rangeKm / k) * (1 - model.reserve);
-        }
-
-        function render() {
-          kmEl.textContent = usable(gear, weight).toFixed(1);
-          condEl.textContent =
-            "En " +
-            model.gears[gear].name +
-            " · " +
-            model.weights[weight].label;
-          gearBtns.forEach(function (b, i) {
-            b.classList.toggle("on", i === gear);
-          });
-          weightBtns.forEach(function (b, i) {
-            b.classList.toggle("on", i === weight);
-          });
-        }
-
-        gearBtns.forEach(function (btn, i) {
-          btn.addEventListener("click", function () {
-            gear = i;
-            render();
-          });
+      // Preguntas: acordeón con expansión fluida (grid-template-rows).
+      document.querySelectorAll(".faq-item").forEach((item) => {
+        const q = item.querySelector(".faq-q");
+        q.addEventListener("click", () => {
+          const open = item.classList.toggle("open");
+          q.setAttribute("aria-expanded", open ? "true" : "false");
         });
-        weightBtns.forEach(function (btn, i) {
-          btn.addEventListener("click", function () {
-            weight = i;
-            render();
-          });
-        });
-        render();
-      })();
+      });
     </script>
   </body>
 </html>
