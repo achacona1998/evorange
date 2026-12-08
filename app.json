@@ -73,7 +73,9 @@
         "expo-build-properties",
         {
           "android": {
-            "buildArchs": ["arm64-v8a"]
+            "buildArchs": [
+              "arm64-v8a"
+            ]
           }
         }
       ]
@@ -85,8 +87,9 @@
         }
       },
       "eas": {
-        "projectId": "1e445520-fd70-4619-9131-89d8f67c6113"
+        "projectId": "319a670b-4a84-4f2e-8eee-ce94ec0095f0"
       }
-    }
+    },
+    "owner": "achabebi"
   }
 }
