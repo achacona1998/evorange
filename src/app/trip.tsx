@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Btn, Card, Muted, StatTile, s } from "@/ui/components";
+import { Btn, Card, Chip, Muted, StatTile, s } from "@/ui/components";
 import { RangeGauge } from "@/ui/RangeGauge";
 import { colors, radius, space } from "@/ui/theme";
 import {
@@ -35,17 +35,36 @@ export default function Trip() {
   const r = useRange();
   const refresh = useRefresh();
   const [now, setNow] = useState(() => Date.now());
-  const [manualOpen, setManualOpen] = useState(false);
+  const [closeOpen, setCloseOpen] = useState(false);
+  const [weightIdx, setWeightIdx] = useState<number | null>(null);
+  const [weightKg, setWeightKg] = useState("");
+  const [gearIdx, setGearIdx] = useState<number | null>(null);
   const [manualKm, setManualKm] = useState("");
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
 
-  const doStop = async () => {
-    // Cerrar el viaje es lo esencial y va primero: si falla, se avisa.
+  const resolvedWeight = () => {
+    const v = Number(weightKg.replace(",", "."));
+    return isFinite(v) && v > 0 ? v : null;
+  };
+  const resolvedGear = () =>
+    gearIdx != null ? (set?.gears[gearIdx]?.name ?? null) : null;
+
+  // Cierre del viaje: guarda condiciones y detiene los servicios (best-effort).
+  const finishTrip = async () => {
+    if (set?.measureMode === "manual") {
+      const v = Number(manualKm.replace(",", "."));
+      if (!isFinite(v) || v < 0)
+        return Alert.alert(
+          "Km inválidos",
+          "Escribe un número válido (0 o más).",
+        );
+      if (trip) await editTripDistance(trip.id, v);
+    }
     try {
-      await endTrip();
+      await endTrip({ weightKg: resolvedWeight(), gear: resolvedGear() });
     } catch (e) {
       Alert.alert(
         "No se pudo terminar el viaje",
@@ -53,43 +72,26 @@ export default function Trip() {
       );
       return;
     }
-    // El resto es best-effort: un fallo de ubicación o notificaciones no debe
-    // dejar el viaje abierto.
     try {
       await stopTracking();
-      // Con la detección automática activa, se vuelve a vigilar tras cerrar el viaje.
       if (set?.autoTrip) await startWatch();
       await scheduleIdleReminder(set?.idleDays ?? 14);
     } catch {
       /* el viaje ya quedó cerrado */
     }
+    setCloseOpen(false);
     refresh();
     router.replace("/");
   };
-  // Cierre en modo manual: se piden los km antes de cerrar el viaje.
-  const confirmManual = async () => {
-    const v = Number(manualKm.replace(",", "."));
-    if (!isFinite(v) || v < 0)
-      return Alert.alert("Km inválidos", "Escribe un número válido (0 o más).");
-    if (trip) await editTripDistance(trip.id, v);
-    setManualOpen(false);
-    await doStop();
-  };
-  // Terminar el viaje es irreversible: se pide confirmación (o los km en manual).
+  // Abre el modal de cierre pidiendo peso y marcha.
   const stop = () => {
-    if (set?.measureMode === "manual") {
-      setManualKm("");
-      setManualOpen(true);
-      return;
-    }
-    Alert.alert(
-      "Terminar viaje",
-      "¿Cerrar el viaje en curso? No se puede deshacer.",
-      [
-        { text: "Cancelar", style: "cancel" },
-        { text: "Terminar", style: "destructive", onPress: doStop },
-      ],
+    setManualKm("");
+    setWeightIdx(set?.selectedWeight ?? 0);
+    setWeightKg(
+      set ? String(set.weightPresets[set.selectedWeight]?.kg ?? "") : "",
     );
+    setGearIdx(set?.selectedGear ?? 0);
+    setCloseOpen(true);
   };
   if (!trip)
     return (
@@ -139,34 +141,71 @@ export default function Trip() {
         <Btn label="Terminar viaje" kind="danger" onPress={stop} />
       </ScrollView>
 
-      {/* Cierre en modo manual: se piden los km antes de cerrar el viaje. */}
+      {/* Cierre del viaje: se piden los km (si es manual), el peso y la marcha. */}
       <Modal
-        visible={manualOpen}
+        visible={closeOpen}
         transparent
         animationType="fade"
-        onRequestClose={() => setManualOpen(false)}>
+        onRequestClose={() => setCloseOpen(false)}>
         <View style={h.backdrop}>
           <View style={h.modalCard}>
-            <Text style={s.text}>Km recorridos</Text>
-            <Muted>Escribe la distancia total del viaje, en kilómetros.</Muted>
+            <Text style={s.text}>Cerrar viaje</Text>
+            {manual ? (
+              <>
+                <Muted>Km recorridos</Muted>
+                <TextInput
+                  value={manualKm}
+                  onChangeText={setManualKm}
+                  keyboardType="numeric"
+                  autoFocus
+                  placeholder="0"
+                  placeholderTextColor={colors.muted}
+                  style={h.modalInput}
+                />
+              </>
+            ) : null}
+            <Muted>Peso</Muted>
+            <View style={h.chips}>
+              {(set?.weightPresets ?? []).map((w, i) => (
+                <Chip
+                  key={w.label}
+                  label={w.label}
+                  active={weightIdx === i}
+                  onPress={() => {
+                    setWeightIdx(i);
+                    setWeightKg(String(w.kg));
+                  }}
+                />
+              ))}
+            </View>
             <TextInput
-              value={manualKm}
-              onChangeText={setManualKm}
+              value={weightKg}
+              onChangeText={setWeightKg}
               keyboardType="numeric"
-              autoFocus
-              placeholder="0"
+              placeholder="kg"
               placeholderTextColor={colors.muted}
               style={h.modalInput}
             />
+            <Muted>Marcha</Muted>
+            <View style={h.chips}>
+              {(set?.gears ?? []).map((g, i) => (
+                <Chip
+                  key={g.name}
+                  label={g.name}
+                  active={gearIdx === i}
+                  onPress={() => setGearIdx(i)}
+                />
+              ))}
+            </View>
             <Btn
               label="Guardar y terminar"
               kind="danger"
-              onPress={confirmManual}
+              onPress={finishTrip}
             />
             <Btn
               label="Cancelar"
               kind="ghost"
-              onPress={() => setManualOpen(false)}
+              onPress={() => setCloseOpen(false)}
             />
           </View>
         </View>
@@ -209,4 +248,5 @@ const h = StyleSheet.create({
     borderColor: colors.glassBorder,
     paddingVertical: space.xs,
   },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 });

@@ -12,6 +12,7 @@ import {
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Btn, Card, Chip, Muted, s } from "@/ui/components";
+import { VehicleForm, type VehicleFormValue } from "@/ui/VehicleForm";
 import { colors, space } from "@/ui/theme";
 import { useSnackbar } from "@/ui/Snackbar";
 import { useSettings, useRefresh, useBattery } from "@/state/queries";
@@ -44,6 +45,20 @@ export default function Settings() {
   const [autoDist, setAutoDist] = useState("150");
   const [autoStop, setAutoStop] = useState("5");
   const [measure, setMeasure] = useState<MeasureMode>("gps");
+  const [vehicle, setVehicle] = useState<VehicleFormValue>({
+    vehicleTareKg: 0,
+    riderKg: 75,
+    paxKg: 75,
+    batteryVoltage: 0,
+    batteryAh: 0,
+    motorW: 0,
+    topSpeedKmh: 0,
+    gears: [
+      { name: "1ª", speedKmh: 15 },
+      { name: "2ª", speedKmh: 25 },
+      { name: "3ª", speedKmh: 38 },
+    ],
+  });
   // Sincroniza el formulario con los ajustes cargados durante el render
   // (patrón recomendado por React en lugar de setState dentro de un efecto).
   const [synced, setSynced] = useState<typeof set>(undefined);
@@ -58,6 +73,16 @@ export default function Settings() {
     setAutoDist(String(set.autoStartDistanceM));
     setAutoStop(String(set.autoStopMinutes));
     setMeasure(set.measureMode);
+    setVehicle({
+      vehicleTareKg: set.vehicleTareKg,
+      riderKg: set.riderKg,
+      paxKg: set.paxKg,
+      batteryVoltage: set.batteryVoltage,
+      batteryAh: set.batteryAh,
+      motorW: set.motorW,
+      topSpeedKmh: set.topSpeedKmh,
+      gears: set.gears,
+    });
   }
 
   const save = async () => {
@@ -89,6 +114,14 @@ export default function Settings() {
     await saveSetting("autoStopMinutes", Math.max(1, Number(autoStop) || 5));
     await saveSetting("autoTrip", autoTrip);
     await saveSetting("measureMode", measure);
+    await saveSetting("vehicleTareKg", vehicle.vehicleTareKg);
+    await saveSetting("riderKg", vehicle.riderKg);
+    await saveSetting("paxKg", vehicle.paxKg);
+    await saveSetting("batteryVoltage", vehicle.batteryVoltage);
+    await saveSetting("batteryAh", vehicle.batteryAh);
+    await saveSetting("motorW", vehicle.motorW);
+    await saveSetting("topSpeedKmh", vehicle.topSpeedKmh);
+    await saveSetting("gears", vehicle.gears);
     if (autoTrip) {
       try {
         await enableWatch();
@@ -352,6 +385,8 @@ export default function Settings() {
             onPress={() => router.push("/bms")}
           />
         </Card>
+        <Text style={s.sectionTitle}>Vehículo</Text>
+        <VehicleForm value={vehicle} onChange={setVehicle} />
         <Text style={s.sectionTitle}>Datos y respaldo</Text>
         <Btn label="Exportar viajes a CSV" kind="ghost" onPress={exportCsv} />
         <Btn

@@ -5,6 +5,7 @@ import { charges, trips, settings } from "@/data/db/schema";
 import { segmentKm, reliableSpeedKmh, Fix } from "@/domain/distance";
 import { crossed, newlyCrossed, usedFromSoc } from "@/domain/thresholds";
 import { remainingKm, usableRange } from "@/domain/range";
+import { addBand, parseBands } from "@/domain/speedBands";
 import {
   defaultMotion,
   hasStartedMotion,
@@ -93,6 +94,7 @@ export async function ingest(raw: LocationObject[]) {
   let lastSpeedKmh: number | null = null;
   let lastTs = Date.now();
 
+  let bands = parseBands(active?.speedBands ?? null);
   for (const l of raw) {
     const cur: Fix = {
       ts: l.timestamp,
@@ -101,7 +103,8 @@ export async function ingest(raw: LocationObject[]) {
       acc: l.coords.accuracy,
       speed: l.coords.speed,
     };
-    add += segmentKm(prev, cur);
+    const seg = segmentKm(prev, cur);
+    add += seg;
     prev = cur;
     // CORRECCION: solo se usa la velocidad de puntos fiables (buena precisión y
     // valor plausible) para que un pico del GPS en reposo no dispare el aviso.
@@ -111,6 +114,7 @@ export async function ingest(raw: LocationObject[]) {
       motionSpeedKmh =
         motionSpeedKmh == null ? kmh : Math.max(motionSpeedKmh, kmh);
       lastSpeedKmh = kmh;
+      bands = addBand(bands, kmh, seg);
     }
     lastTs = cur.ts;
   }
@@ -147,7 +151,11 @@ export async function ingest(raw: LocationObject[]) {
       const newKm = charge.kmTotal + add;
       await db
         .update(trips)
-        .set({ distanceKm: active.distanceKm + add, maxSpeedKmh: vmax })
+        .set({
+          distanceKm: active.distanceKm + add,
+          maxSpeedKmh: vmax,
+          speedBands: JSON.stringify(bands),
+        })
         .where(eq(trips.id, active.id));
       await db
         .update(charges)

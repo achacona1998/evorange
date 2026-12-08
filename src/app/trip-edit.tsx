@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
+  View,
   Text,
   TextInput,
   Alert,
@@ -9,7 +10,7 @@ import {
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Btn, Card, Muted, s } from "@/ui/components";
+import { Btn, Card, Chip, Muted, s } from "@/ui/components";
 import { colors } from "@/ui/theme";
 import {
   editTripDistance,
@@ -17,8 +18,9 @@ import {
   getTrip,
   getChargeById,
   restoreTrip,
+  setTripConditions,
 } from "@/data/repositories/chargeRepo";
-import { useRefresh } from "@/state/queries";
+import { useRefresh, useSettings } from "@/state/queries";
 import { useSnackbar } from "@/ui/Snackbar";
 
 export default function TripEdit() {
@@ -28,14 +30,27 @@ export default function TripEdit() {
   const refresh = useRefresh();
   const { show } = useSnackbar();
   const [km, setKm] = useState("");
+  const { data: set } = useSettings();
+  const [weightKg, setWeightKg] = useState("");
+  const [gear, setGear] = useState<string | null>(null);
   useEffect(() => {
-    getTrip(tid).then((t) => t && setKm(t.distanceKm.toFixed(2)));
+    getTrip(tid).then((t) => {
+      if (!t) return;
+      setKm(t.distanceKm.toFixed(2));
+      setWeightKg(t.weightKg != null ? String(t.weightKg) : "");
+      setGear(t.gear ?? null);
+    });
   }, [tid]);
 
   const save = async () => {
     const v = Number(km.replace(",", "."));
     if (!isFinite(v) || v < 0) return Alert.alert("Valor inválido");
     await editTripDistance(tid, v);
+    const w = Number(weightKg.replace(",", "."));
+    await setTripConditions(tid, {
+      weightKg: isFinite(w) && w > 0 ? w : null,
+      gear,
+    });
     refresh();
     router.back();
   };
@@ -69,12 +84,10 @@ export default function TripEdit() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
+      behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView
         style={s.screen}
-        contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}
-      >
+        contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}>
         <Card>
           <Text style={s.text}>Distancia del viaje (km)</Text>
           <TextInput
@@ -91,6 +104,31 @@ export default function TripEdit() {
           <Muted>
             Al guardar, el total de km de la carga se ajusta con la diferencia.
           </Muted>
+        </Card>
+        <Card>
+          <Text style={s.text}>Peso (kg)</Text>
+          <TextInput
+            value={weightKg}
+            onChangeText={setWeightKg}
+            keyboardType="numeric"
+            style={{
+              color: colors.text,
+              fontSize: 18,
+              borderBottomWidth: 1,
+              borderColor: colors.glassBorder,
+            }}
+          />
+          <Text style={s.text}>Marcha</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {(set?.gears ?? []).map((g) => (
+              <Chip
+                key={g.name}
+                label={g.name}
+                active={gear === g.name}
+                onPress={() => setGear(g.name)}
+              />
+            ))}
+          </View>
         </Card>
         <Btn label="Guardar" onPress={save} />
         <Btn label="Borrar viaje" kind="danger" onPress={del} />

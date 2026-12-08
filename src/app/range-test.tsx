@@ -14,6 +14,7 @@ import { saveSetting } from "@/data/repositories/settingsRepo";
 import { updateRange } from "@/domain/range";
 import { usedFromSoc } from "@/domain/thresholds";
 import { logCalibration } from "@/data/repositories/chargeRepo";
+import { resolveParams, type Conditions } from "@/domain/consumption";
 
 export default function RangeTest() {
   const insets = useSafeAreaInsets();
@@ -24,6 +25,14 @@ export default function RangeTest() {
   const { show } = useSnackbar();
   const [bars, setBars] = useState<number | null>(null);
   const [useSoc, setUseSoc] = useState(false);
+  const [gearIdx, setGearIdx] = useState(0);
+  const [weightIdx, setWeightIdx] = useState(0);
+  const [seeded, setSeeded] = useState(false);
+  if (set && !seeded) {
+    setSeeded(true);
+    setGearIdx(set.selectedGear);
+    setWeightIdx(set.selectedWeight);
+  }
 
   const hasSoc = bat.useForRange && bat.last != null;
   const totalBars = set?.batteryBars ?? 4;
@@ -40,6 +49,11 @@ export default function RangeTest() {
       ? updateRange(set.rangeKm, c.kmTotal, fractionUsed)
       : null;
 
+  const gear = set?.gears[gearIdx] ?? set?.gears[0];
+  const weight = set?.weightPresets[weightIdx] ?? set?.weightPresets[0];
+  const cond: Conditions | null =
+    gear && weight ? { speedKmh: gear.speedKmh, weightKg: weight.kg } : null;
+
   const apply = async () => {
     if (!set) return;
     if (!c)
@@ -55,6 +69,13 @@ export default function RangeTest() {
     const run = async () => {
       const next = updateRange(set.rangeKm, c.kmTotal, fractionUsed);
       await saveSetting("rangeKm", Math.round(next * 10) / 10);
+      if (cond) {
+        const params = resolveParams(set.topSpeedKmh, cond);
+        await saveSetting("rangeModel", {
+          ...params,
+          corrections: set.rangeModel.corrections,
+        });
+      }
       // Solo se registra la muestra fiable (>= 20 % de batería usada).
       if (fractionUsed >= 0.2)
         await logCalibration({
@@ -63,6 +84,8 @@ export default function RangeTest() {
           kmCycle: c.kmTotal,
           fractionUsed,
           rangeResult: next,
+          weightKg: cond ? cond.weightKg : null,
+          gear: gear ? gear.name : null,
         });
       refresh();
       show({ message: "Autonomía estimada: " + next.toFixed(1) + " km" });
@@ -136,6 +159,27 @@ export default function RangeTest() {
                 />
               ),
             )}
+          </View>
+          <Muted>Condiciones de la prueba</Muted>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {(set?.gears ?? []).map((g, i) => (
+              <Chip
+                key={g.name}
+                label={g.name}
+                active={gearIdx === i}
+                onPress={() => setGearIdx(i)}
+              />
+            ))}
+          </View>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {(set?.weightPresets ?? []).map((w, i) => (
+              <Chip
+                key={w.label}
+                label={w.label}
+                active={weightIdx === i}
+                onPress={() => setWeightIdx(i)}
+              />
+            ))}
           </View>
           {preview != null ? (
             <Card>

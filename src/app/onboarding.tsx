@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
 import { Btn, Card, Muted, s } from "@/ui/components";
+import { VehicleForm, type VehicleFormValue } from "@/ui/VehicleForm";
 import { colors, space, type } from "@/ui/theme";
 import { saveSetting } from "@/data/repositories/settingsRepo";
 import { enableWatch } from "@/platform/tracking/service";
@@ -27,7 +28,7 @@ import { useRefresh } from "@/state/queries";
 
 // Pasos del asistente: bienvenida, autonomía, reserva, barras, detección,
 // inactividad y permisos.
-const STEPS = 7;
+const STEPS = 8;
 
 const statusLabel = (v: string) =>
   v === "granted" ? "Concedido" : v === "denied" ? "Denegado" : "Sin decidir";
@@ -46,6 +47,20 @@ export default function Onboarding() {
   const [idle, setIdle] = useState("14");
   const [perm, setPerm] = useState({ fg: "?", bg: "?", nt: "?" });
   const [busy, setBusy] = useState(false);
+  const [vehicle, setVehicle] = useState<VehicleFormValue>({
+    vehicleTareKg: 0,
+    riderKg: 75,
+    paxKg: 75,
+    batteryVoltage: 0,
+    batteryAh: 0,
+    motorW: 0,
+    topSpeedKmh: 0,
+    gears: [
+      { name: "1ª", speedKmh: 15 },
+      { name: "2ª", speedKmh: 25 },
+      { name: "3ª", speedKmh: 38 },
+    ],
+  });
 
   // Entrada suave de cada paso (curva sin saltos bruscos).
   const [anim] = useState(() => new Animated.Value(1));
@@ -118,6 +133,14 @@ export default function Onboarding() {
           }
           await scheduleIdleReminder(days);
         }
+        await saveSetting("vehicleTareKg", vehicle.vehicleTareKg);
+        await saveSetting("riderKg", vehicle.riderKg);
+        await saveSetting("paxKg", vehicle.paxKg);
+        await saveSetting("batteryVoltage", vehicle.batteryVoltage);
+        await saveSetting("batteryAh", vehicle.batteryAh);
+        await saveSetting("motorW", vehicle.motorW);
+        await saveSetting("topSpeedKmh", vehicle.topSpeedKmh);
+        await saveSetting("gears", vehicle.gears);
       }
       await saveSetting("onboarded", true);
       refresh();
@@ -251,6 +274,16 @@ export default function Onboarding() {
             />
           </Card>
         );
+      case 6:
+        return (
+          <Card>
+            <Text style={h.title}>Tu vehículo</Text>
+            <Muted>
+              Estos datos afinan la autonomía según el peso y la marcha. Puedes
+              omitirlos y completarlos luego en Ajustes.
+            </Muted>
+          </Card>
+        );
       default:
         return (
           <Card>
@@ -335,6 +368,9 @@ export default function Onboarding() {
             }}>
             {renderStep()}
           </Animated.View>
+          {step === 6 ? (
+            <VehicleForm value={vehicle} onChange={setVehicle} />
+          ) : null}
         </ScrollView>
 
         {/* Pie fijo: atrás + siguiente/finalizar. */}
