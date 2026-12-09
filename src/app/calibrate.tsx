@@ -11,7 +11,10 @@ import {
   useSettings,
   useRefresh,
 } from "@/state/queries";
-import { saveSetting } from "@/data/repositories/settingsRepo";
+import {
+  saveSetting,
+  weightPresetLabel,
+} from "@/data/repositories/settingsRepo";
 import { updateRange, MIN_CALIBRATION_FRACTION } from "@/domain/range";
 import { usedFromSoc } from "@/domain/thresholds";
 import {
@@ -227,7 +230,7 @@ export default function Calibrate() {
             {(set?.weightPresets ?? []).map((w, i) => (
               <Chip
                 key={w.label}
-                label={w.label}
+                label={weightPresetLabel(w)}
                 active={weightIdx === i}
                 onPress={() => setWeightIdx(i)}
               />

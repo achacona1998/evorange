@@ -6,7 +6,6 @@ import type { Gear } from "@/data/repositories/settingsRepo";
 
 /** Valores editables de la ficha del vehículo. */
 export type VehicleFormValue = {
-  vehicleTareKg: number;
   riderKg: number;
   paxKg: number;
   batteryVoltage: number;
@@ -19,7 +18,6 @@ export type VehicleFormValue = {
 type Strings = Record<string, string>;
 
 const toStr = (v: VehicleFormValue): Strings => ({
-  vehicleTareKg: String(v.vehicleTareKg),
   riderKg: String(v.riderKg),
   paxKg: String(v.paxKg),
   batteryVoltage: String(v.batteryVoltage),
@@ -53,7 +51,6 @@ export function VehicleForm({
 
   const emit = (nextF: Strings, nextGears: Gear[]) =>
     onChange({
-      vehicleTareKg: num(nextF.vehicleTareKg),
       riderKg: num(nextF.riderKg),
       paxKg: num(nextF.paxKg),
       batteryVoltage: num(nextF.batteryVoltage),
@@ -92,13 +89,6 @@ export function VehicleForm({
   return (
     <>
       <Card>
-        <Text style={s.text}>Peso del vehículo (tara, kg)</Text>
-        <TextInput
-          value={f.vehicleTareKg}
-          onChangeText={set("vehicleTareKg")}
-          keyboardType="numeric"
-          style={input}
-        />
         <Text style={s.text}>Peso del conductor (kg)</Text>
         <TextInput
           value={f.riderKg}

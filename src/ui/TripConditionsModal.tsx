@@ -11,6 +11,7 @@ import {
 import { Btn, Chip, Muted, s } from "./components";
 import { colors, radius, space } from "./theme";
 import type { Gear, WeightPreset } from "@/data/repositories/settingsRepo";
+import { weightPresetLabel } from "@/data/repositories/settingsRepo";
 
 /** Condiciones de un viaje introducidas por el usuario. */
 export type TripConditions = {
@@ -131,7 +132,7 @@ function TripConditionsForm({
             {weightPresets.map((w, i) => (
               <Chip
                 key={w.label}
-                label={w.label}
+                label={weightPresetLabel(w)}
                 active={weightIdx === i}
                 onPress={() => {
                   setWeightIdx(i);

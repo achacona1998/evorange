@@ -18,6 +18,7 @@ import { useDialog } from "@/ui/Dialog";
 import { useSettings, useRefresh, useBattery } from "@/state/queries";
 import {
   saveSetting,
+  deriveWeightPresets,
   type MeasureMode,
 } from "@/data/repositories/settingsRepo";
 import {
@@ -57,7 +58,6 @@ export default function Settings() {
   const [measure, setMeasure] = useState<MeasureMode>("gps");
   const [odo, setOdo] = useState("");
   const [vehicle, setVehicle] = useState<VehicleFormValue>({
-    vehicleTareKg: 0,
     riderKg: 75,
     paxKg: 75,
     batteryVoltage: 0,
@@ -86,7 +86,6 @@ export default function Settings() {
     setMeasure(set.measureMode);
     setOdo(set.odometerKm > 0 ? String(set.odometerKm) : "");
     setVehicle({
-      vehicleTareKg: set.vehicleTareKg,
       riderKg: set.riderKg,
       paxKg: set.paxKg,
       batteryVoltage: set.batteryVoltage,
@@ -131,7 +130,6 @@ export default function Settings() {
     await saveSetting("odometerKm", odoVal);
     if (set && odoVal !== set.odometerKm)
       await saveSetting("odometerAt", Date.now());
-    await saveSetting("vehicleTareKg", vehicle.vehicleTareKg);
     await saveSetting("riderKg", vehicle.riderKg);
     await saveSetting("paxKg", vehicle.paxKg);
     await saveSetting("batteryVoltage", vehicle.batteryVoltage);
@@ -147,10 +145,12 @@ export default function Settings() {
       // La autonomía inicial se interpreta en las condiciones de referencia. Si
       // el usuario la cambia, se recalcula la referencia con su selección
       // actual; si no, se conserva para que los chips de marcha/peso sigan
-      // escalando el total.
+      // escalando el total. El peso de referencia sale de la ficha recién
+      // editada (carga útil: conductor + pasajeros), no de la caché previa.
+      const presets = deriveWeightPresets(vehicle);
       const ref = {
         speedKmh: vehicle.gears[Math.max(0, gi)]?.speedKmh || 25,
-        weightKg: set.weightPresets[set.selectedWeight]?.kg || 75,
+        weightKg: presets[set.selectedWeight]?.kg || 75,
       };
       const changed = Math.abs(rv - set.rangeKm) > 1e-9;
       await saveSetting(

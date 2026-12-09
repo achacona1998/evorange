@@ -24,7 +24,10 @@ import {
   endTrip,
   logManualTrip,
 } from "@/data/repositories/chargeRepo";
-import { saveSetting } from "@/data/repositories/settingsRepo";
+import {
+  saveSetting,
+  weightPresetLabel,
+} from "@/data/repositories/settingsRepo";
 import {
   startTracking,
   startWatch,
@@ -162,7 +165,7 @@ export default function Home() {
           {(set?.weightPresets ?? []).map((w, i) => (
             <Chip
               key={w.label}
-              label={w.label}
+              label={weightPresetLabel(w)}
               active={set?.selectedWeight === i}
               onPress={async () => {
                 await saveSetting("selectedWeight", i);

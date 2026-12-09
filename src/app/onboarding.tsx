@@ -19,7 +19,10 @@ import { Btn, Card, Chip, Muted, s } from "@/ui/components";
 import { useDialog } from "@/ui/Dialog";
 import { VehicleForm, type VehicleFormValue } from "@/ui/VehicleForm";
 import { colors, space, type } from "@/ui/theme";
-import { saveSetting } from "@/data/repositories/settingsRepo";
+import {
+  saveSetting,
+  deriveWeightPresets,
+} from "@/data/repositories/settingsRepo";
 import { resolveParams } from "@/domain/consumption";
 import { enableWatch } from "@/platform/tracking/service";
 import { permissionStatus } from "@/platform/permissions";
@@ -50,7 +53,6 @@ export default function Onboarding() {
   const [perm, setPerm] = useState({ fg: "?", bg: "?", nt: "?" });
   const [busy, setBusy] = useState(false);
   const [vehicle, setVehicle] = useState<VehicleFormValue>({
-    vehicleTareKg: 0,
     riderKg: 75,
     paxKg: 75,
     batteryVoltage: 0,
@@ -136,7 +138,6 @@ export default function Onboarding() {
           }
           await scheduleIdleReminder(days);
         }
-        await saveSetting("vehicleTareKg", vehicle.vehicleTareKg);
         await saveSetting("riderKg", vehicle.riderKg);
         await saveSetting("paxKg", vehicle.paxKg);
         await saveSetting("batteryVoltage", vehicle.batteryVoltage);
@@ -146,13 +147,14 @@ export default function Onboarding() {
         await saveSetting("gears", vehicle.gears);
       }
       // La autonomía inicial se interpreta válida en las condiciones por defecto
-      // (marcha 1 y peso «Solo», 75 kg): así Inicio muestra ese mismo número y
-      // solo lo escala al cambiar de marcha o de peso. Se fija también al
-      // omitir, para que la estimación no arranque descuadrada.
+      // (marcha 1 y peso «Solo», que es el conductor): así Inicio muestra ese
+      // mismo número y solo lo escala al cambiar de marcha o de peso. Se fija
+      // también al omitir, para que la estimación no arranque descuadrada.
+      const presets = deriveWeightPresets(vehicle);
       await saveSetting("rangeModel", {
         ...resolveParams(vehicle.topSpeedKmh, {
           speedKmh: vehicle.gears[0]?.speedKmh || 25,
-          weightKg: 75,
+          weightKg: presets[0]?.kg || 75,
         }),
         corrections: {},
       });

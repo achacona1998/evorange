@@ -5,8 +5,39 @@ import { DEFAULT_STATE, type ModelState } from "@/domain/consumption";
 
 /** Marcha con su velocidad típica. */
 export type Gear = { name: string; speedKmh: number };
-/** Preset de peso rápido. */
+/** Preset de peso: `kg` es la CARGA ÚTIL (ocupantes + carga, sin el vehículo). */
 export type WeightPreset = { label: string; kg: number };
+
+/** Etiqueta de un preset con su carga útil, p. ej. «Solo · 75 kg». */
+export const weightPresetLabel = (w: WeightPreset) =>
+  `${w.label} · ${Math.round(w.kg)} kg`;
+
+const DEFAULT_RIDER_KG = 75;
+/** Carga extra (equipaje) del preset «Con carga» (kg). */
+const CARGO_EXTRA_KG = 40;
+
+/**
+ * Deriva los presets de peso (CARGA ÚTIL: ocupantes + carga, SIN el vehículo)
+ * a partir de la ficha. La moto no rueda sola, así que siempre va al menos el
+ * conductor:
+ *   Solo        = conductor
+ *   2 personas  = conductor + 1 pasajero
+ *   Con carga   = conductor + 1 pasajero + carga extra
+ * Si la ficha está incompleta (valores en 0) se usan valores por defecto
+ * razonables.
+ */
+export function deriveWeightPresets(f: {
+  riderKg: number;
+  paxKg: number;
+}): WeightPreset[] {
+  const rider = f.riderKg > 0 ? f.riderKg : DEFAULT_RIDER_KG;
+  const pax = f.paxKg > 0 ? f.paxKg : rider;
+  return [
+    { label: "Solo", kg: rider },
+    { label: "2 personas", kg: rider + pax },
+    { label: "Con carga", kg: rider + pax + CARGO_EXTRA_KG },
+  ];
+}
 
 /** Última lectura conocida del BMS, con marca de tiempo (no se guarda histórico). */
 export type StoredBattery = BasicInfo & { at: number };
@@ -40,8 +71,6 @@ export type AppSettings = {
   motionStreak: number;
   /** Modo de medición de distancia: GPS o entrada manual. */
   measureMode: MeasureMode;
-  /** Peso del vehículo sin conductor (tara, kg). 0 = desconocido. */
-  vehicleTareKg: number;
   /** Peso del conductor (kg). */
   riderKg: number;
   /** Peso de un pasajero (kg). */
@@ -89,7 +118,6 @@ const DEFAULTS: AppSettings = {
   motionMutedUntil: null,
   motionStreak: 0,
   measureMode: "gps",
-  vehicleTareKg: 0,
   riderKg: 75,
   paxKg: 75,
   batteryVoltage: 0,
@@ -101,11 +129,10 @@ const DEFAULTS: AppSettings = {
     { name: "2ª", speedKmh: 25 },
     { name: "3ª", speedKmh: 38 },
   ],
-  weightPresets: [
-    { label: "Solo", kg: 75 },
-    { label: "2 personas", kg: 150 },
-    { label: "Con carga", kg: 190 },
-  ],
+  weightPresets: deriveWeightPresets({
+    riderKg: 75,
+    paxKg: 75,
+  }),
   selectedGear: 0,
   selectedWeight: 0,
   rangeModel: DEFAULT_STATE,
@@ -123,7 +150,12 @@ export async function getSettings(): Promise<AppSettings> {
       /* valor corrupto: se ignora */
     }
   }
-  return { ...DEFAULTS, ...(m as Partial<AppSettings>) };
+  const merged: AppSettings = { ...DEFAULTS, ...(m as Partial<AppSettings>) };
+  // Los presets de peso se derivan siempre de la ficha como CARGA ÚTIL
+  // (ocupantes + carga, sin la tara): así reflejan lo que realmente se lleva
+  // encima y no el peso del vehículo.
+  merged.weightPresets = deriveWeightPresets(merged);
+  return merged;
 }
 
 export async function saveSetting(key: string, value: unknown) {
