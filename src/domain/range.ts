@@ -8,6 +8,13 @@ export const remainingKm = (
 ) => Math.max(0, usableRange(rangeKm, reserve) - kmSinceCharge);
 
 /**
+ * Fracción mínima de batería que debe consumirse en el ciclo para que la
+ * medición cuente. Por debajo de este valor el tramo es demasiado corto y se
+ * ignora (extrapolar desde tan poca batería daría estimaciones ruidosas).
+ */
+export const MIN_CALIBRATION_FRACTION = 0.2;
+
+/**
  * Actualiza la autonomía (km en las condiciones de referencia) con una medición.
  *
  * @param current      Autonomía actual en las condiciones de referencia.
@@ -24,7 +31,7 @@ export const updateRange = (
   kmCycleRef: number,
   fractionUsed: number,
 ) => {
-  if (fractionUsed < 0.2) return current;
+  if (fractionUsed < MIN_CALIBRATION_FRACTION) return current;
   const measured = kmCycleRef / fractionUsed;
   const weight = Math.min(1, fractionUsed);
   return (1 - weight) * current + weight * measured;

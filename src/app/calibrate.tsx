@@ -12,7 +12,7 @@ import {
   useRefresh,
 } from "@/state/queries";
 import { saveSetting } from "@/data/repositories/settingsRepo";
-import { updateRange } from "@/domain/range";
+import { updateRange, MIN_CALIBRATION_FRACTION } from "@/domain/range";
 import { usedFromSoc } from "@/domain/thresholds";
 import {
   logCalibration,
@@ -74,6 +74,13 @@ export default function Calibrate() {
           fractionUsed,
         )
       : null;
+
+  // % de batería gastada en el ciclo y si alcanza el mínimo para calibrar. Por
+  // debajo del mínimo la medición se descarta (ver updateRange), así que no se
+  // muestra un número que no va a cambiar.
+  const usedPct = fractionUsed != null ? Math.round(fractionUsed * 100) : null;
+  const enough =
+    fractionUsed != null && fractionUsed >= MIN_CALIBRATION_FRACTION;
 
   // Inicia un ciclo de medición sin obligar a un recorrido previo.
   const startCycle = async () => {
@@ -145,9 +152,9 @@ export default function Calibrate() {
         <Text style={s.text}>¿Para qué sirve?</Text>
         <Muted>
           Ajusta la autonomía real de tu vehículo usando lo que ya hayas
-          probado. Cualquier tramo sirve: la app extrapola a una carga completa
-          según el nivel de batería. Cuanta más batería hayas gastado, más
-          exacto será el resultado, pero no es obligatorio agotarla.
+          probado. Basta con un tramo en el que hayas gastado al menos el 20 %
+          de la batería: la app extrapola a una carga completa. Cuanta más
+          batería gastes, más exacto será el resultado.
         </Muted>
       </Card>
 
@@ -166,7 +173,8 @@ export default function Calibrate() {
         <Text style={s.text}>3. Indica el nivel final</Text>
         <Muted>
           Elige cuántas barras quedan (o el SOC real) y las condiciones del
-          recorrido. Con cualquier nivel ya se puede estimar.
+          recorrido. La estimación se aplica si has gastado al menos el 20 % de
+          la batería.
         </Muted>
       </Card>
 
@@ -226,26 +234,40 @@ export default function Calibrate() {
             ))}
           </View>
 
-          {preview != null ? (
-            <Card>
-              <Muted>Autonomía estimada para una carga completa</Muted>
-              <Text style={s.big}>{preview.toFixed(1)} km</Text>
-            </Card>
-          ) : null}
-
-          {c.kmTotal > 0 ? (
-            <>
-              <Btn label="Aplicar calibración" onPress={apply} />
-              <Muted>
-                Con tramos cortos la estimación es menos precisa, pero igual de
-                válida. Cuanto más hayas rodado, mejor.
-              </Muted>
-            </>
-          ) : (
+          {c.kmTotal === 0 ? (
             <Muted>
               Aún no hay km en este ciclo. Recorre algunos kilómetros (GPS o
               modo manual) y vuelve para calibrar.
             </Muted>
+          ) : usedPct == null ? (
+            <Muted>
+              Elige el nivel final de la batería para ver la estimación.
+            </Muted>
+          ) : !enough ? (
+            <Card>
+              <Muted>Tramo insuficiente para calibrar</Muted>
+              <Text style={s.text}>
+                Has usado un {usedPct} % de la batería. Para estimar la
+                autonomía necesitas gastar al menos el{" "}
+                {Math.round(MIN_CALIBRATION_FRACTION * 100)} % (
+                {Math.ceil(MIN_CALIBRATION_FRACTION * totalBars)} de tus{" "}
+                {totalBars} barras). Rueda algo más o vuelve cuando baje la
+                batería.
+              </Text>
+            </Card>
+          ) : (
+            <>
+              {preview != null ? (
+                <Card>
+                  <Muted>Autonomía estimada para una carga completa</Muted>
+                  <Text style={s.big}>{preview.toFixed(1)} km</Text>
+                </Card>
+              ) : null}
+              <Btn label="Aplicar calibración" onPress={apply} />
+              <Muted>
+                La estimación mejora cuanto más hayas rodado antes de calibrar.
+              </Muted>
+            </>
           )}
         </>
       ) : (
