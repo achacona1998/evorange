@@ -5,7 +5,6 @@ import {
   TextInput,
   Switch,
   View,
-  Alert,
   KeyboardAvoidingView,
   Linking,
 } from "react-native";
@@ -14,7 +13,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Btn, Card, Chip, Collapsible, Muted, s } from "@/ui/components";
 import { VehicleForm, type VehicleFormValue } from "@/ui/VehicleForm";
 import { colors, space } from "@/ui/theme";
+import { formatDate } from "@/ui/format";
 import { useSnackbar } from "@/ui/Snackbar";
+import { useDialog } from "@/ui/Dialog";
 import { useSettings, useRefresh, useBattery } from "@/state/queries";
 import {
   saveSetting,
@@ -41,6 +42,7 @@ export default function Settings() {
   const refresh = useRefresh();
   const bat = useBattery();
   const { show } = useSnackbar();
+  const dlg = useDialog();
   const [range, setRange] = useState("");
   const [reserve, setReserve] = useState("");
   const [batBars, setBatBars] = useState("4");
@@ -50,6 +52,7 @@ export default function Settings() {
   const [autoDist, setAutoDist] = useState("150");
   const [autoStop, setAutoStop] = useState("5");
   const [measure, setMeasure] = useState<MeasureMode>("gps");
+  const [odo, setOdo] = useState("");
   const [vehicle, setVehicle] = useState<VehicleFormValue>({
     vehicleTareKg: 0,
     riderKg: 75,
@@ -78,6 +81,7 @@ export default function Settings() {
     setAutoDist(String(set.autoStartDistanceM));
     setAutoStop(String(set.autoStopMinutes));
     setMeasure(set.measureMode);
+    setOdo(set.odometerKm > 0 ? String(set.odometerKm) : "");
     setVehicle({
       vehicleTareKg: set.vehicleTareKg,
       riderKg: set.riderKg,
@@ -93,13 +97,13 @@ export default function Settings() {
   const save = async () => {
     const rv = Number(range.replace(",", "."));
     if (!isFinite(rv) || rv <= 0)
-      return Alert.alert(
+      return dlg.alert(
         "Autonomía inválida",
         "Escribe un número mayor que 0 en «Autonomía inicial».",
       );
     const rsv = Number(reserve.replace(",", "."));
     if (!isFinite(rsv) || rsv < 0 || rsv > 50)
-      return Alert.alert(
+      return dlg.alert(
         "Reserva inválida",
         "La reserva de seguridad debe estar entre 0 y 50 %.",
       );
@@ -119,6 +123,11 @@ export default function Settings() {
     await saveSetting("autoStopMinutes", Math.max(1, Number(autoStop) || 5));
     await saveSetting("autoTrip", autoTrip);
     await saveSetting("measureMode", measure);
+    // Odómetro real de la moto: solo se sella la fecha cuando el valor cambia.
+    const odoVal = Math.max(0, Number(odo.replace(",", ".")) || 0);
+    await saveSetting("odometerKm", odoVal);
+    if (set && odoVal !== set.odometerKm)
+      await saveSetting("odometerAt", Date.now());
     await saveSetting("vehicleTareKg", vehicle.vehicleTareKg);
     await saveSetting("riderKg", vehicle.riderKg);
     await saveSetting("paxKg", vehicle.paxKg);
@@ -174,58 +183,44 @@ export default function Settings() {
     show({ message: "Ajustes guardados" });
   };
   const restore = () =>
-    Alert.alert(
-      "Importar respaldo",
-      "Esto reemplaza TODOS los datos actuales. ¿Continuar?",
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Reemplazar",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              Alert.alert(
-                (await importBackup()) ? "Respaldo importado" : "No se importó",
-              );
-              refresh();
-            } catch {
-              Alert.alert("Archivo inválido");
-            }
-          },
-        },
-      ],
-    );
+    dlg.confirm({
+      title: "Importar respaldo",
+      message: "Esto reemplaza TODOS los datos actuales. ¿Continuar?",
+      confirmLabel: "Reemplazar",
+      danger: true,
+      onConfirm: async () => {
+        try {
+          dlg.alert(
+            (await importBackup()) ? "Respaldo importado" : "No se importó",
+          );
+          refresh();
+        } catch {
+          dlg.alert("Archivo inválido");
+        }
+      },
+    });
   const reset = () =>
-    Alert.alert(
-      "Restablecer app",
-      "Se borrarán TODOS los datos: viajes, cargas, calibraciones, mantenimiento y ajustes. Esto no se puede deshacer.",
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Continuar",
-          style: "destructive",
-          onPress: () =>
-            Alert.alert(
-              "Confirmar borrado total",
-              "¿Seguro que quieres dejar la app como nueva?",
-              [
-                { text: "Cancelar", style: "cancel" },
-                {
-                  text: "Sí, borrar todo",
-                  style: "destructive",
-                  onPress: async () => {
-                    await resetAll();
-                    refresh();
-                    show({ message: "App restablecida" });
-                    // Deja la app como recién instalada: vuelve al onboarding.
-                    router.replace("/onboarding");
-                  },
-                },
-              ],
-            ),
-        },
-      ],
-    );
+    dlg.confirm({
+      title: "Restablecer app",
+      message:
+        "Se borrarán TODOS los datos: viajes, cargas, calibraciones, mantenimiento y ajustes. Esto no se puede deshacer.",
+      confirmLabel: "Continuar",
+      danger: true,
+      onConfirm: () =>
+        dlg.confirm({
+          title: "Confirmar borrado total",
+          message: "¿Seguro que quieres dejar la app como nueva?",
+          confirmLabel: "Sí, borrar todo",
+          danger: true,
+          onConfirm: async () => {
+            await resetAll();
+            refresh();
+            show({ message: "App restablecida" });
+            // Deja la app como recién instalada: vuelve al onboarding.
+            router.replace("/onboarding");
+          },
+        }),
+    });
   const input = {
     color: colors.text,
     fontSize: 18,
@@ -255,7 +250,7 @@ export default function Settings() {
         style={s.screen}
         contentContainerStyle={{
           gap: 12,
-          paddingBottom: space.md,
+          paddingBottom: space.lg,
         }}>
         <Collapsible title="Autonomía y reserva">
           <Card>
@@ -423,6 +418,27 @@ export default function Settings() {
         <Collapsible title="Vehículo">
           <VehicleForm value={vehicle} onChange={setVehicle} />
         </Collapsible>
+        <Collapsible title="Odómetro del vehículo">
+          <Card>
+            <Text style={s.text}>Kilómetros totales de la moto (km)</Text>
+            <TextInput
+              value={odo}
+              onChangeText={setOdo}
+              keyboardType="numeric"
+              placeholder="p. ej. 12500"
+              placeholderTextColor={colors.muted}
+              style={input}
+            />
+            <Muted>
+              Es el total que marca el cuentakilómetros de la moto. Déjalo en
+              blanco si no lo conoces. Al actualizarlo se guarda la fecha, para
+              poder comparar después con los km que la app ha contabilizado.
+            </Muted>
+            {set?.odometerAt ? (
+              <Muted>Última actualización: {formatDate(set.odometerAt)}</Muted>
+            ) : null}
+          </Card>
+        </Collapsible>
         <Collapsible title="Datos y respaldo">
           <Btn label="Exportar viajes a CSV" kind="ghost" onPress={exportCsv} />
           <Btn
@@ -477,17 +493,24 @@ export default function Settings() {
           <Btn label="Restablecer app" kind="danger" onPress={reset} />
         </Collapsible>
       </ScrollView>
-      {/* Botón único de guardado, fijo al pie de la pantalla. */}
+      {/* Botón único de guardado, fijo al pie de la pantalla. La safe-area va
+          como padding del contenedor (para que el fondo la cubra) y el botón
+          queda con el mismo padding arriba y abajo. */}
       <View
         style={{
-          paddingHorizontal: space.md,
-          paddingTop: space.sm,
-          paddingBottom: insets.bottom + space.xs,
           borderTopWidth: 1,
           borderTopColor: colors.glassBorder,
           backgroundColor: colors.bg,
+          paddingBottom: insets.bottom,
         }}>
-        <Btn label="Guardar" onPress={save} />
+        <View
+          style={{
+            paddingHorizontal: space.md,
+            paddingTop: space.sm,
+            paddingBottom: space.sm,
+          }}>
+          <Btn label="Guardar" onPress={save} />
+        </View>
       </View>
     </KeyboardAvoidingView>
   );
