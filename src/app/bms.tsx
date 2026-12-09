@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { View, Text, Switch, Alert, ScrollView } from "react-native";
+import { View, Text, Switch, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Btn, Card, Muted, s } from "@/ui/components";
+import { useDialog } from "@/ui/Dialog";
 import { colors } from "@/ui/theme";
 import { timeAgo } from "@/ui/format";
 import { useBattery, useRefresh } from "@/state/queries";
@@ -31,6 +32,7 @@ export default function Bms() {
   const insets = useSafeAreaInsets();
   const bat = useBattery();
   const refresh = useRefresh();
+  const dlg = useDialog();
   const [devices, setDevices] = useState<BmsDevice[]>([]);
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -67,7 +69,7 @@ export default function Bms() {
       const reading = await readBasicInfo(d.id);
       await saveBattery(reading);
       await setBmsEnabled(true);
-      Alert.alert("Batería vinculada", "SOC actual: " + reading.soc + "%");
+      dlg.alert("Batería vinculada", "SOC actual: " + reading.soc + "%");
     } catch (e) {
       // La vinculación se guarda aunque falle la lectura, para poder reintentar.
       setError(describeBleError(e));
@@ -95,7 +97,7 @@ export default function Bms() {
 
   const toggleEnabled = async (on: boolean) => {
     if (on && !bat.deviceId) {
-      Alert.alert("Sin batería vinculada", "Vincula tu BMS primero.");
+      dlg.alert("Sin batería vinculada", "Vincula tu BMS primero.");
       return;
     }
     await setBmsEnabled(on);
@@ -103,24 +105,22 @@ export default function Bms() {
   };
 
   const unlink = () =>
-    Alert.alert("Desvincular", "¿Olvidar la batería y su última lectura?", [
-      { text: "Cancelar", style: "cancel" },
-      {
-        text: "Desvincular",
-        style: "destructive",
-        onPress: async () => {
-          await clearBms();
-          await setBmsEnabled(false);
-          refresh();
-        },
+    dlg.confirm({
+      title: "Desvincular",
+      message: "¿Olvidar la batería y su última lectura?",
+      confirmLabel: "Desvincular",
+      danger: true,
+      onConfirm: async () => {
+        await clearBms();
+        await setBmsEnabled(false);
+        refresh();
       },
-    ]);
+    });
 
   return (
     <ScrollView
       style={s.screen}
-      contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}
-    >
+      contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}>
       <Card>
         <View style={row}>
           <Text style={s.text}>Leer batería por Bluetooth</Text>

@@ -18,6 +18,7 @@ import { resumeIfNeeded } from "@/platform/tracking/service";
 import { getSettings } from "@/data/repositories/settingsRepo";
 import { GradientBackground } from "@/ui/Background";
 import { SnackbarProvider } from "@/ui/Snackbar";
+import { DialogProvider } from "@/ui/Dialog";
 import { colors } from "@/ui/theme";
 
 const qc = new QueryClient();
@@ -72,57 +73,68 @@ export default function Root() {
         <ThemeProvider value={navTheme}>
           <QueryClientProvider client={qc}>
             <SnackbarProvider>
-              <Stack
-                screenOptions={{
-                  headerStyle: { backgroundColor: "transparent" },
-                  headerShadowVisible: false,
-                  headerTintColor: "#fff",
-                  // Opaco en las pantallas apiladas: si el card es transparente,
-                  // durante el deslizamiento se ve la pantalla anterior a través
-                  // de la entrante (el efecto "cortado"). El fondo plano es casi
-                  // idéntico al gradiente, así que no cambia el diseño.
-                  contentStyle: { backgroundColor: colors.bg },
-                }}>
-                <Stack.Screen
-                  name="(tabs)"
-                  options={{
-                    headerShown: false,
-                    // Las pestañas sí dejan ver el gradiente de la app.
-                    contentStyle: { backgroundColor: "transparent" },
-                  }}
-                />
-                <Stack.Screen
-                  name="onboarding"
-                  options={{
-                    headerShown: false,
-                    // Deja ver el gradiente de la app durante la configuración.
-                    contentStyle: { backgroundColor: "transparent" },
-                  }}
-                />
-                <Stack.Screen name="trip" options={{ title: "Viaje activo" }} />
-                <Stack.Screen
-                  name="trip-edit"
-                  options={{ title: "Editar viaje" }}
-                />
-                <Stack.Screen
-                  name="calibrate"
-                  options={{ title: "Calibrar" }}
-                />
-                <Stack.Screen name="bms" options={{ title: "Batería (BMS)" }} />
-                <Stack.Screen
-                  name="maintenance"
-                  options={{ title: "Mantenimiento" }}
-                />
-                <Stack.Screen
-                  name="permissions"
-                  options={{ title: "Permisos" }}
-                />
-                <Stack.Screen
-                  name="battery-guide"
-                  options={{ title: "Ahorro de batería" }}
-                />
-                <Stack.Screen name="debug" options={{ title: "Diagnóstico" }} />
-              </Stack>
+              <DialogProvider>
+                <Stack
+                  screenOptions={{
+                    headerStyle: { backgroundColor: "transparent" },
+                    headerShadowVisible: false,
+                    headerTintColor: "#fff",
+                    // Opaco en las pantallas apiladas: si el card es transparente,
+                    // durante el deslizamiento se ve la pantalla anterior a través
+                    // de la entrante (el efecto "cortado"). El fondo plano es casi
+                    // idéntico al gradiente, así que no cambia el diseño.
+                    contentStyle: { backgroundColor: colors.bg },
+                  }}>
+                  <Stack.Screen
+                    name="(tabs)"
+                    options={{
+                      headerShown: false,
+                      // Las pestañas sí dejan ver el gradiente de la app.
+                      contentStyle: { backgroundColor: "transparent" },
+                    }}
+                  />
+                  <Stack.Screen
+                    name="onboarding"
+                    options={{
+                      headerShown: false,
+                      // Deja ver el gradiente de la app durante la configuración.
+                      contentStyle: { backgroundColor: "transparent" },
+                    }}
+                  />
+                  <Stack.Screen
+                    name="trip"
+                    options={{ title: "Viaje activo" }}
+                  />
+                  <Stack.Screen
+                    name="trip-edit"
+                    options={{ title: "Editar viaje" }}
+                  />
+                  <Stack.Screen
+                    name="calibrate"
+                    options={{ title: "Calibrar" }}
+                  />
+                  <Stack.Screen
+                    name="bms"
+                    options={{ title: "Batería (BMS)" }}
+                  />
+                  <Stack.Screen
+                    name="maintenance"
+                    options={{ title: "Mantenimiento" }}
+                  />
+                  <Stack.Screen
+                    name="permissions"
+                    options={{ title: "Permisos" }}
+                  />
+                  <Stack.Screen
+                    name="battery-guide"
+                    options={{ title: "Ahorro de batería" }}
+                  />
+                  <Stack.Screen
+                    name="debug"
+                    options={{ title: "Diagnóstico" }}
+                  />
+                </Stack>
+              </DialogProvider>
             </SnackbarProvider>
           </QueryClientProvider>
         </ThemeProvider>

@@ -3,13 +3,13 @@ import {
   View,
   Text,
   TextInput,
-  Alert,
   KeyboardAvoidingView,
   ScrollView,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Btn, Card, Chip, Muted, s } from "@/ui/components";
+import { useDialog } from "@/ui/Dialog";
 import { colors } from "@/ui/theme";
 import {
   editTripDistance,
@@ -28,6 +28,7 @@ export default function TripEdit() {
   const tid = Number(id);
   const refresh = useRefresh();
   const { show } = useSnackbar();
+  const dlg = useDialog();
   const [km, setKm] = useState("");
   const { data: set } = useSettings();
   const [weightKg, setWeightKg] = useState("");
@@ -43,7 +44,7 @@ export default function TripEdit() {
 
   const save = async () => {
     const v = Number(km.replace(",", "."));
-    if (!isFinite(v) || v < 0) return Alert.alert("Valor inválido");
+    if (!isFinite(v) || v < 0) return dlg.alert("Valor inválido");
     await editTripDistance(tid, v);
     const w = Number(weightKg.replace(",", "."));
     await setTripConditions(tid, {
@@ -59,26 +60,25 @@ export default function TripEdit() {
     const c = await getChargeById(t.chargeId);
     const prevKm = c?.kmTotal ?? 0;
     const snapshot = { ...t };
-    Alert.alert("Borrar viaje", "Se restarán sus km de la carga. ¿Continuar?", [
-      { text: "Cancelar", style: "cancel" },
-      {
-        text: "Borrar",
-        style: "destructive",
-        onPress: async () => {
-          await deleteTrip(tid);
-          refresh();
-          router.back();
-          show({
-            message: "Viaje borrado",
-            actionLabel: "Deshacer",
-            onAction: async () => {
-              await restoreTrip(snapshot, prevKm);
-              refresh();
-            },
-          });
-        },
+    dlg.confirm({
+      title: "Borrar viaje",
+      message: "Se restarán sus km de la carga. ¿Continuar?",
+      confirmLabel: "Borrar",
+      danger: true,
+      onConfirm: async () => {
+        await deleteTrip(tid);
+        refresh();
+        router.back();
+        show({
+          message: "Viaje borrado",
+          actionLabel: "Deshacer",
+          onAction: async () => {
+            await restoreTrip(snapshot, prevKm);
+            refresh();
+          },
+        });
       },
-    ]);
+    });
   };
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">

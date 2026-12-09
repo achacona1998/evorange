@@ -1,12 +1,5 @@
 import React from "react";
-import {
-  View,
-  Text,
-  SectionList,
-  Pressable,
-  Alert,
-  StyleSheet,
-} from "react-native";
+import { View, Text, SectionList, Pressable, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import type { InferSelectModel } from "drizzle-orm";
 import { SymbolView } from "expo-symbols";
@@ -15,6 +8,7 @@ import { colors, space } from "@/ui/theme";
 import { formatDateTime } from "@/ui/format";
 import { Skeleton } from "@/ui/Skeleton";
 import { useSnackbar } from "@/ui/Snackbar";
+import { useDialog } from "@/ui/Dialog";
 import { useCharges, useTrips, useRefresh } from "@/state/queries";
 import {
   deleteTrip,
@@ -34,6 +28,7 @@ export default function History() {
   const { data: trips = [] } = useTrips();
   const refresh = useRefresh();
   const { show } = useSnackbar();
+  const dlg = useDialog();
   const sections = charges.map((c) => ({
     charge: c,
     data: trips.filter((t) => t.chargeId === c.id),
@@ -41,52 +36,50 @@ export default function History() {
 
   const onDeleteTrip = (t: Trip) => {
     const prevKm = charges.find((c) => c.id === t.chargeId)?.kmTotal ?? 0;
-    Alert.alert("Borrar viaje", "Se restarán sus km de la carga. ¿Continuar?", [
-      { text: "Cancelar", style: "cancel" },
-      {
-        text: "Borrar",
-        style: "destructive",
-        onPress: async () => {
-          const snapshot: Trip = { ...t };
-          await deleteTrip(t.id);
-          refresh();
-          show({
-            message: "Viaje borrado",
-            actionLabel: "Deshacer",
-            onAction: async () => {
-              await restoreTrip(snapshot, prevKm);
-              refresh();
-            },
-          });
-        },
+    dlg.confirm({
+      title: "Borrar viaje",
+      message: "Se restarán sus km de la carga. ¿Continuar?",
+      confirmLabel: "Borrar",
+      danger: true,
+      onConfirm: async () => {
+        const snapshot: Trip = { ...t };
+        await deleteTrip(t.id);
+        refresh();
+        show({
+          message: "Viaje borrado",
+          actionLabel: "Deshacer",
+          onAction: async () => {
+            await restoreTrip(snapshot, prevKm);
+            refresh();
+          },
+        });
       },
-    ]);
+    });
   };
 
   const onDeleteCharge = (c: Charge) => {
-    Alert.alert("Borrar carga", "Se borrarán también sus viajes. ¿Continuar?", [
-      { text: "Cancelar", style: "cancel" },
-      {
-        text: "Borrar",
-        style: "destructive",
-        onPress: async () => {
-          const snapshot: Charge = { ...c };
-          const chargeTrips: Trip[] = trips
-            .filter((t) => t.chargeId === c.id)
-            .map((t) => ({ ...t }));
-          await deleteCharge(c.id);
-          refresh();
-          show({
-            message: "Carga borrada",
-            actionLabel: "Deshacer",
-            onAction: async () => {
-              await restoreCharge(snapshot, chargeTrips);
-              refresh();
-            },
-          });
-        },
+    dlg.confirm({
+      title: "Borrar carga",
+      message: "Se borrarán también sus viajes. ¿Continuar?",
+      confirmLabel: "Borrar",
+      danger: true,
+      onConfirm: async () => {
+        const snapshot: Charge = { ...c };
+        const chargeTrips: Trip[] = trips
+          .filter((t) => t.chargeId === c.id)
+          .map((t) => ({ ...t }));
+        await deleteCharge(c.id);
+        refresh();
+        show({
+          message: "Carga borrada",
+          actionLabel: "Deshacer",
+          onAction: async () => {
+            await restoreCharge(snapshot, chargeTrips);
+            refresh();
+          },
+        });
       },
-    ]);
+    });
   };
 
   if (isLoading) {
@@ -148,8 +141,7 @@ export default function History() {
                 pathname: "/trip-edit",
                 params: { id: String(item.id) },
               })
-            }
-          >
+            }>
             <Card>
               <View style={s.rowBetween}>
                 <View style={{ flex: 1 }}>

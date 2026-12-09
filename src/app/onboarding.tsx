@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-  Alert,
   Animated,
   Easing,
   KeyboardAvoidingView,
@@ -17,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
 import { Btn, Card, Chip, Muted, s } from "@/ui/components";
+import { useDialog } from "@/ui/Dialog";
 import { VehicleForm, type VehicleFormValue } from "@/ui/VehicleForm";
 import { colors, space, type } from "@/ui/theme";
 import { saveSetting } from "@/data/repositories/settingsRepo";
@@ -36,6 +36,7 @@ const statusLabel = (v: string) =>
 export default function Onboarding() {
   const insets = useSafeAreaInsets();
   const refresh = useRefresh();
+  const dlg = useDialog();
 
   const [step, setStep] = useState(0);
   const [range, setRange] = useState("60");
@@ -87,7 +88,7 @@ export default function Onboarding() {
     if (step === 1) {
       const v = Number(range.replace(",", "."));
       if (!isFinite(v) || v <= 0)
-        return Alert.alert(
+        return dlg.alert(
           "Autonomía inválida",
           "Escribe un número mayor que 0.",
         );
@@ -95,7 +96,7 @@ export default function Onboarding() {
     if (step === 2) {
       const v = Number(reserve.replace(",", "."));
       if (!isFinite(v) || v < 0 || v > 50)
-        return Alert.alert(
+        return dlg.alert(
           "Reserva inválida",
           "La reserva de seguridad debe estar entre 0 y 50 %.",
         );
