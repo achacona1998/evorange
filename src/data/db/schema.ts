@@ -34,7 +34,11 @@ export const maintenance = sqliteTable("maintenance", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
   intervalKm: real("interval_km").notNull(),
+  // Intervalo por tiempo (días). `null` = la tarea no se controla por fecha.
+  intervalDays: real("interval_days"),
   lastDoneKm: real("last_done_km").notNull().default(0),
+  // Marca de la última vez que se hizo (para el intervalo por tiempo).
+  lastDoneAt: integer("last_done_at"),
 });
 
 export const calibrations = sqliteTable("calibrations", {

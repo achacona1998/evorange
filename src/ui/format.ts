@@ -35,3 +35,9 @@ export const formatTime = (ts: number): string => {
   const d = new Date(ts);
   return two(d.getHours()) + ":" + two(d.getMinutes());
 };
+
+/** Formatea solo la fecha en español: `dd/mm/aaaa`. */
+export const formatDate = (ts: number): string => {
+  const d = new Date(ts);
+  return two(d.getDate()) + "/" + two(d.getMonth() + 1) + "/" + d.getFullYear();
+};
