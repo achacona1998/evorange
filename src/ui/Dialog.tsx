@@ -24,7 +24,10 @@ type Ctx = {
   confirm: (o: ConfirmOptions) => void;
 };
 
-const DialogContext = createContext<Ctx>({ alert: () => {}, confirm: () => {} });
+const DialogContext = createContext<Ctx>({
+  alert: () => {},
+  confirm: () => {},
+});
 export const useDialog = () => useContext(DialogContext);
 
 type State = ConfirmOptions & { showCancel: boolean };
@@ -43,13 +46,13 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
   const close = useCallback(() => setState(null), []);
 
   const accept = useCallback(() => {
-    setState((cur) => {
-      // Se cierra primero y luego se ejecuta la acción (puede abrir otro
-      // diálogo, como la doble confirmación de "Restablecer app").
-      cur?.onConfirm?.();
-      return null;
-    });
-  }, []);
+    // Se cierra primero y luego se ejecuta la acción (puede abrir otro
+    // diálogo, como la doble confirmación de "Restablecer app"). La acción
+    // se ejecuta FUERA del updater de estado: los updaters deben ser puros.
+    const cur = state;
+    setState(null);
+    cur?.onConfirm?.();
+  }, [state]);
 
   return (
     <DialogContext.Provider value={{ alert, confirm }}>

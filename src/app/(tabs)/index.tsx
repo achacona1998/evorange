@@ -253,11 +253,14 @@ export default function Home() {
         </Card>
       ) : null}
 
-      {/* Jerarquía de acciones: 1 primaria + 3 secundarias apiladas. */}
-      {manual ? (
-        <Btn label="Registrar viaje" onPress={() => setRegisterOpen(true)} />
-      ) : trip ? (
+      {/* Jerarquía de acciones: 1 primaria + 3 secundarias apiladas. Un viaje
+          abierto manda siempre: si quedara uno huérfano en modo manual, el
+          botón "Ver viaje en curso" permite cerrarlo en vez de dejar los km
+          inalcanzables. */}
+      {trip ? (
         <Btn label="Ver viaje en curso" onPress={() => router.push("/trip")} />
+      ) : manual ? (
+        <Btn label="Registrar viaje" onPress={() => setRegisterOpen(true)} />
       ) : (
         <Btn label="Iniciar viaje" onPress={onStart} />
       )}

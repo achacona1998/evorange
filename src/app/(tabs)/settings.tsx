@@ -28,7 +28,12 @@ import {
   importBackup,
 } from "@/data/export/backup";
 import { scheduleIdleReminder } from "@/platform/notifications";
-import { enableWatch, stopWatch } from "@/platform/tracking/service";
+import {
+  enableWatch,
+  stopTracking,
+  stopWatch,
+} from "@/platform/tracking/service";
+import { endTrip, getActiveTrip } from "@/data/repositories/chargeRepo";
 import { resetAll } from "@/data/repositories/resetRepo";
 import { resolveParams } from "@/domain/consumption";
 
@@ -159,6 +164,14 @@ export default function Settings() {
             }
           : set.rangeModel,
       );
+    }
+    // En modo manual la distancia la escribe la persona, así que no debe quedar
+    // un viaje a medias ni el GPS de máxima precisión corriendo (quedaría
+    // "pegado" e inalcanzable desde Inicio). Se cierra el viaje activo
+    // conservando los km ya medidos antes de resolver la vigilancia.
+    if (measure === "manual" && (await getActiveTrip())) {
+      await endTrip();
+      await stopTracking();
     }
     if (autoTrip) {
       try {
