@@ -180,6 +180,7 @@ export default function Home() {
           <StatTile
             size="sm"
             label="Recorridos"
+            icon={{ ios: "road.lanes", android: "route" }}
             value={r ? `${r.km.toFixed(1)} km` : "--"}
           />
         </View>
@@ -188,12 +189,14 @@ export default function Home() {
             <StatTile
               size="sm"
               label="Batería (BMS)"
+              icon={{ ios: "battery.100", android: "battery_full" }}
               value={`${bat.last.soc}%`}
             />
           ) : (
             <StatTile
               size="sm"
               label="Autonomía útil"
+              icon={{ ios: "bolt.fill", android: "bolt" }}
               value={r ? `${r.usable.toFixed(1)} km` : "--"}
             />
           )}
@@ -224,6 +227,7 @@ export default function Home() {
               <StatTile
                 size="sm"
                 label="Registrado"
+                icon={{ ios: "gauge.with.needle", android: "speed" }}
                 value={`${odoBase.toFixed(0)} km`}
               />
             </View>
@@ -231,6 +235,10 @@ export default function Home() {
               <StatTile
                 size="sm"
                 label="App desde entonces"
+                icon={{
+                  ios: "chart.line.uptrend.xyaxis",
+                  android: "trending_up",
+                }}
                 value={`${(odoSince.data ?? 0).toFixed(1)} km`}
               />
             </View>

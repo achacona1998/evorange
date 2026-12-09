@@ -92,11 +92,16 @@ export default function Trip() {
               <View style={h.metricItem}>
                 <StatTile
                   label="Distancia"
+                  icon={{ ios: "location.fill", android: "location_on" }}
                   value={trip.distanceKm.toFixed(2) + " km"}
                 />
               </View>
               <View style={h.metricItem}>
-                <StatTile label="Tiempo" value={fmt(now - trip.startedAt)} />
+                <StatTile
+                  label="Tiempo"
+                  icon={{ ios: "clock.fill", android: "schedule" }}
+                  value={fmt(now - trip.startedAt)}
+                />
               </View>
             </View>
             <Card>

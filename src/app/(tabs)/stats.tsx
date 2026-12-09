@@ -50,10 +50,12 @@ export default function Stats() {
     >
       <StatTile
         label={"Promedio de km por carga (últimas " + closed.length + ")"}
+        icon={{ ios: "chart.bar.fill", android: "bar_chart" }}
         value={avg.toFixed(1) + " km"}
       />
       <StatTile
         label={"Velocidad media (" + speeds.length + " viajes)"}
+        icon={{ ios: "speedometer", android: "speed" }}
         value={speeds.length ? avgSpeed.toFixed(1) + " km/h" : "—"}
       />
       <Card>

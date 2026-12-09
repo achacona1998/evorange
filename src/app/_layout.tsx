@@ -68,12 +68,14 @@ export default function Root() {
   return (
     <SafeAreaProvider>
       <View style={{ flex: 1, backgroundColor: colors.bg }}>
-        <GradientBackground />
         <StatusBar style="light" />
         <ThemeProvider value={navTheme}>
           <QueryClientProvider client={qc}>
             <SnackbarProvider>
               <DialogProvider>
+                {/* El fondo vive dentro del QueryClientProvider para poder
+                    reaccionar al estado de autonomía (velo cálido al bajar). */}
+                <GradientBackground />
                 <Stack
                   screenOptions={{
                     headerStyle: { backgroundColor: "transparent" },

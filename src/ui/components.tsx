@@ -88,13 +88,24 @@ export const StatTile = ({
   label,
   value,
   size = "md",
+  icon,
 }: {
   label: string;
   value: string;
   size?: "md" | "sm";
+  icon?: { ios: SFSymbol; android: AndroidSymbol };
 }) => (
   <Surface>
-    <Text style={s.muted}>{label}</Text>
+    <View style={s.tileLabelRow}>
+      {icon ? (
+        <SymbolView
+          name={{ ios: icon.ios, android: icon.android, web: icon.android }}
+          tintColor={colors.muted}
+          size={14}
+        />
+      ) : null}
+      <Text style={s.muted}>{label}</Text>
+    </View>
     <Text style={size === "sm" ? s.bigSm : s.big}>{value}</Text>
   </Surface>
 );
@@ -115,12 +126,17 @@ export const Chip = ({
       s.chip,
       {
         borderColor: active ? colors.accent2 : glass.neutral.border,
-        boxShadow: pressed ? neu.inSm : neu.outSm,
+        // Activo o pulsado: hundido; en reposo: elevado (neumorfismo).
+        boxShadow: active || pressed ? neu.inSm : neu.outSm,
       },
     ]}>
     {({ pressed }) => (
       <LinearGradient
-        colors={[glass.neutral.tintFrom, glass.neutral.tintTo]}
+        colors={
+          active
+            ? [glass.primary.tintFrom, glass.primary.tintTo]
+            : [glass.neutral.tintFrom, glass.neutral.tintTo]
+        }
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={s.chipInner}>
@@ -129,7 +145,9 @@ export const Chip = ({
         <Text style={[s.chipText, active && { color: colors.accent2 }]}>
           {label}
         </Text>
-        {pressed ? <View pointerEvents="none" style={s.chipInset} /> : null}
+        {pressed && !active ? (
+          <View pointerEvents="none" style={s.chipInset} />
+        ) : null}
       </LinearGradient>
     )}
   </Pressable>
@@ -356,6 +374,7 @@ export const s = StyleSheet.create({
     gap: space.sm,
   },
   row: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  tileLabelRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   muted: { color: colors.muted, fontSize: type.small },
   sectionTitle: {
     color: colors.muted,

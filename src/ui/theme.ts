@@ -86,3 +86,10 @@ export const veil = "rgba(11,18,28,0.32)";
 
 export const levelColor = (pct: number) =>
   pct >= 0.95 ? colors.crit : pct >= 0.7 ? colors.warn : colors.ok;
+
+// Velo cálido del fondo según el estado de autonomía: se aclara cuando la
+// autonomía baja (ámbar) y más si entra en zona crítica (rojo).
+export const levelGlow = {
+  warn: "rgba(245,185,66,0.20)",
+  crit: "rgba(239,91,91,0.26)",
+};
