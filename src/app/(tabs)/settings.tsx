@@ -9,7 +9,6 @@ import {
   Linking,
 } from "react-native";
 import { router } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Btn, Card, Chip, Collapsible, Muted, s } from "@/ui/components";
 import { VehicleForm, type VehicleFormValue } from "@/ui/VehicleForm";
 import { colors, space } from "@/ui/theme";
@@ -42,7 +41,6 @@ const PRIVACY_URL = "https://achacona1998.github.io/evorange/privacidad.html";
 const TERMS_URL = "https://achacona1998.github.io/evorange/terminos.html";
 
 export default function Settings() {
-  const insets = useSafeAreaInsets();
   const { data: set } = useSettings();
   const refresh = useRefresh();
   const bat = useBattery();
@@ -506,24 +504,20 @@ export default function Settings() {
           <Btn label="Restablecer app" kind="danger" onPress={reset} />
         </Collapsible>
       </ScrollView>
-      {/* Botón único de guardado, fijo al pie de la pantalla. La safe-area va
-          como padding del contenedor (para que el fondo la cubra) y el botón
-          queda con el mismo padding arriba y abajo. */}
+      {/* Botón único de guardado, fijo al pie de la pantalla. El inset
+          inferior ya lo reserva la barra de pestañas, así que el pie no lo
+          vuelve a sumar (de lo contrario duplicaba altura). Padding simétrico
+          arriba/abajo. */}
       <View
         style={{
           borderTopWidth: 1,
           borderTopColor: colors.glassBorder,
           backgroundColor: colors.bg,
-          paddingBottom: insets.bottom,
+          paddingHorizontal: space.md,
+          paddingTop: space.sm,
+          paddingBottom: space.sm,
         }}>
-        <View
-          style={{
-            paddingHorizontal: space.md,
-            paddingTop: space.sm,
-            paddingBottom: space.sm,
-          }}>
-          <Btn label="Guardar" onPress={save} />
-        </View>
+        <Btn label="Guardar" onPress={save} />
       </View>
     </KeyboardAvoidingView>
   );
