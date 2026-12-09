@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { gte, sql } from "drizzle-orm";
 import {
   getOpenCharge,
   getActiveTrip,
@@ -6,6 +7,8 @@ import {
   listCharges,
   listTrips,
 } from "@/data/repositories/chargeRepo";
+import { db } from "@/data/db/client";
+import { trips } from "@/data/db/schema";
 import { getSettings } from "@/data/repositories/settingsRepo";
 import type { AppSettings } from "@/data/repositories/settingsRepo";
 import { correctedRange, type Conditions } from "@/domain/consumption";
@@ -35,6 +38,21 @@ export const useRefresh = () => {
   const q = useQueryClient();
   return () => q.invalidateQueries();
 };
+
+/** Km que llevan sumados los viajes desde `ts` (contraste con el odómetro). */
+export const useKmSince = (ts: number | null) =>
+  useQuery({
+    queryKey: ["kmSince", ts],
+    queryFn: async () => {
+      if (ts == null) return 0;
+      const r = await db
+        .select({ s: sql<number>`coalesce(sum(${trips.distanceKm}),0)` })
+        .from(trips)
+        .where(gte(trips.startedAt, ts));
+      return r[0]?.s ?? 0;
+    },
+    enabled: ts != null,
+  });
 
 /** Estado del BMS: vinculación, activación y última lectura conocida. */
 export function useBattery() {

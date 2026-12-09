@@ -64,6 +64,10 @@ export type AppSettings = {
   selectedWeight: number;
   /** Estado del modelo de autonomía (coeficientes + correcciones). */
   rangeModel: ModelState;
+  /** Odómetro real del vehículo (km totales que marca la moto). 0 = sin dato. */
+  odometerKm: number;
+  /** Instante en que se actualizó el odómetro (o null). */
+  odometerAt: number | null;
 };
 const DEFAULTS: AppSettings = {
   rangeKm: 60,
@@ -105,6 +109,8 @@ const DEFAULTS: AppSettings = {
   selectedGear: 0,
   selectedWeight: 0,
   rangeModel: DEFAULT_STATE,
+  odometerKm: 0,
+  odometerAt: null,
 };
 
 export async function getSettings(): Promise<AppSettings> {
