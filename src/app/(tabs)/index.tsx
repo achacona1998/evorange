@@ -1,8 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { View, Alert, ScrollView, StyleSheet } from "react-native";
+import { View, ScrollView, StyleSheet } from "react-native";
 import { router } from "expo-router";
 import { Btn, Card, Chip, Muted, StatTile, s } from "@/ui/components";
+import {
+  TripConditionsModal,
+  type TripConditions,
+} from "@/ui/TripConditionsModal";
 import { RangeGauge } from "@/ui/RangeGauge";
+import { useSnackbar } from "@/ui/Snackbar";
+import { useDialog } from "@/ui/Dialog";
 import { space } from "@/ui/theme";
 import {
   useRange,
@@ -10,11 +16,13 @@ import {
   useRefresh,
   useSettings,
   useBattery,
+  useKmSince,
 } from "@/state/queries";
 import {
   markFullCharge,
   startTrip,
   endTrip,
+  logManualTrip,
 } from "@/data/repositories/chargeRepo";
 import { saveSetting } from "@/data/repositories/settingsRepo";
 import {
@@ -31,6 +39,13 @@ export default function Home() {
   const { data: set } = useSettings();
   const bat = useBattery();
   const refresh = useRefresh();
+  const snackbar = useSnackbar();
+  const dlg = useDialog();
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const manual = set?.measureMode === "manual";
+  // Odómetro real del vehículo y km sumados por la app desde que se registró.
+  const odoBase = set && set.odometerKm > 0 ? set.odometerKm : null;
+  const odoSince = useKmSince(set?.odometerAt ?? null);
 
   // Reloj para evaluar la vigencia del aviso de movimiento sin romper la
   // pureza del render (mismo patrón que la pantalla de viaje).
@@ -58,44 +73,58 @@ export default function Home() {
       refresh();
       const msg = e instanceof Error ? e.message : String(e);
       if (msg.startsWith("PERMISO")) router.push("/permissions");
-      else Alert.alert("Error", msg);
+      else dlg.alert("Error", msg);
     }
   };
   const onCharge = () =>
-    Alert.alert(
-      "Carga completa",
-      "¿Reiniciar el contador de km desde la carga?",
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Sí, reiniciar",
-          onPress: async () => {
-            // Cerrar el viaje y reiniciar la carga son lo esencial y van
-            // primero: si fallan, se avisa.
-            try {
-              await endTrip();
-              await markFullCharge();
-            } catch (e) {
-              Alert.alert(
-                "No se pudo reiniciar",
-                e instanceof Error ? e.message : String(e),
-              );
-              return;
-            }
-            // El seguimiento es best-effort.
-            try {
-              await stopTracking();
-              // Con la detección automática activa, se sigue vigilando tras la carga.
-              if (set?.autoTrip) await startWatch();
-              await scheduleIdleReminder(set?.idleDays ?? 14);
-            } catch {
-              /* la carga ya quedó registrada */
-            }
-            refresh();
-          },
-        },
-      ],
-    );
+    dlg.confirm({
+      title: "Carga completa",
+      message: "¿Reiniciar el contador de km desde la carga?",
+      confirmLabel: "Sí, reiniciar",
+      onConfirm: async () => {
+        // Cerrar el viaje y reiniciar la carga son lo esencial y van
+        // primero: si fallan, se avisa.
+        try {
+          await endTrip();
+          await markFullCharge();
+        } catch (e) {
+          dlg.alert(
+            "No se pudo reiniciar",
+            e instanceof Error ? e.message : String(e),
+          );
+          return;
+        }
+        // El seguimiento es best-effort.
+        try {
+          await stopTracking();
+          // Con la detección automática activa, se sigue vigilando tras la carga.
+          if (set?.autoTrip) await startWatch();
+          await scheduleIdleReminder(set?.idleDays ?? 14);
+        } catch {
+          /* la carga ya quedó registrada */
+        }
+        refresh();
+      },
+    });
+
+  // Registro manual: crea el viaje ya cerrado (no hay viaje en curso).
+  const onRegister = async (v: TripConditions) => {
+    try {
+      await logManualTrip({
+        km: v.km ?? 0,
+        weightKg: v.weightKg,
+        gear: v.gear,
+      });
+      setRegisterOpen(false);
+      refresh();
+      snackbar.show({ message: "Viaje registrado" });
+    } catch (e) {
+      dlg.alert(
+        "No se pudo registrar el viaje",
+        e instanceof Error ? e.message : String(e),
+      );
+    }
+  };
 
   return (
     <ScrollView
@@ -186,18 +215,48 @@ export default function Home() {
         </Card>
       ) : null}
 
+      {/* Contraste con el odómetro real de la moto (si se registró). */}
+      {odoBase != null && set?.odometerAt ? (
+        <Card>
+          <Muted>Odómetro del vehículo</Muted>
+          <View style={h.metrics}>
+            <View style={h.metricItem}>
+              <StatTile
+                size="sm"
+                label="Registrado"
+                value={`${odoBase.toFixed(0)} km`}
+              />
+            </View>
+            <View style={h.metricItem}>
+              <StatTile
+                size="sm"
+                label="App desde entonces"
+                value={`${(odoSince.data ?? 0).toFixed(1)} km`}
+              />
+            </View>
+          </View>
+          <Muted>
+            Debería marcar ≈ {(odoBase + (odoSince.data ?? 0)).toFixed(0)} km.
+            Compáralo con el contador de la moto para verificar los cálculos.
+          </Muted>
+        </Card>
+      ) : null}
+
       {/* Aviso de la vigilancia: no inicia el viaje, solo invita a hacerlo. */}
       {motionDetected ? (
         <Card>
           <Muted>
-            Se detectó movimiento hace un momento. Pulsa «Iniciar viaje» para
-            empezar a registrar el recorrido.
+            Se detectó movimiento hace un momento. Pulsa «
+            {manual ? "Registrar viaje" : "Iniciar viaje"}» para empezar a
+            registrar el recorrido.
           </Muted>
         </Card>
       ) : null}
 
       {/* Jerarquía de acciones: 1 primaria + 3 secundarias apiladas. */}
-      {trip ? (
+      {manual ? (
+        <Btn label="Registrar viaje" onPress={() => setRegisterOpen(true)} />
+      ) : trip ? (
         <Btn label="Ver viaje en curso" onPress={() => router.push("/trip")} />
       ) : (
         <Btn label="Iniciar viaje" onPress={onStart} />
@@ -214,6 +273,21 @@ export default function Home() {
         kind="soft"
         size="sm"
         onPress={() => router.push("/maintenance")}
+      />
+
+      {/* Registro de viaje en modo manual. */}
+      <TripConditionsModal
+        visible={registerOpen}
+        title="Registrar viaje"
+        confirmLabel="Guardar viaje"
+        showKm
+        requireKm
+        weightPresets={set?.weightPresets ?? []}
+        gears={set?.gears ?? []}
+        initialWeightIdx={set?.selectedWeight ?? 0}
+        initialGearIdx={set?.selectedGear ?? 0}
+        onCancel={() => setRegisterOpen(false)}
+        onConfirm={onRegister}
       />
     </ScrollView>
   );

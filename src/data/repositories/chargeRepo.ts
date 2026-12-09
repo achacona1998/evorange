@@ -48,6 +48,36 @@ export async function startTrip() {
   }
   await db.insert(trips).values({ chargeId: c!.id, startedAt: Date.now() });
 }
+/**
+ * Registra un viaje en modo manual: se inserta ya cerrado (misma marca de inicio
+ * y fin) y suma sus km a la carga abierta. Evita el "viaje en curso" pegado.
+ */
+export async function logManualTrip(input: {
+  km: number;
+  weightKg: number | null;
+  gear: string | null;
+}) {
+  const now = Date.now();
+  let c = await getOpenCharge();
+  if (!c) {
+    await markFullCharge();
+    c = await getOpenCharge();
+  }
+  if (!c) return;
+  await db.insert(trips).values({
+    chargeId: c.id,
+    startedAt: now,
+    endedAt: now,
+    distanceKm: input.km,
+    weightKg: input.weightKg,
+    gear: input.gear,
+  });
+  await db
+    .update(charges)
+    .set({ kmTotal: c.kmTotal + input.km })
+    .where(eq(charges.id, c.id));
+}
+
 /** Cierra el viaje activo, guardando opcionalmente sus condiciones. */
 export async function endTrip(
   patch?: Partial<{
