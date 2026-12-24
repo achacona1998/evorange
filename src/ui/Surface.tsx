@@ -28,7 +28,7 @@ export function Surface({
         s.wrap,
         {
           backgroundColor: tone === "alt" ? colors.surfaceAlt : colors.surface,
-          boxShadow: neu.out as any,
+          ...neu.out,
         },
         accent ? { borderLeftColor: accent, borderLeftWidth: 3 } : null,
         style,

@@ -239,7 +239,7 @@ const st = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    boxShadow: neu.outSm as any,
+    ...neu.outSm,
   },
   chartTitle: {
     color: colors.muted,
@@ -275,7 +275,7 @@ const st = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: 10,
     borderRadius: 12,
-    boxShadow: neu.outSm as any,
+    ...neu.outSm,
     alignItems: "center",
     gap: 2,
   },

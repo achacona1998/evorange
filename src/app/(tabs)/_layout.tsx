@@ -57,7 +57,7 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
                 s.tabItem,
                 {
                   backgroundColor: isFocused ? "rgba(0,0,0,0.15)" : "transparent",
-                  boxShadow: isFocused ? (neu.inSm as any) : undefined,
+                  ...(isFocused ? neu.inSm : {}),
                 },
               ]}>
               <View style={s.iconWrap}>
@@ -153,7 +153,7 @@ const s = StyleSheet.create({
     padding: 6,
     borderWidth: 1,
     borderColor: colors.surfaceBorder,
-    boxShadow: neu.out,
+    ...neu.out,
     justifyContent: "space-around",
     alignItems: "center",
   },

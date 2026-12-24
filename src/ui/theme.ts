@@ -48,70 +48,34 @@ export const type = {
   caption: 13, // etiquetas de sección
 };
 
-// Neumorfismo optimizado para Cyber-Neon (React Native Native boxShadow)
+// Neumorfismo simplificado para máxima compatibilidad (React Native shadow props)
 export const neu = {
-  // Relieve hacia fuera (elemento "elevado").
-  out: [
-    {
-      offsetX: 6,
-      offsetY: 6,
-      blurRadius: 14,
-      color: "rgba(0,0,0,0.6)",
-    },
-    {
-      offsetX: -4,
-      offsetY: -4,
-      blurRadius: 10,
-      color: "rgba(255,255,255,0.05)",
-    },
-  ],
-  outSm: [
-    {
-      offsetX: 3,
-      offsetY: 3,
-      blurRadius: 7,
-      color: "rgba(0,0,0,0.55)",
-    },
-    {
-      offsetX: -2,
-      offsetY: -2,
-      blurRadius: 5,
-      color: "rgba(255,255,255,0.04)",
-    },
-  ],
-  // Relieve hacia dentro (elemento "pulsado").
-  in: [
-    {
-      offsetX: 4,
-      offsetY: 4,
-      blurRadius: 9,
-      color: "rgba(0,0,0,0.65)",
-      inset: true,
-    },
-    {
-      offsetX: -3,
-      offsetY: -3,
-      blurRadius: 8,
-      color: "rgba(255,255,255,0.08)",
-      inset: true,
-    },
-  ],
-  inSm: [
-    {
-      offsetX: 2,
-      offsetY: 2,
-      blurRadius: 5,
-      color: "rgba(0,0,0,0.6)",
-      inset: true,
-    },
-    {
-      offsetX: -2,
-      offsetY: -2,
-      blurRadius: 4,
-      color: "rgba(255,255,255,0.07)",
-      inset: true,
-    },
-  ],
+  // Relieve hacia fuera (elevado)
+  out: {
+    shadowColor: "#000",
+    shadowOffset: { width: 4, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 10,
+    elevation: 8,
+  },
+  outSm: {
+    shadowColor: "#000",
+    shadowOffset: { width: 2, height: 2 },
+    shadowOpacity: 0.4,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  // Relieve hacia dentro (pulsado) - Simulado con opacidad y color
+  in: {
+    backgroundColor: "rgba(0,0,0,0.2)",
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.3)",
+  },
+  inSm: {
+    backgroundColor: "rgba(0,0,0,0.15)",
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.2)",
+  },
 };
 
 // Vidrio de botones (glass simulado): tinte por rol + borde/glow. El rol solo

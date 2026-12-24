@@ -71,7 +71,7 @@ const h = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.surfaceBorder,
-    boxShadow: neu.outSm as any,
+    ...neu.outSm,
     overflow: "hidden",
   },
   gridRow: { flexDirection: "row" },

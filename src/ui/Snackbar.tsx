@@ -6,9 +6,8 @@ import React, {
   useState,
 } from "react";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, glass, neu, radius, space } from "./theme";
+import { colors, neu, radius, space } from "./theme";
 
 type Snack = { message: string; actionLabel?: string; onAction?: () => void };
 type Ctx = { show: (s: Snack) => void };
@@ -70,22 +69,9 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
               accessibilityLabel={snack.actionLabel}
               style={({ pressed }) => [
                 s.action,
-                { boxShadow: pressed ? neu.inSm : neu.outSm },
+                { ...(pressed ? neu.inSm : neu.outSm) },
               ]}>
-              {({ pressed }) => (
-                <LinearGradient
-                  colors={[glass.neutral.tintFrom, glass.neutral.tintTo]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={s.actionInner}>
-                  {/* Línea de luz superior del vidrio. */}
-                  <View pointerEvents="none" style={s.actionHighlight} />
-                  <Text style={s.actionText}>{snack.actionLabel}</Text>
-                  {pressed ? (
-                    <View pointerEvents="none" style={s.actionInset} />
-                  ) : null}
-                </LinearGradient>
-              )}
+              <Text style={s.actionText}>{snack.actionLabel}</Text>
             </Pressable>
           )}
         </Animated.View>
@@ -113,32 +99,11 @@ const s = StyleSheet.create({
   action: {
     borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: glass.neutral.border,
-    overflow: "hidden",
-    boxShadow: neu.outSm,
-  },
-  actionInner: {
+    borderColor: colors.surfaceBorder,
+    backgroundColor: colors.surface,
     paddingHorizontal: space.sm,
     paddingVertical: 6,
-    borderRadius: radius.sm,
-    alignItems: "center",
-  },
-  actionHighlight: {
-    position: "absolute",
-    top: 1,
-    left: space.xs,
-    right: space.xs,
-    height: 1,
-    backgroundColor: colors.glassHighlight,
-  },
-  actionInset: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: radius.sm,
-    boxShadow: neu.inSm,
+    ...neu.outSm,
   },
   actionText: { color: colors.accent2, fontWeight: "700", fontSize: 14 },
 });

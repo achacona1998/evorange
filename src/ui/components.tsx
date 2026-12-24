@@ -106,7 +106,7 @@ export const Btn = ({
         s.btnWrap,
         {
           backgroundColor: colors.surface,
-          boxShadow: pressed ? (neu.in as any) : (neu.out as any),
+          ...(pressed ? neu.in : neu.out),
         },
         pressed && s.pressed,
       ]}>
@@ -182,7 +182,7 @@ export const Chip = ({
       {
         backgroundColor: colors.surface,
         borderColor: active ? colors.accent : "transparent",
-        boxShadow: active || pressed ? (neu.inSm as any) : (neu.outSm as any),
+        ...(active || pressed ? neu.inSm : neu.outSm),
       },
     ]}>
     <View style={s.chipInner}>
@@ -230,7 +230,7 @@ export const IconButton = ({
     accessibilityLabel={label}
     style={({ pressed }) => [
       s.iconBtn,
-      { boxShadow: pressed ? (neu.inSm as any) : (neu.outSm as any) },
+      { ...(pressed ? neu.inSm : neu.outSm) },
     ]}>
     <SymbolView
       name={{ ios, android, web: android }}
@@ -326,8 +326,8 @@ export const s = StyleSheet.create({
     alignItems: "center",
   },
   btnSm: { paddingVertical: 11, paddingHorizontal: space.sm },
-  neuOut: { boxShadow: neu.out },
-  neuIn: { boxShadow: neu.in },
+  neuOut: { ...neu.out },
+  neuIn: { ...neu.in },
   btnText: { color: colors.text, fontSize: type.label, fontWeight: "700" },
   btnTextSm: { fontSize: type.small },
   tile: {
@@ -347,7 +347,7 @@ export const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.surfaceBorder,
     backgroundColor: colors.surface,
-    boxShadow: neu.outSm,
+    ...neu.outSm,
   },
   iconBtnInner: {
     width: "100%",
@@ -385,7 +385,7 @@ export const s = StyleSheet.create({
   inputWrap: {
     backgroundColor: colors.bg,
     borderRadius: radius.md,
-    boxShadow: neu.inSm as any,
+    ...neu.inSm,
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.2)",
   },
@@ -404,7 +404,7 @@ export const s = StyleSheet.create({
   switchNeu: {
     backgroundColor: colors.bg,
     borderRadius: 20,
-    boxShadow: neu.inSm as any,
+    ...neu.inSm,
     padding: 2,
   },
   chip: {

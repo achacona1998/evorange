@@ -138,7 +138,7 @@ export default function MapScreen() {
           onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
           style={({ pressed }: PressableStateCallbackType) => [
             s.actionBtn,
-            { boxShadow: pressed ? (neu.inSm as any) : (neu.out as any) },
+            { ...(pressed ? neu.inSm : neu.out) },
           ]}>
           <SymbolView
             name={{ ios: "location.fill", android: "my_location" }}
@@ -165,7 +165,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: radius.md,
-    boxShadow: neu.out,
+    ...neu.out,
     borderWidth: 1,
     borderColor: colors.surfaceBorder,
     alignItems: "center",

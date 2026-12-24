@@ -494,14 +494,11 @@ export default function Settings() {
           backgroundColor: colors.surfaceAlt,
           paddingHorizontal: space.md,
           paddingVertical: space.md,
-          boxShadow: [
-            {
-              offsetX: 0,
-              offsetY: -4,
-              blurRadius: 10,
-              color: "rgba(0,0,0,0.3)",
-            },
-          ],
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.3,
+          shadowRadius: 10,
+          elevation: 10,
         }}>
         <Btn label="Guardar Ajustes" onPress={save} />
       </View>
