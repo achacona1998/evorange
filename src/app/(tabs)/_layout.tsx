@@ -34,8 +34,13 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
           // Si href es null, no renderizamos el botón en el dock.
           if (options.href === null) return null;
 
-          const label = options.title !== undefined ? options.title : route.name;
           const isFocused = state.index === index;
+          const label =
+            options.tabBarLabel !== undefined
+              ? options.tabBarLabel
+              : options.title !== undefined
+              ? options.title
+              : route.name;
 
           const onPress = () => {
             const event = navigation.emit({
@@ -45,7 +50,7 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
             });
 
             if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
+              navigation.navigate(route.name, route.params);
             }
           };
 
@@ -61,10 +66,15 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
                 },
               ]}>
               <View style={s.iconWrap}>
-                {options.tabBarIcon({
-                  color: isFocused ? colors.accent : colors.muted,
-                  size: 24,
-                })}
+                {typeof options.tabBarIcon === "function" ? (
+                  options.tabBarIcon({
+                    focused: isFocused,
+                    color: isFocused ? colors.accent : colors.muted,
+                    size: 24,
+                  })
+                ) : (
+                  <View style={{ width: 24, height: 24 }} />
+                )}
               </View>
               <Text
                 style={[
