@@ -11,23 +11,23 @@ module.exports = ({ config }) => {
       package: "com.achadev.evorange",
     },
     plugins: [
-      ...(config.plugins || []).map(plugin => {
-        if (Array.isArray(plugin) && plugin[0] === 'expo-build-properties') {
-          return [
-            'expo-build-properties',
-            {
-              ...plugin[1],
-              android: {
-                ...plugin[1].android,
-                // Si es diagnóstico, desactivamos minificación para confirmar si R8 es la causa
-                minifyEnabled: !isDiagnostic,
-                shrinkResources: !isDiagnostic,
-              }
-            }
-          ];
+      [
+        'expo-build-properties',
+        {
+          android: {
+            buildArchs: ["armeabi-v7a", "arm64-v8a"],
+            kotlinVersion: "1.9.24",
+            // Reglas de ProGuard para proteger WorkManager y Room
+            extraProguardRules: "-keep class androidx.work.impl.WorkDatabase_Impl { *; }\n-keep class androidx.work.impl.WorkDatabase { *; }\n-keep class androidx.work.** { *; }\n-keep class androidx.room.** { *; }\n-keep class androidx.sqlite.** { *; }\n-keep public class * extends androidx.room.RoomDatabase\n-keep public class * extends androidx.work.Worker\n-keep public class * extends androidx.work.ListenableWorker\n-keep class * extends androidx.room.Entity\n-keep class * extends androidx.room.Dao",
+            // Propiedades de compilación basadas en el perfil
+            enableMinifyInReleaseBuilds: !isDiagnostic,
+            enableShrinkResourcesInReleaseBuilds: !isDiagnostic,
+          }
         }
-        return plugin;
-      })
+      ],
+      ...(config.plugins || []).filter(p => 
+        !(Array.isArray(p) && p[0] === 'expo-build-properties')
+      )
     ]
   };
 };
