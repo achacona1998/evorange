@@ -2,7 +2,7 @@ import React from "react";
 import { Tabs } from "expo-router";
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
 import { View, Text, Pressable, StyleSheet, type ColorValue } from "react-native";
-import { colors, neu, radius, space } from "@/ui/theme";
+import { colors, neu, space } from "@/ui/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const TabIcon = ({

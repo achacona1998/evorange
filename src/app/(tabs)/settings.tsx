@@ -1,9 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
   ScrollView,
-  Text,
-  TextInput,
-  Switch,
   View,
   KeyboardAvoidingView,
   Linking,

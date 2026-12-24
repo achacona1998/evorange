@@ -3,13 +3,12 @@ import {
   Modal,
   View,
   Text,
-  TextInput,
   ScrollView,
   KeyboardAvoidingView,
   StyleSheet,
 } from "react-native";
-import { Btn, Chip, Label, Muted, NeuInput, s } from "./components";
-import { colors, radius, space } from "./theme";
+import { Btn, Chip, Label, NeuInput, s } from "./components";
+import { colors, space } from "./theme";
 import type { Gear, WeightPreset } from "@/data/repositories/settingsRepo";
 import { weightPresetLabel } from "@/data/repositories/settingsRepo";
 import { Surface } from "./Surface";

@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
-import { colors, glass, neu, radius, space, type, veil } from "./theme";
+import { colors, glass, neu, radius, space, type } from "./theme";
 import { GlassSurface } from "./GlassSurface";
 import { Surface } from "./Surface";
 

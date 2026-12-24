@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
-import { View, ScrollView, StyleSheet } from "react-native";
+import React, { useState } from "react";
+import { View, ScrollView, StyleSheet, Text } from "react-native";
 import { router } from "expo-router";
-import { Btn, Card, Chip, Muted, StatTile, s } from "@/ui/components";
+import { Btn, Chip } from "@/ui/components";
 import {
   TripConditionsModal,
   type TripConditions,
@@ -15,7 +15,6 @@ import {
   useActiveTrip,
   useRefresh,
   useSettings,
-  useBattery,
   useKmSince,
 } from "@/state/queries";
 import {
@@ -34,13 +33,11 @@ import {
   stopTracking,
 } from "@/platform/tracking/service";
 import { scheduleIdleReminder } from "@/platform/notifications";
-import { timeAgo } from "@/ui/format";
 
 export default function Home() {
   const r = useRange();
   const { data: trip } = useActiveTrip();
   const { data: set } = useSettings();
-  const bat = useBattery();
   const refresh = useRefresh();
   const snackbar = useSnackbar();
   const dlg = useDialog();
@@ -49,20 +46,6 @@ export default function Home() {
   // Odómetro real del vehículo y km sumados por la app desde que se registró.
   const odoBase = set && set.odometerKm > 0 ? set.odometerKm : null;
   const odoSince = useKmSince(set?.odometerAt ?? null);
-
-  // Reloj para evaluar la vigencia del aviso de movimiento sin romper la
-  // pureza del render (mismo patrón que la pantalla de viaje).
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(id);
-  }, []);
-
-  // Aviso de movimiento detectado por la vigilancia (sin viaje en curso).
-  const motionDetected =
-    !trip &&
-    set?.motionPromptAt != null &&
-    now - set.motionPromptAt < 30 * 60_000;
 
   const onStart = async () => {
     try {

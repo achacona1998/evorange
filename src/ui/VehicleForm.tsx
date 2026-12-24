@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Text, View } from "react-native";
-import { Btn, Card, IconButton, Label, Muted, NeuInput, s } from "./components";
+import { View } from "react-native";
+import { Btn, Card, IconButton, Label, Muted, NeuInput } from "./components";
 import { colors, space } from "./theme";
 import type { Gear } from "@/data/repositories/settingsRepo";
 

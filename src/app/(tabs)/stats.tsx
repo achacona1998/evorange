@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { View, Text, ScrollView, StyleSheet } from "react-native";
-import { Card, Chip, EmptyState, Muted, StatTile, s } from "@/ui/components";
+import { Chip, Muted, StatTile, s } from "@/ui/components";
 import { Skeleton } from "@/ui/Skeleton";
 import { colors, space, neu, radius } from "@/ui/theme";
-import { useCalibrations, useCharges, useTrips } from "@/state/queries";
+import { useCharges, useTrips } from "@/state/queries";
 import { parseBands } from "@/domain/speedBands";
 import { LinearGradient } from "expo-linear-gradient";
 import { Surface } from "@/ui/Surface";
@@ -38,7 +38,6 @@ const bandLabel = (k: string): string => {
 
 export default function Stats() {
   const { data: charges = [], isLoading } = useCharges();
-  const { data: calibrations = [] } = useCalibrations();
   const { data: trips = [] } = useTrips();
   const [period, setPeriod] = useState<Period>("all");
 
@@ -59,26 +58,10 @@ export default function Stats() {
     ? closed.reduce((a, c) => a + c.kmTotal, 0) / closed.length
     : 0;
 
-  const speeds = doneTrips
-    .filter((t) => t.distanceKm > 0)
-    .map((t) => t.distanceKm / ((t.endedAt! - t.startedAt) / 3_600_000))
-    .filter((v) => Number.isFinite(v) && v > 0 && v < 200);
-  const avgSpeed = speeds.length
-    ? speeds.reduce((a, v) => a + v, 0) / speeds.length
-    : 0;
-
   // Resumen de actividad del período.
   const totalKm = doneTrips.reduce((a, t) => a + t.distanceKm, 0);
   const totalMs = doneTrips.reduce((a, t) => a + (t.endedAt! - t.startedAt), 0);
   const longest = doneTrips.reduce((a, t) => Math.max(a, t.distanceKm), 0);
-
-  const trend = calibrations
-    .filter((c) => inPeriod(c.at))
-    .slice(0, 10)
-    .reverse();
-  const tMin = trend.length ? Math.min(...trend.map((c) => c.rangeResult)) : 0;
-  const tMax = trend.length ? Math.max(...trend.map((c) => c.rangeResult)) : 0;
-  const tSpan = Math.max(0.1, tMax - tMin);
 
   // Rendimiento por marcha: km y velocidad media de cada marcha.
   const gearAcc = new Map<string, { km: number; ms: number }>();
@@ -108,7 +91,6 @@ export default function Stats() {
   const bands = Object.keys(bandAcc)
     .sort((a, b) => Number(a) - Number(b))
     .map((k) => ({ key: k, km: bandAcc[k] }));
-  const bandMax = Math.max(1, ...bands.map((b) => b.km));
 
   if (isLoading) {
     return (

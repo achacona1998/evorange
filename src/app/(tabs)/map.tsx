@@ -1,7 +1,7 @@
 import React from "react";
 import { View, StyleSheet, Text } from "react-native";
 import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
-import { colors, neu, radius, space, type } from "@/ui/theme";
+import { colors, neu, radius, space } from "@/ui/theme";
 import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
