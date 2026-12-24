@@ -10,6 +10,16 @@
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
+    "diagnostic": {
+      "extends": "preview",
+      "env": {
+        "APP_VARIANT": "diagnostic"
+      },
+      "android": {
+        "gradleCommand": ":app:assembleRelease",
+        "buildType": "apk"
+      }
+    },
     "production": {}
   }
 }
