@@ -6,6 +6,9 @@ import {
   Text,
   View,
   StyleSheet,
+  TextInput,
+  type TextInputProps,
+  Switch,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
@@ -18,15 +21,60 @@ import { Surface } from "./Surface";
 export const Card = ({
   children,
   blur,
+  style,
 }: {
   children: React.ReactNode;
   blur?: boolean;
+  style?: any;
 }) =>
   blur ? (
     <GlassSurface blur>{children}</GlassSurface>
   ) : (
-    <Surface>{children}</Surface>
+    <Surface style={style}>{children}</Surface>
   );
+
+/** Etiqueta de formulario con estilo consistente. */
+export const Label = ({
+  children,
+  dim,
+}: {
+  children: React.ReactNode;
+  dim?: boolean;
+}) => <Text style={[s.text, s.label, dim && { opacity: 0.5 }]}>{children}</Text>;
+
+/** Input neumórfico encastrado (inset). */
+export const NeuInput = (props: TextInputProps) => (
+  <View style={[s.inputWrap, props.editable === false && { opacity: 0.5 }]}>
+    <TextInput
+      placeholderTextColor={colors.muted}
+      {...props}
+      style={[s.input, props.style]}
+    />
+  </View>
+);
+
+/** Fila con interruptor neumórfico. */
+export const SwitchRow = ({
+  label,
+  value,
+  onValueChange,
+}: {
+  label: string;
+  value: boolean;
+  onValueChange: (v: boolean) => void;
+}) => (
+  <View style={s.switchRow}>
+    <Text style={s.text}>{label}</Text>
+    <View style={s.switchNeu}>
+      <Switch
+        value={value}
+        onValueChange={onValueChange}
+        trackColor={{ false: colors.bg, true: colors.accent + "40" }}
+        thumbColor={value ? colors.accent : colors.muted}
+      />
+    </View>
+  </View>
+);
 
 export const Btn = ({
   label,
@@ -40,41 +88,42 @@ export const Btn = ({
   size?: "md" | "sm";
 }) => {
   const small = size === "sm";
-  // El rol solo define el color del vidrio; el resto es idéntico en todos.
-  const role =
-    kind === "danger"
-      ? glass.danger
-      : kind === "primary"
-        ? glass.primary
-        : glass.neutral;
-  const textColor = kind === "ghost" || kind === "soft" ? colors.text : "#fff";
+  const isPrimary = kind === "primary";
+  const isDanger = kind === "danger";
+  const isGhost = kind === "ghost";
+  const isSoft = kind === "soft";
+
+  const textColor = isPrimary
+    ? colors.accent
+    : isDanger
+      ? colors.crit
+      : colors.text;
+
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      android_ripple={{ color: "rgba(255,255,255,0.10)" }}
       style={({ pressed }) => [
         s.btnWrap,
-        { borderColor: role.border, boxShadow: pressed ? neu.outSm : neu.out },
+        {
+          backgroundColor: colors.surface,
+          boxShadow: pressed ? neu.in : neu.out,
+        },
         pressed && s.pressed,
       ]}>
       {({ pressed }) => (
-        <LinearGradient
-          colors={[role.tintFrom, role.tintTo]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={[s.btn, small && s.btnSm]}>
-          {/* Velo interior: asegura el contraste del texto sobre el vidrio. */}
-          <View pointerEvents="none" style={s.btnVeil} />
-          {/* Línea de luz superior del vidrio. */}
-          <View pointerEvents="none" style={s.btnHighlight} />
-          <Text style={[s.btnText, small && s.btnTextSm, { color: textColor }]}>
+        <View style={[s.btn, small && s.btnSm]}>
+          <Text
+            style={[
+              s.btnText,
+              small && s.btnTextSm,
+              { color: textColor },
+              (isGhost || isSoft) && { fontWeight: "500", color: colors.muted },
+            ]}>
             {label}
           </Text>
-          {/* Al pulsar, el botón se hunde (neumorfismo). */}
-          {pressed ? <View pointerEvents="none" style={s.btnInset} /> : null}
-        </LinearGradient>
+        </View>
       )}
     </Pressable>
   );
@@ -95,7 +144,7 @@ export const StatTile = ({
   size?: "md" | "sm";
   icon?: { ios: SFSymbol; android: AndroidSymbol };
 }) => (
-  <Surface>
+  <View style={s.tile}>
     <View style={s.tileLabelRow}>
       {icon ? (
         <SymbolView
@@ -106,8 +155,8 @@ export const StatTile = ({
       ) : null}
       <Text style={s.muted}>{label}</Text>
     </View>
-    <Text style={size === "sm" ? s.bigSm : s.big}>{value}</Text>
-  </Surface>
+    <Text style={[size === "sm" ? s.bigSm : s.big, s.lcdText]}>{value}</Text>
+  </View>
 );
 
 export const Chip = ({
@@ -121,35 +170,19 @@ export const Chip = ({
 }) => (
   <Pressable
     onPress={onPress}
-    android_ripple={{ color: "rgba(255,255,255,0.10)" }}
     style={({ pressed }) => [
       s.chip,
       {
-        borderColor: active ? colors.accent2 : glass.neutral.border,
-        // Activo o pulsado: hundido; en reposo: elevado (neumorfismo).
+        backgroundColor: colors.surface,
+        borderColor: active ? colors.accent : "transparent",
         boxShadow: active || pressed ? neu.inSm : neu.outSm,
       },
     ]}>
-    {({ pressed }) => (
-      <LinearGradient
-        colors={
-          active
-            ? [glass.primary.tintFrom, glass.primary.tintTo]
-            : [glass.neutral.tintFrom, glass.neutral.tintTo]
-        }
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={s.chipInner}>
-        {/* Línea de luz superior del vidrio. */}
-        <View pointerEvents="none" style={s.chipHighlight} />
-        <Text style={[s.chipText, active && { color: colors.accent2 }]}>
-          {label}
-        </Text>
-        {pressed && !active ? (
-          <View pointerEvents="none" style={s.chipInset} />
-        ) : null}
-      </LinearGradient>
-    )}
+    <View style={s.chipInner}>
+      <Text style={[s.chipText, active && { color: colors.accent }]}>
+        {label}
+      </Text>
+    </View>
   </Pressable>
 );
 
@@ -276,14 +309,11 @@ export const Collapsible = ({
 
 export const s = StyleSheet.create({
   screen: { flex: 1, padding: space.md, gap: space.sm },
-  // Botón de vidrio: el relieve va en el contenedor; el vidrio se recorta a las
-  // esquinas. El borde/boxShadow se pasan por rol desde el componente.
+  // Botón neumórfico sólido.
   btnWrap: {
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.glassBorder,
-    overflow: "hidden",
-    boxShadow: neu.out,
+    borderColor: colors.surfaceBorder,
   },
   btn: {
     paddingVertical: 18,
@@ -292,38 +322,18 @@ export const s = StyleSheet.create({
     alignItems: "center",
   },
   btnSm: { paddingVertical: 11, paddingHorizontal: space.sm },
-  // Línea de luz superior del vidrio.
-  btnHighlight: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 1,
-    backgroundColor: colors.glassHighlight,
-  },
-  // Velo interior: capa oscura translúcida que da contraste al texto.
-  btnVeil: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: veil,
-  },
-  // Al pulsar, el botón se "hunde": sombra interior sobre el vidrio.
-  btnInset: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: radius.md,
-    boxShadow: neu.in,
-  },
   neuOut: { boxShadow: neu.out },
   neuIn: { boxShadow: neu.in },
-  btnText: { color: "#fff", fontSize: type.label, fontWeight: "700" },
+  btnText: { color: colors.text, fontSize: type.label, fontWeight: "700" },
   btnTextSm: { fontSize: type.small },
+  tile: {
+    padding: space.md,
+    gap: 4,
+  },
+  lcdText: {
+    fontFamily: "System", // TODO: Usar fuente LCD real si está disponible
+    color: colors.accent,
+  },
   iconBtn: {
     width: 40,
     height: 40,
@@ -332,7 +342,7 @@ export const s = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: colors.surfaceBorder,
-    overflow: "hidden",
+    backgroundColor: colors.surface,
     boxShadow: neu.outSm,
   },
   iconBtnInner: {
@@ -341,31 +351,6 @@ export const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 999,
-  },
-  iconHighlight: {
-    position: "absolute",
-    top: 1,
-    left: 8,
-    right: 8,
-    height: 1,
-    backgroundColor: colors.glassHighlight,
-  },
-  iconVeil: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: veil,
-  },
-  iconInset: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: 999,
-    boxShadow: neu.inSm,
   },
   rowBetween: {
     flexDirection: "row",
@@ -387,35 +372,46 @@ export const s = StyleSheet.create({
   big: { color: colors.text, fontSize: type.big, fontWeight: "800" },
   bigSm: { color: colors.text, fontSize: type.title, fontWeight: "800" },
   text: { color: colors.text, fontSize: type.body },
+  label: {
+    fontSize: type.small,
+    color: colors.muted,
+    fontWeight: "600",
+    marginBottom: -4,
+  },
+  inputWrap: {
+    backgroundColor: colors.bg,
+    borderRadius: radius.md,
+    boxShadow: neu.inSm,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.2)",
+  },
+  input: {
+    color: colors.text,
+    fontSize: type.body,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+  },
+  switchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: space.xs,
+  },
+  switchNeu: {
+    backgroundColor: colors.bg,
+    borderRadius: 20,
+    boxShadow: neu.inSm,
+    padding: 2,
+  },
   chip: {
     borderWidth: 1,
-    borderColor: glass.neutral.border,
     borderRadius: 999,
-    overflow: "hidden",
-    boxShadow: neu.outSm,
   },
   chipInner: {
     paddingHorizontal: space.md,
     paddingVertical: space.xs,
     borderRadius: 999,
     alignItems: "center",
-  },
-  chipHighlight: {
-    position: "absolute",
-    top: 1,
-    left: space.md,
-    right: space.md,
-    height: 1,
-    backgroundColor: colors.glassHighlight,
-  },
-  chipInset: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: 999,
-    boxShadow: neu.inSm,
   },
   chipText: { color: colors.text, fontWeight: "600" },
   // Cabecera y cuerpo del bloque plegable.
@@ -434,7 +430,7 @@ export const s = StyleSheet.create({
   },
   // Pulsación: el botón se hunde (relieve reducido + escala leve).
   pressed: {
-    opacity: 0.96,
-    transform: [{ scale: 0.98 }],
+    opacity: 0.98,
+    transform: [{ scale: 0.99 }],
   },
 });

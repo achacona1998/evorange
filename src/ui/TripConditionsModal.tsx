@@ -8,10 +8,11 @@ import {
   KeyboardAvoidingView,
   StyleSheet,
 } from "react-native";
-import { Btn, Chip, Muted, s } from "./components";
+import { Btn, Chip, Label, Muted, NeuInput, s } from "./components";
 import { colors, radius, space } from "./theme";
 import type { Gear, WeightPreset } from "@/data/repositories/settingsRepo";
 import { weightPresetLabel } from "@/data/repositories/settingsRepo";
+import { Surface } from "./Surface";
 
 /** Condiciones de un viaje introducidas por el usuario. */
 export type TripConditions = {
@@ -107,12 +108,12 @@ function TripConditionsForm({
         contentContainerStyle={h.modalScrollContent}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
-        <View style={h.card}>
+        <Surface style={h.modalCard}>
           <Text style={s.colTitle}>{title}</Text>
           {showKm ? (
             <>
-              <Muted>Km recorridos (km)</Muted>
-              <TextInput
+              <Label>Km recorridos (km)</Label>
+              <NeuInput
                 value={km}
                 onChangeText={(t) => {
                   setKm(t);
@@ -121,13 +122,11 @@ function TripConditionsForm({
                 keyboardType="numeric"
                 autoFocus
                 placeholder="0"
-                placeholderTextColor={colors.muted}
-                style={h.input}
               />
               {error ? <Text style={h.error}>{error}</Text> : null}
             </>
           ) : null}
-          <Muted>Peso (kg)</Muted>
+          <Label>Peso (kg)</Label>
           <View style={h.chips}>
             {weightPresets.map((w, i) => (
               <Chip
@@ -141,15 +140,13 @@ function TripConditionsForm({
               />
             ))}
           </View>
-          <TextInput
+          <NeuInput
             value={weightKg}
             onChangeText={setWeightKg}
             keyboardType="numeric"
             placeholder="kg"
-            placeholderTextColor={colors.muted}
-            style={h.input}
           />
-          <Muted>Marcha</Muted>
+          <Label>Marcha</Label>
           <View style={h.chips}>
             {gears.map((g, i) => (
               <Chip
@@ -160,9 +157,11 @@ function TripConditionsForm({
               />
             ))}
           </View>
-          <Btn label={confirmLabel} kind="danger" onPress={confirm} />
-          <Btn label="Cancelar" kind="ghost" onPress={onCancel} />
-        </View>
+          <View style={{ marginTop: space.sm, gap: space.sm }}>
+            <Btn label={confirmLabel} kind="primary" onPress={confirm} />
+            <Btn label="Cancelar" kind="ghost" onPress={onCancel} />
+          </View>
+        </Surface>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -180,22 +179,9 @@ const h = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  card: {
+  modalCard: {
     width: "100%",
     maxWidth: 380,
-    backgroundColor: colors.surface,
-    borderColor: colors.glassBorder,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    padding: space.md,
-    gap: space.sm,
-  },
-  input: {
-    color: colors.text,
-    fontSize: 18,
-    borderBottomWidth: 1,
-    borderColor: colors.glassBorder,
-    paddingVertical: space.xs,
   },
   error: { color: colors.crit, fontSize: 14 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

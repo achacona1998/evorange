@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Text, TextInput, View } from "react-native";
-import { Btn, Card, IconButton, Muted, s } from "./components";
+import { Text, View } from "react-native";
+import { Btn, Card, IconButton, Label, Muted, NeuInput, s } from "./components";
 import { colors, space } from "./theme";
 import type { Gear } from "@/data/repositories/settingsRepo";
 
@@ -29,13 +29,6 @@ const toStr = (v: VehicleFormValue): Strings => ({
 const num = (s: string) => {
   const v = Number(s.replace(",", "."));
   return isFinite(v) && v >= 0 ? v : 0;
-};
-
-const input = {
-  color: colors.text,
-  fontSize: 18,
-  borderBottomWidth: 1,
-  borderColor: colors.glassBorder,
 };
 
 /** Formulario reutilizable de la ficha del vehículo (onboarding/Ajustes/prueba). */
@@ -89,55 +82,49 @@ export function VehicleForm({
   return (
     <>
       <Card>
-        <Text style={s.text}>Peso del conductor (kg)</Text>
-        <TextInput
+        <Label>Peso del conductor (kg)</Label>
+        <NeuInput
           value={f.riderKg}
           onChangeText={set("riderKg")}
           keyboardType="numeric"
-          style={input}
         />
-        <Text style={s.text}>Peso por pasajero (kg)</Text>
-        <TextInput
+        <Label>Peso por pasajero (kg)</Label>
+        <NeuInput
           value={f.paxKg}
           onChangeText={set("paxKg")}
           keyboardType="numeric"
-          style={input}
         />
       </Card>
       <Card>
-        <Text style={s.text}>Batería: voltaje (V)</Text>
-        <TextInput
+        <Label>Batería: voltaje (V)</Label>
+        <NeuInput
           value={f.batteryVoltage}
           onChangeText={set("batteryVoltage")}
           keyboardType="numeric"
-          style={input}
         />
-        <Text style={s.text}>Batería: capacidad (Ah)</Text>
-        <TextInput
+        <Label>Batería: capacidad (Ah)</Label>
+        <NeuInput
           value={f.batteryAh}
           onChangeText={set("batteryAh")}
           keyboardType="numeric"
-          style={input}
         />
       </Card>
       <Card>
-        <Text style={s.text}>Motor: potencia (W)</Text>
-        <TextInput
+        <Label>Motor: potencia (W)</Label>
+        <NeuInput
           value={f.motorW}
           onChangeText={set("motorW")}
           keyboardType="numeric"
-          style={input}
         />
-        <Text style={s.text}>Velocidad máxima (km/h)</Text>
-        <TextInput
+        <Label>Velocidad máxima (km/h)</Label>
+        <NeuInput
           value={f.topSpeedKmh}
           onChangeText={set("topSpeedKmh")}
           keyboardType="numeric"
-          style={input}
         />
       </Card>
       <Card>
-        <Text style={s.text}>Marchas</Text>
+        <Label>Marchas</Label>
         <Muted>Nombre y velocidad típica de cada marcha.</Muted>
         {gears.map((g, i) => (
           <View
@@ -146,21 +133,20 @@ export function VehicleForm({
               flexDirection: "row",
               alignItems: "center",
               gap: space.sm,
+              marginTop: space.xs,
             }}>
-            <TextInput
+            <NeuInput
               value={g.name}
               onChangeText={(t) => setGear(i, { name: t })}
-              style={[input, { flex: 1 }]}
+              style={{ flex: 1.5 }}
               placeholder="Marcha"
-              placeholderTextColor={colors.muted}
             />
-            <TextInput
+            <NeuInput
               value={String(g.speedKmh)}
               onChangeText={(t) => setGear(i, { speedKmh: num(t) })}
               keyboardType="numeric"
-              style={[input, { flex: 1 }]}
+              style={{ flex: 1 }}
               placeholder="km/h"
-              placeholderTextColor={colors.muted}
             />
             {gears.length > 1 ? (
               <IconButton
@@ -174,7 +160,9 @@ export function VehicleForm({
             ) : null}
           </View>
         ))}
-        <Btn label="Agregar marcha" kind="ghost" size="sm" onPress={addGear} />
+        <View style={{ marginTop: space.sm }}>
+          <Btn label="Agregar marcha" kind="soft" size="sm" onPress={addGear} />
+        </View>
       </Card>
     </>
   );

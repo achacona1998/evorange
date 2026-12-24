@@ -1,6 +1,6 @@
 import React from "react";
 import { View, StyleSheet, type ViewStyle } from "react-native";
-import { colors, radius, space } from "./theme";
+import { colors, radius, space, neu } from "./theme";
 
 type Props = {
   children: React.ReactNode;
@@ -13,7 +13,7 @@ type Props = {
   flush?: boolean;
 };
 
-// Superficie sólida: sustituye al cristal en tarjetas y filas para ganar
+// Superficie sólida neumórfica: sustituye al cristal para ganar
 // contraste y legibilidad sobre el gradiente oscuro.
 export function Surface({
   children,
@@ -28,6 +28,7 @@ export function Surface({
         s.wrap,
         {
           backgroundColor: tone === "alt" ? colors.surfaceAlt : colors.surface,
+          boxShadow: neu.out,
         },
         accent ? { borderLeftColor: accent, borderLeftWidth: 3 } : null,
         style,
@@ -43,7 +44,6 @@ const s = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.surfaceBorder,
-    overflow: "hidden",
   },
   content: { padding: space.md, gap: space.sm },
   flush: { gap: 0 },

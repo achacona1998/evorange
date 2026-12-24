@@ -1,19 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { Animated, Easing, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
-import { colors, levelColor, type } from "./theme";
+import { colors, levelColor, type, neu } from "./theme";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-// Anillo radial del héroe: representa la autonomía restante y se colorea según
-// el nivel (verde → ámbar → rojo). `left` son los km restantes y `usable` la
-// autonomía utilizable con la reserva ya descontada.
+// Anillo radial neumórfico: representa la autonomía restante con estética de consola.
 export function RangeGauge({
   left,
   usable,
-  size = 210,
-  stroke = 16,
-  label = "km restantes",
+  size = 220,
+  stroke = 14,
+  label = "KM RESTANTES",
 }: {
   left: number | null;
   usable: number | null;
@@ -21,7 +19,7 @@ export function RangeGauge({
   stroke?: number;
   label?: string;
 }) {
-  const r = (size - stroke) / 2;
+  const r = (size - stroke - 30) / 2; // un poco más pequeño para dejar margen al relieve
   const c = 2 * Math.PI * r;
   const hasData = left != null;
   const remaining =
@@ -30,55 +28,21 @@ export function RangeGauge({
       : 0;
   const color = levelColor(1 - remaining);
 
-  // Progreso animado del arco (0 → 1). Arranca en 0 para que se llene al abrir.
   const [anim] = useState(() => new Animated.Value(0));
   const [display, setDisplay] = useState(0);
-  const [pulse] = useState(() => new Animated.Value(0.4));
 
-  // El arco y el número se animan hacia el nuevo valor al cargar/actualizar.
   useEffect(() => {
     const sub = anim.addListener(({ value }) => {
       setDisplay(value * (usable ?? 0));
     });
     Animated.timing(anim, {
       toValue: remaining,
-      duration: 800,
-      easing: Easing.out(Easing.cubic),
+      duration: 1200,
+      easing: Easing.out(Easing.bezier(0.22, 1, 0.36, 1)),
       useNativeDriver: false,
     }).start();
     return () => anim.removeListener(sub);
   }, [remaining, usable, anim]);
-
-  // Halo de aviso: pulso suave cuando la autonomía entra en zona ámbar/roja.
-  const warn = hasData && remaining <= 0.3;
-  useEffect(() => {
-    if (!warn) {
-      Animated.timing(pulse, {
-        toValue: 0,
-        duration: 300,
-        useNativeDriver: true,
-      }).start();
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, {
-          toValue: 1,
-          duration: 1100,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulse, {
-          toValue: 0.45,
-          duration: 1100,
-          easing: Easing.inOut(Easing.quad),
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [warn, pulse]);
 
   const dashoffset = anim.interpolate({
     inputRange: [0, 1],
@@ -95,33 +59,51 @@ export function RangeGauge({
           ? `${(left as number).toFixed(1)} km restantes`
           : "Sin datos de autonomía"
       }>
-      {/* Halo que "respira" cuando la autonomía va justa. */}
-      <Animated.View
-        pointerEvents="none"
-        style={{
-          position: "absolute",
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          opacity: pulse,
-          boxShadow: `0px 0px 42px 8px ${color}`,
-        }}
+      {/* El Anillo Neumórfico Exterior */}
+      <View
+        style={[
+          s.gaugeBase,
+          {
+            width: size - 20,
+            height: size - 20,
+            borderRadius: (size - 20) / 2,
+            boxShadow: neu.out,
+          },
+        ]}
       />
+
+      {/* SVG para el arco de luz neón */}
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        {/* Track oscuro */}
         <Circle
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={colors.track}
+          stroke="rgba(0,0,0,0.3)"
           strokeWidth={stroke}
           fill="none"
         />
+        {/* Arco de luz (Glow) */}
         <AnimatedCircle
           cx={size / 2}
           cy={size / 2}
           r={r}
           stroke={hasData ? color : "transparent"}
-          strokeWidth={stroke}
+          strokeWidth={stroke + 2}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={dashoffset}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          opacity={0.3}
+        />
+        {/* Arco principal (Luz fuerte) */}
+        <AnimatedCircle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={hasData ? color : "transparent"}
+          strokeWidth={stroke - 4}
           fill="none"
           strokeLinecap="round"
           strokeDasharray={c}
@@ -129,21 +111,38 @@ export function RangeGauge({
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </Svg>
-      <Text style={s.value}>
-        {hasData ? display.toFixed(1) : "--"}
-      </Text>
-      <Text style={s.label}>{label}</Text>
+
+      <View style={s.centerInfo}>
+        <Text style={s.value}>{hasData ? display.toFixed(1) : "--"}</Text>
+        <Text style={s.label}>{label}</Text>
+      </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
   wrap: { alignItems: "center", justifyContent: "center" },
+  gaugeBase: {
+    position: "absolute",
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.02)",
+  },
+  centerInfo: { alignItems: "center" },
   value: {
-    color: colors.text,
+    color: colors.accent,
     fontSize: type.hero,
     fontWeight: "800",
-    lineHeight: type.hero + 4,
+    fontFamily: "System", // TODO: Usar fuente LCD real si está disponible
+    textShadowColor: "rgba(0, 242, 255, 0.4)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 10,
   },
-  label: { color: colors.muted, fontSize: type.small, marginTop: 2 },
+  label: {
+    color: colors.muted,
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 2,
+    marginTop: -4,
+  },
 });

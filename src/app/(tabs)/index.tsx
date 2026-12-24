@@ -132,164 +132,122 @@ export default function Home() {
   return (
     <ScrollView
       style={s.screen}
-      contentContainerStyle={{ gap: space.sm, paddingBottom: 40 }}>
-      {/* Héroe: la autonomía restante, el dato más importante. */}
-      <Card blur>
-        <Muted>Autonomía restante</Muted>
-        <View style={h.hero}>
-          <RangeGauge left={r ? r.left : null} usable={r ? r.usable : null} />
-          {set ? (
-            <Muted>
-              Útil: {r ? r.usable.toFixed(1) : "--"} km de{" "}
-              {r ? r.total.toFixed(0) : set.rangeKm} km · reserva{" "}
-              {Math.round(set.reserve * 100)} %
-            </Muted>
-          ) : null}
-        </View>
-        <Muted>Marcha</Muted>
-        <View style={h.chips}>
-          {(set?.gears ?? []).map((g, i) => (
-            <Chip
-              key={g.name}
-              label={g.name}
-              active={set?.selectedGear === i}
-              onPress={async () => {
-                await saveSetting("selectedGear", i);
-                refresh();
-              }}
-            />
-          ))}
-        </View>
-        <Muted>Peso</Muted>
-        <View style={h.chips}>
-          {(set?.weightPresets ?? []).map((w, i) => (
-            <Chip
-              key={w.label}
-              label={weightPresetLabel(w)}
-              active={set?.selectedWeight === i}
-              onPress={async () => {
-                await saveSetting("selectedWeight", i);
-                refresh();
-              }}
-            />
-          ))}
-        </View>
-        <Muted>Es una estimación. Mantén un margen de seguridad.</Muted>
-      </Card>
+      contentContainerStyle={{ gap: space.md, paddingBottom: 60 }}>
+      {/* Héroe: El Velocímetro/Rango Neumórfico */}
+      <View style={h.heroSection}>
+        <RangeGauge left={r ? r.left : null} usable={r ? r.usable : null} />
+        
+        {/* Odómetro sutil debajo de la rueda */}
+        {odoBase != null && (
+          <View style={h.odoWrap}>
+            <Text style={h.odoLabel}>ODÓMETRO TOTAL</Text>
+            <View style={h.odoValue}>
+              <Text style={h.odoText}>
+                {(odoBase + (odoSince.data ?? 0)).toFixed(0).padStart(6, "0")}
+              </Text>
+              <Text style={h.odoUnit}>KM</Text>
+            </View>
+          </View>
+        )}
+      </View>
 
-      {/* Franja de métricas: los dos números de apoyo. */}
-      <View style={h.metrics}>
-        <View style={h.metricItem}>
-          <StatTile
-            size="sm"
-            label="Recorridos"
-            icon={{ ios: "road.lanes", android: "route" }}
-            value={r ? `${r.km.toFixed(1)} km` : "--"}
-          />
+      {/* Grid de Telemetría integrado (sin cards) */}
+      <View style={h.telemetryGrid}>
+        <View style={h.gridRow}>
+          <View style={h.gridItem}>
+            <Text style={h.gridLabel}>TIEMPO ACTIVO</Text>
+            <Text style={h.gridValue}>{trip ? "00:00:00" : "00:00:00"}</Text>
+          </View>
+          <View style={[h.gridItem, h.borderLeft]}>
+            <Text style={h.gridLabel}>DISTANCIA</Text>
+            <Text style={h.gridValue}>
+              {r ? r.km.toFixed(1) : "0.0"} <Text style={h.gridUnit}>KM</Text>
+            </Text>
+          </View>
         </View>
-        <View style={h.metricItem}>
-          {bat.enabled && bat.last ? (
-            <StatTile
-              size="sm"
-              label="Batería (BMS)"
-              icon={{ ios: "battery.100", android: "battery_full" }}
-              value={`${bat.last.soc}%`}
-            />
-          ) : (
-            <StatTile
-              size="sm"
-              label="Autonomía útil"
-              icon={{ ios: "bolt.fill", android: "bolt" }}
-              value={r ? `${r.usable.toFixed(1)} km` : "--"}
-            />
-          )}
+        <View style={[h.gridRow, h.borderTop]}>
+          <View style={h.gridItem}>
+            <Text style={h.gridLabel}>VEL. PROMEDIO</Text>
+            <Text style={h.gridValue}>
+              0.0 <Text style={h.gridUnit}>KM/H</Text>
+            </Text>
+          </View>
+          <View style={[h.gridItem, h.borderLeft]}>
+            <Text style={h.gridLabel}>VEL. MÁXIMA</Text>
+            <Text style={h.gridValue}>
+              0.0 <Text style={h.gridUnit}>KM/H</Text>
+            </Text>
+          </View>
         </View>
       </View>
 
-      {bat.enabled && bat.last ? (
-        <Card>
-          <View style={h.bmsRow}>
-            <Muted>Voltaje: {(bat.last.voltageMv / 1000).toFixed(1)} V</Muted>
-            <Muted>
-              Temperatura:{" "}
-              {bat.last.tempMaxC != null
-                ? bat.last.tempMaxC.toFixed(0) + " °C"
-                : "—"}
-            </Muted>
-          </View>
-          <Muted>Leída {timeAgo(bat.last.at)}</Muted>
-        </Card>
-      ) : null}
-
-      {/* Contraste con el odómetro real de la moto (si se registró). */}
-      {odoBase != null && set?.odometerAt ? (
-        <Card>
-          <Muted>Odómetro del vehículo</Muted>
-          <View style={h.metrics}>
-            <View style={h.metricItem}>
-              <StatTile
-                size="sm"
-                label="Registrado"
-                icon={{ ios: "gauge.with.needle", android: "speed" }}
-                value={`${odoBase.toFixed(0)} km`}
-              />
-            </View>
-            <View style={h.metricItem}>
-              <StatTile
-                size="sm"
-                label="App desde entonces"
-                icon={{
-                  ios: "chart.line.uptrend.xyaxis",
-                  android: "trending_up",
+      {/* Selectores de Marcha y Peso en bloques neumáticos */}
+      <View style={h.selectors}>
+        <View style={h.selectorBlock}>
+          <Text style={h.selectorLabel}>MARCHA SELECCIONADA</Text>
+          <View style={h.chips}>
+            {(set?.gears ?? []).map((g, i) => (
+              <Chip
+                key={g.name}
+                label={g.name}
+                active={set?.selectedGear === i}
+                onPress={async () => {
+                  await saveSetting("selectedGear", i);
+                  refresh();
                 }}
-                value={`${(odoSince.data ?? 0).toFixed(1)} km`}
               />
-            </View>
+            ))}
           </View>
-          <Muted>
-            Debería marcar ≈ {(odoBase + (odoSince.data ?? 0)).toFixed(0)} km.
-            Compáralo con el contador de la moto para verificar los cálculos.
-          </Muted>
-        </Card>
-      ) : null}
+        </View>
 
-      {/* Aviso de la vigilancia: no inicia el viaje, solo invita a hacerlo. */}
-      {motionDetected ? (
-        <Card>
-          <Muted>
-            Se detectó movimiento hace un momento. Pulsa «
-            {manual ? "Registrar viaje" : "Iniciar viaje"}» para empezar a
-            registrar el recorrido.
-          </Muted>
-        </Card>
-      ) : null}
+        <View style={h.selectorBlock}>
+          <Text style={h.selectorLabel}>PESO / CARGA</Text>
+          <View style={h.chips}>
+            {(set?.weightPresets ?? []).map((w, i) => (
+              <Chip
+                key={w.label}
+                label={weightPresetLabel(w)}
+                active={set?.selectedWeight === i}
+                onPress={async () => {
+                  await saveSetting("selectedWeight", i);
+                  refresh();
+                }}
+              />
+            ))}
+          </View>
+        </View>
+      </View>
 
-      {/* Jerarquía de acciones: 1 primaria + 3 secundarias apiladas. Un viaje
-          abierto manda siempre: si quedara uno huérfano en modo manual, el
-          botón "Ver viaje en curso" permite cerrarlo en vez de dejar los km
-          inalcanzables. */}
-      {trip ? (
-        <Btn label="Ver viaje en curso" onPress={() => router.push("/trip")} />
-      ) : manual ? (
-        <Btn label="Registrar viaje" onPress={() => setRegisterOpen(true)} />
-      ) : (
-        <Btn label="Iniciar viaje" onPress={onStart} />
-      )}
-      <Btn label="Carga completa" kind="soft" size="sm" onPress={onCharge} />
-      <Btn
-        label="Calibrar"
-        kind="soft"
-        size="sm"
-        onPress={() => router.push("/calibrate")}
-      />
-      <Btn
-        label="Mantenimiento"
-        kind="soft"
-        size="sm"
-        onPress={() => router.push("/maintenance")}
-      />
+      {/* Acción Principal */}
+      <View style={h.actionArea}>
+        {trip ? (
+          <Btn label="VER VIAJE ACTIVO" onPress={() => router.push("/trip")} />
+        ) : manual ? (
+          <Btn label="REGISTRAR VIAJE" onPress={() => setRegisterOpen(true)} />
+        ) : (
+          <Btn label="COMIENZO" onPress={onStart} />
+        )}
+      </View>
 
-      {/* Registro de viaje en modo manual. */}
+      {/* Acciones Secundarias */}
+      <View style={h.secondaryActions}>
+        <Btn label="CARGA COMPLETA" kind="soft" size="sm" onPress={onCharge} />
+        <View style={h.rowGap}>
+          <Btn
+            label="CALIBRAR"
+            kind="soft"
+            size="sm"
+            onPress={() => router.push("/calibrate")}
+          />
+          <Btn
+            label="MANTENIMIENTO"
+            kind="soft"
+            size="sm"
+            onPress={() => router.push("/maintenance")}
+          />
+        </View>
+      </View>
+
       <TripConditionsModal
         visible={registerOpen}
         title="Registrar viaje"
@@ -308,14 +266,80 @@ export default function Home() {
 }
 
 const h = StyleSheet.create({
-  hero: { alignItems: "center", paddingVertical: space.sm },
-  metrics: { flexDirection: "row", gap: space.sm },
-  metricItem: { flex: 1 },
-  bmsRow: { flexDirection: "row", flexWrap: "wrap", gap: space.md },
+  heroSection: {
+    alignItems: "center",
+    paddingTop: space.lg,
+    paddingBottom: space.md,
+  },
+  odoWrap: {
+    alignItems: "center",
+    marginTop: space.sm,
+    backgroundColor: "rgba(0,0,0,0.2)",
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.05)",
+  },
+  odoLabel: {
+    color: colors.muted,
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 1,
+  },
+  odoValue: { flexDirection: "row", alignItems: "baseline", gap: 4 },
+  odoText: {
+    color: colors.text,
+    fontSize: 16,
+    fontWeight: "600",
+    letterSpacing: 2,
+    fontFamily: "System",
+  },
+  odoUnit: { color: colors.muted, fontSize: 10, fontWeight: "700" },
+
+  telemetryGrid: {
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.surfaceBorder,
+    boxShadow: neu.outSm,
+    overflow: "hidden",
+  },
+  gridRow: { flexDirection: "row" },
+  gridItem: { flex: 1, padding: space.md, alignItems: "center" },
+  borderLeft: { borderLeftWidth: 1, borderLeftColor: colors.surfaceBorder },
+  borderTop: { borderTopWidth: 1, borderTopColor: colors.surfaceBorder },
+  gridLabel: {
+    color: colors.muted,
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 1,
+    marginBottom: 4,
+  },
+  gridValue: {
+    color: colors.text,
+    fontSize: 22,
+    fontWeight: "800",
+    fontFamily: "System",
+  },
+  gridUnit: { fontSize: 12, color: colors.muted, fontWeight: "600" },
+
+  selectors: { gap: space.md },
+  selectorBlock: { gap: space.sm },
+  selectorLabel: {
+    color: colors.muted,
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 1,
+    marginLeft: 4,
+  },
   chips: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
-    justifyContent: "center",
+    gap: 10,
   },
+
+  actionArea: { marginTop: space.sm },
+  secondaryActions: { gap: space.sm },
+  rowGap: { flexDirection: "row", gap: space.sm },
 });

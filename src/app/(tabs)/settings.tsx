@@ -9,7 +9,17 @@ import {
   Linking,
 } from "react-native";
 import { router } from "expo-router";
-import { Btn, Card, Chip, Collapsible, Muted, s } from "@/ui/components";
+import {
+  Btn,
+  Card,
+  Chip,
+  Collapsible,
+  Label,
+  Muted,
+  NeuInput,
+  SwitchRow,
+  s,
+} from "@/ui/components";
 import { VehicleForm, type VehicleFormValue } from "@/ui/VehicleForm";
 import { colors, space } from "@/ui/theme";
 import { formatDate } from "@/ui/format";
@@ -232,20 +242,13 @@ export default function Settings() {
           },
         }),
     });
-  const input = {
-    color: colors.text,
-    fontSize: 18,
-    borderBottomWidth: 1,
-    borderColor: colors.glassBorder,
-  };
   // Reloj para evaluar el silencio de avisos sin llamar a Date.now() en render.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(id);
   }, []);
-  // Campos dependientes del switch de detección automática.
-  const dim = { opacity: 0.5 };
+
   // Aviso de movimiento silenciado temporalmente.
   const mutedUntil = set?.motionMutedUntil ?? null;
   const muted = mutedUntil != null && now < mutedUntil;
@@ -265,39 +268,33 @@ export default function Settings() {
         }}>
         <Collapsible title="Autonomía y reserva">
           <Card>
-            <Text style={s.text}>Autonomía inicial (km)</Text>
-            <TextInput
+            <Label>Autonomía inicial (km)</Label>
+            <NeuInput
               value={range}
               onChangeText={setRange}
               keyboardType="numeric"
-              style={input}
             />
-            <Text style={s.text}>Reserva de seguridad (%)</Text>
-            <TextInput
+            <Label>Reserva de seguridad (%)</Label>
+            <NeuInput
               value={reserve}
               onChangeText={setReserve}
               keyboardType="numeric"
-              style={input}
             />
             <Muted>
               Margen que no cuentas para no quedarte sin batería. La autonomía
               útil es la autonomía × (1 − reserva).
             </Muted>
-            <Text style={s.text}>Barras de la batería (tablero)</Text>
-            <TextInput
+            <Label>Barras de la batería (tablero)</Label>
+            <NeuInput
               value={batBars}
               onChangeText={setBatBars}
               keyboardType="numeric"
-              style={input}
             />
-            <Text style={s.text}>
-              Aviso de inactividad (días, 0 = desactivado)
-            </Text>
-            <TextInput
+            <Label>Aviso de inactividad (días, 0 = desactivado)</Label>
+            <NeuInput
               value={idle}
               onChangeText={setIdle}
               keyboardType="numeric"
-              style={input}
             />
             <Muted>
               Empieza con un valor conservador y deja que la calibración lo
@@ -307,50 +304,37 @@ export default function Settings() {
         </Collapsible>
         <Collapsible title="Detección automática">
           <Card>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}>
-              <Text style={s.text}>Detección automática de viaje</Text>
-              <Switch value={autoTrip} onValueChange={setAutoTrip} />
-            </View>
+            <SwitchRow
+              label="Detección automática de viaje"
+              value={autoTrip}
+              onValueChange={setAutoTrip}
+            />
             <Muted>
               Detecta movimiento y te avisa con una notificación para que
               decidas iniciar el viaje (nunca lo inicia solo). Cierra el viaje
               tras la inactividad. Consume más batería porque exige ubicación
               siempre activa.
             </Muted>
-            <Text style={[s.text, !autoTrip && dim]}>
-              Velocidad para avisar (km/h)
-            </Text>
-            <TextInput
+            <Label dim={!autoTrip}>Velocidad para avisar (km/h)</Label>
+            <NeuInput
               value={autoSpeed}
               onChangeText={setAutoSpeed}
               keyboardType="numeric"
               editable={autoTrip}
-              style={[input, !autoTrip && dim]}
             />
-            <Text style={[s.text, !autoTrip && dim]}>
-              Distancia para avisar (m)
-            </Text>
-            <TextInput
+            <Label dim={!autoTrip}>Distancia para avisar (m)</Label>
+            <NeuInput
               value={autoDist}
               onChangeText={setAutoDist}
               keyboardType="numeric"
               editable={autoTrip}
-              style={[input, !autoTrip && dim]}
             />
-            <Text style={[s.text, !autoTrip && dim]}>
-              Minutos en reposo para cerrar
-            </Text>
-            <TextInput
+            <Label dim={!autoTrip}>Minutos en reposo para cerrar</Label>
+            <NeuInput
               value={autoStop}
               onChangeText={setAutoStop}
               keyboardType="numeric"
               editable={autoTrip}
-              style={[input, !autoTrip && dim]}
             />
             <Muted>
               Activa la detección para editar estos valores. Se guardan con el
@@ -431,14 +415,12 @@ export default function Settings() {
         </Collapsible>
         <Collapsible title="Odómetro del vehículo">
           <Card>
-            <Text style={s.text}>Kilómetros totales de la moto (km)</Text>
-            <TextInput
+            <Label>Kilómetros totales de la moto (km)</Label>
+            <NeuInput
               value={odo}
               onChangeText={setOdo}
               keyboardType="numeric"
               placeholder="p. ej. 12500"
-              placeholderTextColor={colors.muted}
-              style={input}
             />
             <Muted>
               Es el total que marca el cuentakilómetros de la moto. Déjalo en
@@ -511,13 +493,13 @@ export default function Settings() {
       <View
         style={{
           borderTopWidth: 1,
-          borderTopColor: colors.glassBorder,
-          backgroundColor: colors.bg,
+          borderTopColor: "rgba(255,255,255,0.05)",
+          backgroundColor: colors.surfaceAlt,
           paddingHorizontal: space.md,
-          paddingTop: space.sm,
-          paddingBottom: space.sm,
+          paddingVertical: space.md,
+          boxShadow: "0px -4px 10px rgba(0,0,0,0.3)",
         }}>
-        <Btn label="Guardar" onPress={save} />
+        <Btn label="Guardar Ajustes" onPress={save} />
       </View>
     </KeyboardAvoidingView>
   );

@@ -1,18 +1,20 @@
 import React, { useState } from "react";
-import { View, Text, ScrollView } from "react-native";
+import { View, Text, ScrollView, StyleSheet } from "react-native";
 import { Card, Chip, EmptyState, Muted, StatTile, s } from "@/ui/components";
 import { Skeleton } from "@/ui/Skeleton";
-import { colors, space } from "@/ui/theme";
+import { colors, space, neu, radius } from "@/ui/theme";
 import { useCalibrations, useCharges, useTrips } from "@/state/queries";
 import { parseBands } from "@/domain/speedBands";
+import { LinearGradient } from "expo-linear-gradient";
+import { Surface } from "@/ui/Surface";
 
 /** Ventana temporal del análisis. */
 type Period = "7d" | "30d" | "all";
 
 const PERIODS: { key: Period; label: string }[] = [
-  { key: "7d", label: "7 días" },
-  { key: "30d", label: "30 días" },
-  { key: "all", label: "Todo" },
+  { key: "7d", label: "7 DÍAS" },
+  { key: "30d", label: "30 DÍAS" },
+  { key: "all", label: "TODO" },
 ];
 
 /** Corte temporal (ms) del período; `null` = sin corte (todo el histórico). */
@@ -31,7 +33,7 @@ const fmtDur = (ms: number): string => {
 /** Etiqueta de banda de velocidad: "30–40 km/h" o "50+ km/h". */
 const bandLabel = (k: string): string => {
   const n = Number(k);
-  return n >= 50 ? "50+ km/h" : n + "–" + (n + 10) + " km/h";
+  return n >= 50 ? "50+" : n + "–" + (n + 10);
 };
 
 export default function Stats() {
@@ -123,195 +125,173 @@ export default function Stats() {
   return (
     <ScrollView
       style={s.screen}
-      contentContainerStyle={{ gap: space.sm, paddingBottom: 40 }}>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {PERIODS.map((p) => (
-          <Chip
-            key={p.key}
-            label={p.label}
-            active={period === p.key}
-            onPress={() => setPeriod(p.key)}
-          />
-        ))}
+      contentContainerStyle={{ gap: space.md, paddingBottom: 100 }}>
+      <View style={st.periodHeader}>
+        <View style={st.chips}>
+          {PERIODS.map((p) => (
+            <Chip
+              key={p.key}
+              label={p.label}
+              active={period === p.key}
+              onPress={() => setPeriod(p.key)}
+            />
+          ))}
+        </View>
       </View>
 
-      <StatTile
-        label={
-          "Km recorridos (" +
-          doneTrips.length +
-          " viaje" +
-          (doneTrips.length === 1 ? "" : "s") +
-          ")"
-        }
-        icon={{ ios: "road.lanes", android: "straight" }}
-        value={totalKm.toFixed(1) + " km"}
-      />
-      <StatTile
-        label="Tiempo sobre la moto"
-        icon={{ ios: "clock.fill", android: "schedule" }}
-        value={doneTrips.length ? fmtDur(totalMs) : "—"}
-      />
-      <StatTile
-        label="Viaje más largo"
-        icon={{ ios: "flag.checkered", android: "sports_score" }}
-        value={doneTrips.length ? longest.toFixed(1) + " km" : "—"}
-      />
-      <StatTile
-        label={"Velocidad media (" + speeds.length + " viajes)"}
-        icon={{ ios: "speedometer", android: "speed" }}
-        value={speeds.length ? avgSpeed.toFixed(1) + " km/h" : "—"}
-      />
+      {/* Récords Neumórficos */}
+      <View style={st.recordGrid}>
+        <View style={st.recordItem}>
+          <StatTile
+            label="KM TOTALES"
+            icon={{ ios: "road.lanes", android: "straight" }}
+            value={totalKm.toFixed(1)}
+          />
+        </View>
+        <View style={st.recordItem}>
+          <StatTile
+            label="TOP SPEED"
+            icon={{ ios: "gauge.with.needle.fill", android: "speed" }}
+            value={peak.toFixed(0)}
+          />
+        </View>
+      </View>
 
-      <Card>
-        <Muted>Km por carga</Muted>
+      <View style={st.recordGrid}>
+        <View style={st.recordItem}>
+          <StatTile
+            label="TIEMPO TOTAL"
+            icon={{ ios: "clock.fill", android: "schedule" }}
+            value={doneTrips.length ? fmtDur(totalMs).split(" ")[0] : "—"}
+          />
+        </View>
+        <View style={st.recordItem}>
+          <StatTile
+            label="MAX RANGO"
+            icon={{ ios: "bolt.fill", android: "bolt" }}
+            value={longest.toFixed(1)}
+          />
+        </View>
+      </View>
+
+      {/* Gráficos con Estilo Consola */}
+      <Surface>
+        <Text style={st.chartTitle}>HISTORIAL DE CARGAS (KM)</Text>
         {closed.length ? (
-          <>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "flex-end",
-                height: 140,
-                gap: 6,
-              }}>
+          <View style={st.chartContainer}>
+            <View style={st.barChart}>
               {closed.map((c) => (
-                <View
-                  key={c.id}
-                  style={{
-                    flex: 1,
-                    height: (c.kmTotal / max) * 130 + 4,
-                    backgroundColor: colors.accent,
-                    borderRadius: 4,
-                  }}
-                />
+                <View key={c.id} style={st.barWrap}>
+                  <LinearGradient
+                    colors={[colors.accent, "transparent"]}
+                    style={[st.bar, { height: (c.kmTotal / max) * 100 + "%" }]}
+                  />
+                </View>
               ))}
             </View>
             <Muted>
-              Cada barra es una carga, de la más antigua (izq.) a la más
-              reciente (der.). Promedio: {avg.toFixed(1)} km · Máximo:{" "}
-              {max.toFixed(1)} km.
+              Promedio: {avg.toFixed(1)} km · Máximo: {max.toFixed(1)} km
             </Muted>
-          </>
+          </View>
         ) : (
           <Muted>Aún no hay cargas cerradas en este período.</Muted>
         )}
-      </Card>
+      </Surface>
 
-      {trend.length ? (
-        <Card>
-          <Muted>Tendencia de autonomía estimada</Muted>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "flex-end",
-              height: 120,
-              gap: 8,
-            }}>
-            {trend.map((c) => (
-              <View
-                key={c.id}
-                style={{
-                  flex: 1,
-                  height: ((c.rangeResult - tMin) / tSpan) * 100 + 6,
-                  backgroundColor: colors.accent2,
-                  borderRadius: 4,
-                }}
-              />
-            ))}
-          </View>
-          <Muted>
-            Cada barra es una calibración (más antigua → más reciente).{" "}
-            {tMin.toFixed(1)} – {tMax.toFixed(1)} km ({trend.length} muestras)
-          </Muted>
-        </Card>
-      ) : (
-        <EmptyState text="Aún no hay calibraciones registradas." />
-      )}
-
-      {gears.length ? (
-        <Card>
-          <Muted>Rendimiento por marcha</Muted>
-          <View style={{ gap: space.sm }}>
+      <Surface>
+        <Text style={st.chartTitle}>EFICIENCIA POR MARCHA</Text>
+        {gears.length ? (
+          <View style={{ gap: space.md }}>
             {gears.map((g) => (
-              <View key={g.gear} style={{ gap: 4 }}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    justifyContent: "space-between",
-                  }}>
-                  <Text style={s.text}>{g.gear}</Text>
-                  <Muted>
-                    {g.km.toFixed(1)} km · {g.speed.toFixed(1)} km/h
-                  </Muted>
+              <View key={g.gear} style={{ gap: 6 }}>
+                <View style={s.rowBetween}>
+                  <Text style={st.gearLabel}>{g.gear.toUpperCase()}</Text>
+                  <Text style={st.gearValue}>
+                    {g.km.toFixed(1)} KM · {g.speed.toFixed(0)} KM/H
+                  </Text>
                 </View>
-                <View
-                  style={{
-                    height: 8,
-                    borderRadius: 4,
-                    backgroundColor: colors.track,
-                    overflow: "hidden",
-                  }}>
-                  <View
-                    style={{
-                      width: `${(g.km / gearMax) * 100}%`,
-                      height: 8,
-                      backgroundColor: colors.accent,
-                    }}
+                <View style={st.progressTrack}>
+                  <LinearGradient
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    colors={[colors.accent2, colors.accent]}
+                    style={[st.progressBar, { width: `${(g.km / gearMax) * 100}%` }]}
                   />
                 </View>
               </View>
             ))}
           </View>
-          <Muted>
-            Km y velocidad media según la marcha con la que registraste cada
-            viaje (los viajes sin marcha se agrupan como «Sin dato»).
-          </Muted>
-        </Card>
-      ) : null}
+        ) : (
+          <Muted>Sin datos de marcha suficientes.</Muted>
+        )}
+      </Surface>
 
-      <StatTile
-        label="Velocidad máxima alcanzada"
-        icon={{ ios: "gauge.with.dots.needle.67percent", android: "speed" }}
-        value={peak > 0 ? peak.toFixed(0) + " km/h" : "—"}
-      />
-
-      {bands.length ? (
-        <Card>
-          <Muted>Distribución por bandas de velocidad</Muted>
-          <View style={{ gap: space.sm }}>
+      <Surface>
+        <Text style={st.chartTitle}>BANDAS DE VELOCIDAD (KM)</Text>
+        {bands.length ? (
+          <View style={st.bandGrid}>
             {bands.map((b) => (
-              <View key={b.key} style={{ gap: 4 }}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    justifyContent: "space-between",
-                  }}>
-                  <Text style={s.text}>{bandLabel(b.key)}</Text>
-                  <Muted>{b.km.toFixed(1)} km</Muted>
-                </View>
-                <View
-                  style={{
-                    height: 8,
-                    borderRadius: 4,
-                    backgroundColor: colors.track,
-                    overflow: "hidden",
-                  }}>
-                  <View
-                    style={{
-                      width: `${(b.km / bandMax) * 100}%`,
-                      height: 8,
-                      backgroundColor: colors.accent2,
-                    }}
-                  />
+              <View key={b.key} style={st.bandItem}>
+                <View style={st.bandNeumorph}>
+                  <Text style={st.bandValue}>{b.km.toFixed(1)}</Text>
+                  <Text style={st.bandKey}>{bandLabel(b.key)}</Text>
                 </View>
               </View>
             ))}
           </View>
-          <Muted>
-            Km acumulados en cada franja de velocidad mientras el GPS estaba
-            activo.
-          </Muted>
-        </Card>
-      ) : null}
+        ) : (
+          <Muted>Sin datos de GPS registrados.</Muted>
+        )}
+      </Surface>
     </ScrollView>
   );
 }
+
+const st = StyleSheet.create({
+  periodHeader: {
+    paddingVertical: space.sm,
+  },
+  chips: { flexDirection: "row", gap: 8 },
+  recordGrid: { flexDirection: "row", gap: space.md },
+  recordItem: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.md, boxShadow: neu.outSm },
+  chartTitle: {
+    color: colors.muted,
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1.5,
+    marginBottom: space.md,
+  },
+  chartContainer: { gap: space.sm },
+  barChart: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    height: 120,
+    gap: 4,
+    backgroundColor: "rgba(0,0,0,0.2)",
+    padding: 8,
+    borderRadius: 8,
+  },
+  barWrap: { flex: 1, height: "100%", justifyContent: "flex-end" },
+  bar: { width: "100%", borderRadius: 2 },
+  gearLabel: { color: colors.text, fontSize: 12, fontWeight: "700" },
+  gearValue: { color: colors.accent, fontSize: 11, fontWeight: "800" },
+  progressTrack: {
+    height: 6,
+    backgroundColor: "rgba(0,0,0,0.3)",
+    borderRadius: 3,
+    overflow: "hidden",
+  },
+  progressBar: { height: "100%", borderRadius: 3 },
+  bandGrid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  bandItem: { width: "30%" },
+  bandNeumorph: {
+    backgroundColor: colors.surface,
+    padding: 10,
+    borderRadius: 12,
+    boxShadow: neu.outSm,
+    alignItems: "center",
+    gap: 2,
+  },
+  bandValue: { color: colors.accent2, fontSize: 16, fontWeight: "800" },
+  bandKey: { color: colors.muted, fontSize: 9, fontWeight: "700" },
+});
