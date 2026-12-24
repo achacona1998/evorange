@@ -235,7 +235,12 @@ const st = StyleSheet.create({
   },
   chips: { flexDirection: "row", gap: 8 },
   recordGrid: { flexDirection: "row", gap: space.md },
-  recordItem: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.md, boxShadow: neu.outSm },
+  recordItem: {
+    flex: 1,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    boxShadow: neu.outSm as any,
+  },
   chartTitle: {
     color: colors.muted,
     fontSize: 11,
@@ -270,7 +275,7 @@ const st = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: 10,
     borderRadius: 12,
-    boxShadow: neu.outSm,
+    boxShadow: neu.outSm as any,
     alignItems: "center",
     gap: 2,
   },

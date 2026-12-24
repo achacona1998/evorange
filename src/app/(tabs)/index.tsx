@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { View, ScrollView, StyleSheet, Text, Animated } from "react-native";
 import { router } from "expo-router";
-import { Btn, Chip } from "@/ui/components";
+import { Btn, Chip, s as globalStyles } from "@/ui/components";
 import {
   TripConditionsModal,
   type TripConditions,
@@ -9,7 +9,7 @@ import {
 import { RangeGauge } from "@/ui/RangeGauge";
 import { useSnackbar } from "@/ui/Snackbar";
 import { useDialog } from "@/ui/Dialog";
-import { space } from "@/ui/theme";
+import { colors, neu, radius, space } from "@/ui/theme";
 import {
   useRange,
   useActiveTrip,
@@ -33,6 +33,85 @@ import {
   stopTracking,
 } from "@/platform/tracking/service";
 import { scheduleIdleReminder } from "@/platform/notifications";
+
+const h = StyleSheet.create({
+  heroSection: {
+    alignItems: "center",
+    paddingTop: space.lg,
+    paddingBottom: space.md,
+  },
+  odoWrap: {
+    alignItems: "center",
+    marginTop: space.sm,
+    backgroundColor: "rgba(0,0,0,0.2)",
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.05)",
+  },
+  odoLabel: {
+    color: colors.muted,
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 1,
+  },
+  odoValue: { flexDirection: "row", alignItems: "baseline", gap: 4 },
+  odoText: {
+    color: colors.text,
+    fontSize: 16,
+    fontWeight: "600",
+    letterSpacing: 2,
+    fontFamily: "System",
+  },
+  odoUnit: { color: colors.muted, fontSize: 10, fontWeight: "700" },
+
+  telemetryGrid: {
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.surfaceBorder,
+    boxShadow: neu.outSm as any,
+    overflow: "hidden",
+  },
+  gridRow: { flexDirection: "row" },
+  gridItem: { flex: 1, padding: space.md, alignItems: "center" },
+  borderLeft: { borderLeftWidth: 1, borderLeftColor: colors.surfaceBorder },
+  borderTop: { borderTopWidth: 1, borderTopColor: colors.surfaceBorder },
+  gridLabel: {
+    color: colors.muted,
+    fontSize: 10,
+    fontWeight: "700",
+    letterSpacing: 1,
+    marginBottom: 4,
+  },
+  gridValue: {
+    color: colors.text,
+    fontSize: 22,
+    fontWeight: "800",
+    fontFamily: "System",
+  },
+  gridUnit: { fontSize: 12, color: colors.muted, fontWeight: "600" },
+
+  selectors: { gap: space.md },
+  selectorBlock: { gap: space.sm },
+  selectorLabel: {
+    color: colors.muted,
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 1,
+    marginLeft: 4,
+  },
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+
+  actionArea: { marginTop: space.sm },
+  secondaryActions: { gap: space.sm },
+  rowGap: { flexDirection: "row", gap: space.sm },
+});
 
 export default function Home() {
   const [bootAnim] = useState(() => new Animated.Value(0));
@@ -123,7 +202,7 @@ export default function Home() {
 
   return (
     <ScrollView
-      style={s.screen}
+      style={globalStyles.screen}
       contentContainerStyle={{ gap: space.md, paddingBottom: 60 }}>
       {/* Héroe: El Velocímetro/Rango Neumórfico */}
       <Animated.View
@@ -326,82 +405,3 @@ export default function Home() {
     </ScrollView>
   );
 }
-
-const h = StyleSheet.create({
-  heroSection: {
-    alignItems: "center",
-    paddingTop: space.lg,
-    paddingBottom: space.md,
-  },
-  odoWrap: {
-    alignItems: "center",
-    marginTop: space.sm,
-    backgroundColor: "rgba(0,0,0,0.2)",
-    paddingHorizontal: 16,
-    paddingVertical: 4,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.05)",
-  },
-  odoLabel: {
-    color: colors.muted,
-    fontSize: 9,
-    fontWeight: "700",
-    letterSpacing: 1,
-  },
-  odoValue: { flexDirection: "row", alignItems: "baseline", gap: 4 },
-  odoText: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: "600",
-    letterSpacing: 2,
-    fontFamily: "System",
-  },
-  odoUnit: { color: colors.muted, fontSize: 10, fontWeight: "700" },
-
-  telemetryGrid: {
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    boxShadow: neu.outSm,
-    overflow: "hidden",
-  },
-  gridRow: { flexDirection: "row" },
-  gridItem: { flex: 1, padding: space.md, alignItems: "center" },
-  borderLeft: { borderLeftWidth: 1, borderLeftColor: colors.surfaceBorder },
-  borderTop: { borderTopWidth: 1, borderTopColor: colors.surfaceBorder },
-  gridLabel: {
-    color: colors.muted,
-    fontSize: 10,
-    fontWeight: "700",
-    letterSpacing: 1,
-    marginBottom: 4,
-  },
-  gridValue: {
-    color: colors.text,
-    fontSize: 22,
-    fontWeight: "800",
-    fontFamily: "System",
-  },
-  gridUnit: { fontSize: 12, color: colors.muted, fontWeight: "600" },
-
-  selectors: { gap: space.md },
-  selectorBlock: { gap: space.sm },
-  selectorLabel: {
-    color: colors.muted,
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 1,
-    marginLeft: 4,
-  },
-  chips: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
-  },
-
-  actionArea: { marginTop: space.sm },
-  secondaryActions: { gap: space.sm },
-  rowGap: { flexDirection: "row", gap: space.sm },
-});

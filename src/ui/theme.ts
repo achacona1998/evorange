@@ -48,14 +48,70 @@ export const type = {
   caption: 13, // etiquetas de sección
 };
 
-// Neumorfismo optimizado para Cyber-Neon
+// Neumorfismo optimizado para Cyber-Neon (React Native Native boxShadow)
 export const neu = {
   // Relieve hacia fuera (elemento "elevado").
-  out: "6px 6px 14px rgba(0,0,0,0.6), -4px -4px 10px rgba(255,255,255,0.05)",
-  outSm: "3px 3px 7px rgba(0,0,0,0.55), -2px -2px 5px rgba(255,255,255,0.04)",
+  out: [
+    {
+      offsetX: 6,
+      offsetY: 6,
+      blurRadius: 14,
+      color: "rgba(0,0,0,0.6)",
+    },
+    {
+      offsetX: -4,
+      offsetY: -4,
+      blurRadius: 10,
+      color: "rgba(255,255,255,0.05)",
+    },
+  ],
+  outSm: [
+    {
+      offsetX: 3,
+      offsetY: 3,
+      blurRadius: 7,
+      color: "rgba(0,0,0,0.55)",
+    },
+    {
+      offsetX: -2,
+      offsetY: -2,
+      blurRadius: 5,
+      color: "rgba(255,255,255,0.04)",
+    },
+  ],
   // Relieve hacia dentro (elemento "pulsado").
-  in: "inset 4px 4px 9px rgba(0,0,0,0.65), inset -3px -3px 8px rgba(255,255,255,0.08)",
-  inSm: "inset 2px 2px 5px rgba(0,0,0,0.6), inset -2px -2px 4px rgba(255,255,255,0.07)",
+  in: [
+    {
+      offsetX: 4,
+      offsetY: 4,
+      blurRadius: 9,
+      color: "rgba(0,0,0,0.65)",
+      inset: true,
+    },
+    {
+      offsetX: -3,
+      offsetY: -3,
+      blurRadius: 8,
+      color: "rgba(255,255,255,0.08)",
+      inset: true,
+    },
+  ],
+  inSm: [
+    {
+      offsetX: 2,
+      offsetY: 2,
+      blurRadius: 5,
+      color: "rgba(0,0,0,0.6)",
+      inset: true,
+    },
+    {
+      offsetX: -2,
+      offsetY: -2,
+      blurRadius: 4,
+      color: "rgba(255,255,255,0.07)",
+      inset: true,
+    },
+  ],
 };
 
 // Vidrio de botones (glass simulado): tinte por rol + borde/glow. El rol solo

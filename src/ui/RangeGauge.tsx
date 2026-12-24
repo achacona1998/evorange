@@ -67,7 +67,7 @@ export function RangeGauge({
             width: size - 20,
             height: size - 20,
             borderRadius: (size - 20) / 2,
-            boxShadow: neu.out,
+            boxShadow: neu.out as any,
           },
         ]}
       />

@@ -1,19 +1,8 @@
 import React, { useState } from "react";
-import {
-  Animated,
-  Easing,
-  Pressable,
-  Text,
-  View,
-  StyleSheet,
-  TextInput,
-  type TextInputProps,
-  Switch,
-} from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
+import { Animated, Easing, Pressable, Text, View, StyleSheet, TextInput, type TextInputProps, Switch } from "react-native";
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
 import * as Haptics from "expo-haptics";
-import { colors, glass, neu, radius, space, type } from "./theme";
+import { colors, neu, radius, space, type } from "./theme";
 import { GlassSurface } from "./GlassSurface";
 import { Surface } from "./Surface";
 
@@ -117,7 +106,7 @@ export const Btn = ({
         s.btnWrap,
         {
           backgroundColor: colors.surface,
-          boxShadow: pressed ? neu.in : neu.out,
+          boxShadow: pressed ? (neu.in as any) : (neu.out as any),
         },
         pressed && s.pressed,
       ]}>
@@ -193,7 +182,7 @@ export const Chip = ({
       {
         backgroundColor: colors.surface,
         borderColor: active ? colors.accent : "transparent",
-        boxShadow: active || pressed ? neu.inSm : neu.outSm,
+        boxShadow: active || pressed ? (neu.inSm as any) : (neu.outSm as any),
       },
     ]}>
     <View style={s.chipInner}>
@@ -241,25 +230,13 @@ export const IconButton = ({
     accessibilityLabel={label}
     style={({ pressed }) => [
       s.iconBtn,
-      { boxShadow: pressed ? neu.inSm : neu.outSm },
+      { boxShadow: pressed ? (neu.inSm as any) : (neu.outSm as any) },
     ]}>
-    {({ pressed }) => (
-      <LinearGradient
-        colors={[glass.neutral.tintFrom, glass.neutral.tintTo]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={s.iconBtnInner}>
-        {/* Línea de luz superior del vidrio. */}
-        <View pointerEvents="none" style={s.iconHighlight} />
-        <View pointerEvents="none" style={s.iconVeil} />
-        <SymbolView
-          name={{ ios, android, web: android }}
-          tintColor={color}
-          size={size}
-        />
-        {pressed ? <View pointerEvents="none" style={s.iconInset} /> : null}
-      </LinearGradient>
-    )}
+    <SymbolView
+      name={{ ios, android, web: android }}
+      tintColor={color}
+      size={size}
+    />
   </Pressable>
 );
 
@@ -408,7 +385,7 @@ export const s = StyleSheet.create({
   inputWrap: {
     backgroundColor: colors.bg,
     borderRadius: radius.md,
-    boxShadow: neu.inSm,
+    boxShadow: neu.inSm as any,
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.2)",
   },
@@ -427,7 +404,7 @@ export const s = StyleSheet.create({
   switchNeu: {
     backgroundColor: colors.bg,
     borderRadius: 20,
-    boxShadow: neu.inSm,
+    boxShadow: neu.inSm as any,
     padding: 2,
   },
   chip: {

@@ -1,6 +1,6 @@
-import React from "react";
-import { View, StyleSheet, Text, Pressable } from "react-native";
-import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
+import * as React from "react";
+import { View, StyleSheet, Text, Pressable, type PressableStateCallbackType } from "react-native";
+import MapView from "react-native-maps";
 import { colors, neu, radius, space } from "@/ui/theme";
 import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -115,7 +115,6 @@ export default function MapScreen() {
   return (
     <View style={s.container}>
       <MapView
-        provider={PROVIDER_GOOGLE}
         style={StyleSheet.absoluteFill}
         customMapStyle={mapStyle}
         initialRegion={{
@@ -137,9 +136,9 @@ export default function MapScreen() {
       <View style={[s.bottomWidgets, { bottom: 100 }]}>
         <Pressable
           onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
-          style={({ pressed }) => [
+          style={({ pressed }: PressableStateCallbackType) => [
             s.actionBtn,
-            { boxShadow: pressed ? neu.inSm : neu.out },
+            { boxShadow: pressed ? (neu.inSm as any) : (neu.out as any) },
           ]}>
           <SymbolView
             name={{ ios: "location.fill", android: "my_location" }}

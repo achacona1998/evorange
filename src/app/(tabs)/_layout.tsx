@@ -31,6 +31,9 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
       <View style={s.dock}>
         {state.routes.map((route: any, index: number) => {
           const { options } = descriptors[route.key];
+          // Si href es null, no renderizamos el botón en el dock.
+          if (options.href === null) return null;
+
           const label = options.title !== undefined ? options.title : route.name;
           const isFocused = state.index === index;
 
@@ -54,7 +57,7 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
                 s.tabItem,
                 {
                   backgroundColor: isFocused ? "rgba(0,0,0,0.15)" : "transparent",
-                  boxShadow: isFocused ? neu.inSm : "none",
+                  boxShadow: isFocused ? (neu.inSm as any) : undefined,
                 },
               ]}>
               <View style={s.iconWrap}>
