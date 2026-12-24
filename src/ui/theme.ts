@@ -53,28 +53,26 @@ export const neu = {
   // Relieve hacia fuera (elevado)
   out: {
     shadowColor: "#000",
-    shadowOffset: { width: 4, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 10,
-    elevation: 8,
+    shadowOffset: { width: 6, height: 6 },
+    shadowOpacity: 0.6,
+    shadowRadius: 14,
+    elevation: 10,
   },
   outSm: {
     shadowColor: "#000",
-    shadowOffset: { width: 2, height: 2 },
-    shadowOpacity: 0.4,
-    shadowRadius: 6,
-    elevation: 4,
+    shadowOffset: { width: 4, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 8,
+    elevation: 6,
   },
   // Relieve hacia dentro (pulsado) - Simulado con opacidad y color
   in: {
-    backgroundColor: "rgba(0,0,0,0.2)",
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.3)",
+    borderWidth: 1.5,
+    borderColor: "rgba(0,0,0,0.5)",
   },
   inSm: {
-    backgroundColor: "rgba(0,0,0,0.15)",
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.2)",
+    borderColor: "rgba(0,0,0,0.3)",
   },
 };
 

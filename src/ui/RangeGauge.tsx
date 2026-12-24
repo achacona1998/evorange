@@ -132,11 +132,11 @@ const s = StyleSheet.create({
   value: {
     color: colors.accent,
     fontSize: type.hero,
-    fontWeight: "800",
-    fontFamily: "System", // TODO: Usar fuente LCD real si está disponible
+    fontWeight: "700",
+    fontFamily: "monospace",
     textShadowColor: "rgba(0, 242, 255, 0.4)",
     textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 10,
+    textShadowRadius: 12,
   },
   label: {
     color: colors.muted,

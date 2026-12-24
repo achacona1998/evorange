@@ -43,34 +43,50 @@ const h = StyleSheet.create({
   odoWrap: {
     alignItems: "center",
     marginTop: space.sm,
-    backgroundColor: "rgba(0,0,0,0.2)",
-    paddingHorizontal: 16,
-    paddingVertical: 4,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.05)",
   },
   odoLabel: {
     color: colors.muted,
     fontSize: 9,
-    fontWeight: "700",
-    letterSpacing: 1,
-  },
-  odoValue: { flexDirection: "row", alignItems: "baseline", gap: 4 },
-  odoText: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: "600",
+    fontWeight: "800",
     letterSpacing: 2,
-    fontFamily: "System",
+    marginBottom: 6,
   },
-  odoUnit: { color: colors.muted, fontSize: 10, fontWeight: "700" },
+  odoValue: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+  },
+  odoDigitBox: {
+    backgroundColor: "#111",
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: 3,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+    minWidth: 18,
+    alignItems: "center",
+  },
+  odoText: {
+    color: colors.accent2, // Verde Neón para odómetro
+    fontSize: 18,
+    fontWeight: "700",
+    fontFamily: "monospace",
+    textShadowColor: "rgba(57, 255, 20, 0.4)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 6,
+  },
+  odoUnit: {
+    color: colors.muted,
+    fontSize: 10,
+    fontWeight: "800",
+    marginLeft: 4,
+  },
 
   telemetryGrid: {
     backgroundColor: colors.surfaceAlt,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
+    borderColor: "rgba(255,255,255,0.05)",
     ...neu.outSm,
     overflow: "hidden",
   },
@@ -82,16 +98,24 @@ const h = StyleSheet.create({
     color: colors.muted,
     fontSize: 10,
     fontWeight: "700",
-    letterSpacing: 1,
-    marginBottom: 4,
+    letterSpacing: 1.5,
+    marginBottom: 6,
   },
   gridValue: {
-    color: colors.text,
-    fontSize: 22,
-    fontWeight: "800",
-    fontFamily: "System",
+    color: colors.accent, // Cian Neón
+    fontSize: 24,
+    fontWeight: "700",
+    fontFamily: "monospace",
+    textShadowColor: "rgba(0, 242, 255, 0.3)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 10,
   },
-  gridUnit: { fontSize: 12, color: colors.muted, fontWeight: "600" },
+  gridUnit: {
+    fontSize: 11,
+    color: colors.muted,
+    fontWeight: "700",
+    marginLeft: 2,
+  },
 
   selectors: { gap: space.md },
   selectorBlock: { gap: space.sm },
@@ -227,9 +251,15 @@ export default function Home() {
           <View style={h.odoWrap}>
             <Text style={h.odoLabel}>ODÓMETRO TOTAL</Text>
             <View style={h.odoValue}>
-              <Text style={h.odoText}>
-                {(odoBase + (odoSince.data ?? 0)).toFixed(0).padStart(6, "0")}
-              </Text>
+              {(odoBase + (odoSince.data ?? 0))
+                .toFixed(0)
+                .padStart(6, "0")
+                .split("")
+                .map((digit, i) => (
+                  <View key={i} style={h.odoDigitBox}>
+                    <Text style={h.odoText}>{digit}</Text>
+                  </View>
+                ))}
               <Text style={h.odoUnit}>KM</Text>
             </View>
           </View>

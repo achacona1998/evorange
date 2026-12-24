@@ -60,10 +60,7 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
               onPress={onPress}
               style={[
                 s.tabItem,
-                {
-                  backgroundColor: isFocused ? "rgba(0,0,0,0.15)" : "transparent",
-                  ...(isFocused ? neu.inSm : {}),
-                },
+                isFocused ? s.tabItemActive : {},
               ]}>
               <View style={s.iconWrap}>
                 {typeof options.tabBarIcon === "function" ? (
@@ -80,6 +77,7 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
                 style={[
                   s.tabLabel,
                   { color: isFocused ? colors.accent : colors.muted },
+                  isFocused && s.tabLabelActive,
                 ]}>
                 {label}
               </Text>
@@ -159,26 +157,36 @@ const s = StyleSheet.create({
   dock: {
     flexDirection: "row",
     backgroundColor: colors.surface,
-    borderRadius: 30,
+    borderRadius: 32,
     padding: 6,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
+    borderColor: "rgba(255,255,255,0.05)",
     ...neu.out,
     justifyContent: "space-around",
     alignItems: "center",
   },
   tabItem: {
     flex: 1,
-    height: 54,
-    borderRadius: 24,
+    height: 58,
+    borderRadius: 26,
     alignItems: "center",
     justifyContent: "center",
     gap: 2,
+    marginHorizontal: 2,
+  },
+  tabItemActive: {
+    backgroundColor: "rgba(0,0,0,0.35)",
+    ...neu.in,
   },
   iconWrap: { height: 26, justifyContent: "center" },
   tabLabel: {
     fontSize: 9,
     fontWeight: "800",
-    letterSpacing: 0.5,
+    letterSpacing: 1,
+  },
+  tabLabelActive: {
+    textShadowColor: colors.accent,
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
   },
 });
