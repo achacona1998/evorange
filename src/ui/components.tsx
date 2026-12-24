@@ -12,9 +12,12 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
+import * as Haptics from "expo-haptics";
 import { colors, glass, neu, radius, space, type } from "./theme";
 import { GlassSurface } from "./GlassSurface";
 import { Surface } from "./Surface";
+
+import { useRange } from "@/state/queries";
 
 // Tarjeta normal: superficie sólida (contraste). El cristal se reserva al héroe
 // con `blur`.
@@ -68,7 +71,10 @@ export const SwitchRow = ({
     <View style={s.switchNeu}>
       <Switch
         value={value}
-        onValueChange={onValueChange}
+        onValueChange={(v) => {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          onValueChange(v);
+        }}
         trackColor={{ false: colors.bg, true: colors.accent + "40" }}
         thumbColor={value ? colors.accent : colors.muted}
       />
@@ -101,7 +107,10 @@ export const Btn = ({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        onPress();
+      }}
       accessibilityRole="button"
       accessibilityLabel={label}
       style={({ pressed }) => [
@@ -129,9 +138,15 @@ export const Btn = ({
   );
 };
 
-export const Muted = ({ children }: { children: React.ReactNode }) => (
-  <Text style={s.muted}>{children}</Text>
-);
+export const Muted = ({ children }: { children: React.ReactNode }) => {
+  const r = useRange();
+  const isCrit = (r?.pct ?? 0) >= 0.95;
+  return (
+    <Text style={[s.muted, isCrit && { color: colors.text, opacity: 0.8 }]}>
+      {children}
+    </Text>
+  );
+};
 
 export const StatTile = ({
   label,
@@ -169,7 +184,10 @@ export const Chip = ({
   onPress?: () => void;
 }) => (
   <Pressable
-    onPress={onPress}
+    onPress={() => {
+      Haptics.selectionAsync();
+      onPress?.();
+    }}
     style={({ pressed }) => [
       s.chip,
       {
@@ -187,8 +205,13 @@ export const Chip = ({
 );
 
 export const EmptyState = ({ text }: { text: string }) => (
-  <Surface>
-    <Text style={s.muted}>{text}</Text>
+  <Surface style={s.emptyState}>
+    <SymbolView
+      name={{ ios: "nosign", android: "block" }}
+      tintColor={colors.accent + "40"}
+      size={32}
+    />
+    <Text style={[s.muted, { textAlign: "center" }]}>{text}</Text>
   </Surface>
 );
 
@@ -209,7 +232,10 @@ export const IconButton = ({
   size?: number;
 }) => (
   <Pressable
-    onPress={onPress}
+    onPress={() => {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      onPress();
+    }}
     hitSlop={10}
     accessibilityRole="button"
     accessibilityLabel={label}
@@ -253,6 +279,7 @@ export const Collapsible = ({
   const [bodyH, setBodyH] = useState(0);
   const [anim] = useState(() => new Animated.Value(defaultOpen ? 1 : 0));
   const toggle = () => {
+    Haptics.selectionAsync();
     const to = open ? 0 : 1;
     setOpen(!open);
     Animated.timing(anim, {
@@ -414,6 +441,14 @@ export const s = StyleSheet.create({
     alignItems: "center",
   },
   chipText: { color: colors.text, fontWeight: "600" },
+  emptyState: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: space.lg,
+    gap: space.sm,
+    borderStyle: "dashed",
+    borderColor: colors.accent + "20",
+  },
   // Cabecera y cuerpo del bloque plegable.
   colHead: {
     flexDirection: "row",

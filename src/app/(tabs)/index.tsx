@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { View, ScrollView, StyleSheet, Text } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, ScrollView, StyleSheet, Text, Animated } from "react-native";
 import { router } from "expo-router";
 import { Btn, Chip } from "@/ui/components";
 import {
@@ -35,6 +35,7 @@ import {
 import { scheduleIdleReminder } from "@/platform/notifications";
 
 export default function Home() {
+  const [bootAnim] = useState(() => new Animated.Value(0));
   const r = useRange();
   const { data: trip } = useActiveTrip();
   const { data: set } = useSettings();
@@ -46,6 +47,14 @@ export default function Home() {
   // Odómetro real del vehículo y km sumados por la app desde que se registró.
   const odoBase = set && set.odometerKm > 0 ? set.odometerKm : null;
   const odoSince = useKmSince(set?.odometerAt ?? null);
+
+  useEffect(() => {
+    Animated.timing(bootAnim, {
+      toValue: 1,
+      duration: 800,
+      useNativeDriver: true,
+    }).start();
+  }, [bootAnim]);
 
   const onStart = async () => {
     try {
@@ -117,7 +126,21 @@ export default function Home() {
       style={s.screen}
       contentContainerStyle={{ gap: space.md, paddingBottom: 60 }}>
       {/* Héroe: El Velocímetro/Rango Neumórfico */}
-      <View style={h.heroSection}>
+      <Animated.View
+        style={[
+          h.heroSection,
+          {
+            opacity: bootAnim,
+            transform: [
+              {
+                scale: bootAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0.95, 1],
+                }),
+              },
+            ],
+          },
+        ]}>
         <RangeGauge left={r ? r.left : null} usable={r ? r.usable : null} />
         
         {/* Odómetro sutil debajo de la rueda */}
@@ -132,10 +155,24 @@ export default function Home() {
             </View>
           </View>
         )}
-      </View>
+      </Animated.View>
 
       {/* Grid de Telemetría integrado (sin cards) */}
-      <View style={h.telemetryGrid}>
+      <Animated.View
+        style={[
+          h.telemetryGrid,
+          {
+            opacity: bootAnim,
+            transform: [
+              {
+                translateY: bootAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [10, 0],
+                }),
+              },
+            ],
+          },
+        ]}>
         <View style={h.gridRow}>
           <View style={h.gridItem}>
             <Text style={h.gridLabel}>TIEMPO ACTIVO</Text>
@@ -162,10 +199,24 @@ export default function Home() {
             </Text>
           </View>
         </View>
-      </View>
+      </Animated.View>
 
       {/* Selectores de Marcha y Peso en bloques neumáticos */}
-      <View style={h.selectors}>
+      <Animated.View
+        style={[
+          h.selectors,
+          {
+            opacity: bootAnim,
+            transform: [
+              {
+                translateY: bootAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [20, 0],
+                }),
+              },
+            ],
+          },
+        ]}>
         <View style={h.selectorBlock}>
           <Text style={h.selectorLabel}>MARCHA SELECCIONADA</Text>
           <View style={h.chips}>
@@ -199,10 +250,24 @@ export default function Home() {
             ))}
           </View>
         </View>
-      </View>
+      </Animated.View>
 
       {/* Acción Principal */}
-      <View style={h.actionArea}>
+      <Animated.View
+        style={[
+          h.actionArea,
+          {
+            opacity: bootAnim,
+            transform: [
+              {
+                translateY: bootAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [30, 0],
+                }),
+              },
+            ],
+          },
+        ]}>
         {trip ? (
           <Btn label="VER VIAJE ACTIVO" onPress={() => router.push("/trip")} />
         ) : manual ? (
@@ -210,10 +275,24 @@ export default function Home() {
         ) : (
           <Btn label="COMIENZO" onPress={onStart} />
         )}
-      </View>
+      </Animated.View>
 
       {/* Acciones Secundarias */}
-      <View style={h.secondaryActions}>
+      <Animated.View
+        style={[
+          h.secondaryActions,
+          {
+            opacity: bootAnim,
+            transform: [
+              {
+                translateY: bootAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [40, 0],
+                }),
+              },
+            ],
+          },
+        ]}>
         <Btn label="CARGA COMPLETA" kind="soft" size="sm" onPress={onCharge} />
         <View style={h.rowGap}>
           <Btn
@@ -229,7 +308,7 @@ export default function Home() {
             onPress={() => router.push("/maintenance")}
           />
         </View>
-      </View>
+      </Animated.View>
 
       <TripConditionsModal
         visible={registerOpen}

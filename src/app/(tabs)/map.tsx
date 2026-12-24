@@ -1,9 +1,10 @@
 import React from "react";
-import { View, StyleSheet, Text } from "react-native";
+import { View, StyleSheet, Text, Pressable } from "react-native";
 import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
 import { colors, neu, radius, space } from "@/ui/theme";
 import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as Haptics from "expo-haptics";
 
 const mapStyle = [
   {
@@ -134,13 +135,18 @@ export default function MapScreen() {
       </View>
 
       <View style={[s.bottomWidgets, { bottom: 100 }]}>
-        <View style={s.actionBtn}>
+        <Pressable
+          onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
+          style={({ pressed }) => [
+            s.actionBtn,
+            { boxShadow: pressed ? neu.inSm : neu.out },
+          ]}>
           <SymbolView
             name={{ ios: "location.fill", android: "my_location" }}
             tintColor={colors.accent}
             size={24}
           />
-        </View>
+        </Pressable>
       </View>
     </View>
   );
@@ -185,11 +191,10 @@ const s = StyleSheet.create({
   actionBtn: {
     width: 50,
     height: 50,
-    borderRadius: 25,
+    borderRadius: radius.md,
     backgroundColor: colors.surface,
     justifyContent: "center",
     alignItems: "center",
-    boxShadow: neu.out,
     borderWidth: 1,
     borderColor: colors.surfaceBorder,
   },
