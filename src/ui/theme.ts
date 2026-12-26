@@ -1,79 +1,91 @@
 export const colors = {
-  // Gradiente de fondo (sutil, azul-grafito)
+  // Paleta Dark Automotive
+  background: "#080808",
+  backgroundSecondary: "#101010",
+  surface: "#181818",
+  surfaceAlt: "#202020",
+  surfaceBorder: "#303030",
+
+  text: "#F5F5F5",
+  muted: "#888888",
+  disabled: "#555555",
+
+  accent: "#00F0E8", // Cian Eléctrico
+  ok: "#39B86A",
+  warn: "#F4511E",
+  crit: "#E53935",
+
+  // Alias temporales para compatibilidad durante la migración
+  bg: "#080808",
+  card: "#181818",
+  glassBorder: "#303030",
+  glassStrong: "rgba(255,255,255,0.05)",
+  accent2: "#39B86A", // Mapeado a ok (anteriormente verde neón)
+
+  // Tokens de compatibilidad para evitar errores de compilación
   gradTop: "#0d1117",
   gradMid: "#0a0c10",
   gradBottom: "#000000",
-
-  // Vidrio (DEPRECATED - Se mantiene por compatibilidad temporal)
   glass: "rgba(255,255,255,0.06)",
-  glassStrong: "rgba(255,255,255,0.10)",
-  glassBorder: "rgba(255,255,255,0.03)",
   glassHighlight: "rgba(255,255,255,0.05)",
-
-  // Superficies sólidas
-  surface: "#1c2736",
-  surfaceAlt: "#141d2b",
-  surfaceBorder: "rgba(255,255,255,0.03)",
-  // Superficie de controles (botones neumórficos)
-  control: "#1c2736",
   track: "rgba(255,255,255,0.10)",
-
-  // Texto
-  text: "#f4f7fa",
-  muted: "#9fb0bd",
-
-  // Acentos (Cyber-Neon)
-  accent: "#00f2ff", // Cian Eléctrico
-  accent2: "#39ff14", // Verde Neón
-  ok: "#39ff14",
-  warn: "#f5b942",
-  crit: "#ff3131", // Rojo Neón
-
-  // Compatibilidad con usos previos
-  bg: "#0a0c10",
-  card: "#1c2736",
 };
 
-export const radius = { sm: 12, md: 16, lg: 22 };
-export const space = { xs: 6, sm: 10, md: 16, lg: 24 };
+export const radius = {
+  sm: 8,
+  md: 12,
+  lg: 20,
+  xl: 24,
+  pill: 999,
+};
+
+export const space = {
+  xs: 6,
+  sm: 10,
+  md: 16,
+  lg: 24,
+  xl: 32,
+};
 
 // Escala tipográfica centralizada
 export const type = {
-  hero: 54, // número gigante del anillo
-  big: 40, // número destacado
-  title: 28, // número de tile en media pantalla
-  label: 18, // texto de botones
-  body: 16, // texto principal
-  small: 14, // secundario
-  caption: 13, // etiquetas de sección
+  hero: 54,
+  big: 32,
+  title: 24,
+  label: 18,
+  body: 16,
+  small: 14,
+  caption: 12,
+  lcd: "DSEG7-Classic",
 };
 
-// Neumorfismo simplificado para máxima compatibilidad (React Native shadow props)
-export const neu = {
-  // Relieve hacia fuera (elevado)
-  out: {
-    shadowColor: "#000",
-    shadowOffset: { width: 6, height: 6 },
-    shadowOpacity: 0.6,
-    shadowRadius: 14,
-    elevation: 10,
+export const digitalType = {
+  hero: 64,
+  gauge: 52,
+  big: 30,
+  medium: 24,
+  small: 18,
+};
+
+// Efectos Dark Automotive
+export const effects = {
+  digitalGlow: {
+    textShadowColor: "rgba(0, 240, 232, 0.18)",
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 5,
   },
-  outSm: {
-    shadowColor: "#000",
-    shadowOffset: { width: 4, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 8,
-    elevation: 6,
-  },
-  // Relieve hacia dentro (pulsado) - Simulado con opacidad y color
-  in: {
-    borderWidth: 1.5,
-    borderColor: "rgba(0,0,0,0.5)",
-  },
-  inSm: {
+  border: {
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.3)",
+    borderColor: colors.surfaceBorder,
   },
+};
+
+// Neumorfismo DEPRECATED - Se mantiene estructura vacía para evitar errores de importación inmediatos
+export const neu = {
+  out: {},
+  outSm: {},
+  in: {},
+  inSm: {},
 };
 
 // Vidrio de botones (glass simulado): tinte por rol + borde/glow. El rol solo

@@ -12,15 +12,19 @@ Notifications.setNotificationHandler({
 });
 
 export async function setupChannel() {
-  if (Platform.OS === "android")
-    await Notifications.setNotificationChannelAsync("range", {
-      name: "Autonomía",
-      // Falso positivo de eslint-plugin-import: expo-notifications reexporta
-      // AndroidImportance vía `export *` (index.js y index.d.ts), pero el
-      // resolvedor del plugin no sigue la cadena. TS y el runtime sí lo resuelven.
-      // eslint-disable-next-line import/namespace
-      importance: Notifications.AndroidImportance.HIGH,
-    });
+  if (Platform.OS === "android") {
+    try {
+      // Usamos un nuevo ID de canal para evitar conflictos con configuraciones previas corruptas.
+      // Y nos limitamos a los parámetros mínimos requeridos para evitar el NPE en el bridge.
+      await Notifications.setNotificationChannelAsync("evorange_range", {
+        name: "Autonomía",
+        importance: 4, // HIGH
+        showBadge: true,
+      });
+    } catch (e) {
+      console.error("Error al configurar canal de notificaciones:", e);
+    }
+  }
 }
 
 export async function notifyThreshold(t: number, left: number) {
@@ -29,6 +33,8 @@ export async function notifyThreshold(t: number, left: number) {
     content: {
       title: pct >= 95 ? "Busca dónde cargar" : "Autonomía al " + pct + " %",
       body: "Quedan aprox. " + left.toFixed(1) + " km (estimación).",
+      sound: true,
+      android: { channelId: "evorange_range" },
     },
     trigger: null,
   });
@@ -40,6 +46,8 @@ export async function notifyMotion() {
     content: {
       title: "¿Inicias un viaje?",
       body: "EvoRange detectó movimiento. Abre la app y pulsa «Iniciar viaje».",
+      sound: true,
+      android: { channelId: "evorange_range" },
     },
     trigger: null,
   });
@@ -58,6 +66,8 @@ export async function scheduleIdleReminder(days: number) {
         "Llevas " +
         days +
         " días sin usar la bicimoto. Revisa su carga siguiendo las indicaciones de la etiqueta.",
+      sound: true,
+      android: { channelId: "evorange_range" },
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,

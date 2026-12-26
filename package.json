@@ -3,9 +3,12 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.3",
     "@expo/ui": "~58.2.1",
+    "@fontsource/dseg7-classic": "6.0.0",
     "@tanstack/react-query": "^5.108.4",
     "drizzle-orm": "^0.45.4",
+    "dseg": "^0.46.0",
     "expo": "~58.1.5",
     "expo-blur": "~58.0.7",
     "expo-build-properties": "~58.0.12",

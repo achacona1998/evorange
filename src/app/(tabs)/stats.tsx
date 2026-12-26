@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text, ScrollView, StyleSheet } from "react-native";
 import { Chip, Muted, StatTile, s } from "@/ui/components";
 import { Skeleton } from "@/ui/Skeleton";
-import { colors, space, neu, radius } from "@/ui/theme";
+import { colors, space, radius, effects, type } from "@/ui/theme";
 import { useCharges, useTrips } from "@/state/queries";
 import { parseBands } from "@/domain/speedBands";
 import { LinearGradient } from "expo-linear-gradient";
@@ -121,7 +121,7 @@ export default function Stats() {
         </View>
       </View>
 
-      {/* Récords Neumórficos */}
+      {/* Récords de Actividad */}
       <View style={st.recordGrid}>
         <View style={st.recordItem}>
           <StatTile
@@ -214,7 +214,7 @@ export default function Stats() {
           <View style={st.bandGrid}>
             {bands.map((b) => (
               <View key={b.key} style={st.bandItem}>
-                <View style={st.bandNeumorph}>
+                <View style={st.bandBox}>
                   <Text style={st.bandValue}>{b.km.toFixed(1)}</Text>
                   <Text style={st.bandKey}>{bandLabel(b.key)}</Text>
                 </View>
@@ -239,7 +239,8 @@ const st = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    ...neu.outSm,
+    borderWidth: 1,
+    borderColor: colors.surfaceBorder,
   },
   chartTitle: {
     color: colors.muted,
@@ -254,31 +255,36 @@ const st = StyleSheet.create({
     alignItems: "flex-end",
     height: 120,
     gap: 4,
-    backgroundColor: "rgba(0,0,0,0.2)",
+    backgroundColor: colors.background,
     padding: 8,
     borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.surfaceBorder,
   },
   barWrap: { flex: 1, height: "100%", justifyContent: "flex-end" },
   bar: { width: "100%", borderRadius: 2 },
   gearLabel: { color: colors.text, fontSize: 12, fontWeight: "700" },
-  gearValue: { color: colors.accent, fontSize: 11, fontWeight: "800" },
+  gearValue: { color: colors.accent, fontSize: 11, fontWeight: "800", fontFamily: type.lcd },
   progressTrack: {
     height: 6,
-    backgroundColor: "rgba(0,0,0,0.3)",
+    backgroundColor: colors.background,
     borderRadius: 3,
     overflow: "hidden",
+    borderWidth: 1,
+    borderColor: colors.surfaceBorder,
   },
   progressBar: { height: "100%", borderRadius: 3 },
   bandGrid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   bandItem: { width: "30%" },
-  bandNeumorph: {
+  bandBox: {
     backgroundColor: colors.surface,
     padding: 10,
     borderRadius: 12,
-    ...neu.outSm,
+    borderWidth: 1,
+    borderColor: colors.surfaceBorder,
     alignItems: "center",
     gap: 2,
   },
-  bandValue: { color: colors.accent2, fontSize: 16, fontWeight: "800" },
+  bandValue: { color: colors.accent, fontSize: 16, fontWeight: "800", fontFamily: type.lcd, ...effects.digitalGlow },
   bandKey: { color: colors.muted, fontSize: 9, fontWeight: "700" },
 });

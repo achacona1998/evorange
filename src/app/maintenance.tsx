@@ -407,7 +407,9 @@ const bar = StyleSheet.create({
   track: {
     height: 8,
     borderRadius: 999,
-    backgroundColor: colors.track,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.surfaceBorder,
     overflow: "hidden",
   },
   fill: { height: "100%", borderRadius: 999 },
@@ -416,7 +418,7 @@ const bar = StyleSheet.create({
 const modal = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(4,8,14,0.72)",
+    backgroundColor: "rgba(0,0,0,0.85)",
   },
   scroll: {
     flexGrow: 1,
@@ -444,7 +446,7 @@ const modal = StyleSheet.create({
     color: colors.text,
     fontSize: 18,
     borderBottomWidth: 1,
-    borderColor: colors.glassBorder,
+    borderColor: colors.surfaceBorder,
     paddingVertical: 4,
   },
 });

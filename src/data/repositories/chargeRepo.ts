@@ -3,12 +3,14 @@ import { db } from "@/data/db/client";
 import { calibrations, charges, trips } from "@/data/db/schema";
 
 export const getOpenCharge = () =>
-  db.query.charges.findFirst({
-    where: isNull(charges.closedAt),
-    orderBy: desc(charges.startedAt),
-  });
+  db.query.charges
+    .findFirst({
+      where: isNull(charges.closedAt),
+      orderBy: desc(charges.startedAt),
+    })
+    .then((r) => r ?? null);
 export const getChargeById = (id: number) =>
-  db.query.charges.findFirst({ where: eq(charges.id, id) });
+  db.query.charges.findFirst({ where: eq(charges.id, id) }).then((r) => r ?? null);
 export const listCharges = () =>
   db.select().from(charges).orderBy(desc(charges.startedAt));
 
@@ -32,11 +34,11 @@ export async function setLevelEnd(chargeId: number, barsLeft: number) {
 }
 
 export const getActiveTrip = () =>
-  db.query.trips.findFirst({ where: isNull(trips.endedAt) });
+  db.query.trips.findFirst({ where: isNull(trips.endedAt) }).then((r) => r ?? null);
 export const listTrips = () =>
   db.select().from(trips).orderBy(desc(trips.startedAt));
 export const getTrip = (id: number) =>
-  db.query.trips.findFirst({ where: eq(trips.id, id) });
+  db.query.trips.findFirst({ where: eq(trips.id, id) }).then((r) => r ?? null);
 
 export async function startTrip() {
   // Evita duplicar un viaje si ya hay uno abierto (p. ej. reapertura de la app).

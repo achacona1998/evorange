@@ -5,9 +5,9 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Pressable, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors, neu, radius, space } from "./theme";
+import { colors, radius, space } from "./theme";
 
 type Snack = { message: string; actionLabel?: string; onAction?: () => void };
 type Ctx = { show: (s: Snack) => void };
@@ -69,7 +69,7 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
               accessibilityLabel={snack.actionLabel}
               style={({ pressed }) => [
                 s.action,
-                { ...(pressed ? neu.inSm : neu.outSm) },
+                { opacity: pressed ? 0.7 : 1 },
               ]}>
               <Text style={s.actionText}>{snack.actionLabel}</Text>
             </Pressable>
@@ -88,8 +88,8 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-    backgroundColor: colors.glassStrong,
-    borderColor: colors.glassBorder,
+    backgroundColor: colors.surface,
+    borderColor: colors.surfaceBorder,
     borderWidth: 1,
     borderRadius: radius.md,
     paddingVertical: space.sm,
@@ -99,11 +99,10 @@ const s = StyleSheet.create({
   action: {
     borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    backgroundColor: colors.surface,
+    borderColor: colors.accent,
+    backgroundColor: "transparent",
     paddingHorizontal: space.sm,
     paddingVertical: 6,
-    ...neu.outSm,
   },
-  actionText: { color: colors.accent2, fontWeight: "700", fontSize: 14 },
+  actionText: { color: colors.accent, fontWeight: "700", fontSize: 14 },
 });

@@ -8,14 +8,13 @@ import {
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
-import { Btn, Card, Chip, Muted, s } from "@/ui/components";
+import { Btn, Card, Chip, Muted, NeuInput, s } from "@/ui/components";
 import { useDialog } from "@/ui/Dialog";
 import { VehicleForm, type VehicleFormValue } from "@/ui/VehicleForm";
 import { colors, space, type } from "@/ui/theme";
@@ -166,12 +165,6 @@ export default function Onboarding() {
     }
   };
 
-  const input = {
-    color: colors.text,
-    fontSize: 18,
-    borderBottomWidth: 1,
-    borderColor: colors.glassBorder,
-  };
   const dim = { opacity: 0.5 };
 
   const renderStep = () => {
@@ -196,11 +189,10 @@ export default function Onboarding() {
               Empezaremos con este valor; la calibración lo ajustará con el uso.
             </Muted>
             <Text style={s.text}>Kilómetros</Text>
-            <TextInput
+            <NeuInput
               value={range}
               onChangeText={setRange}
               keyboardType="numeric"
-              style={input}
             />
           </Card>
         );
@@ -213,11 +205,10 @@ export default function Onboarding() {
               es un buen punto de partida.
             </Muted>
             <Text style={s.text}>Porcentaje (%)</Text>
-            <TextInput
+            <NeuInput
               value={reserve}
               onChangeText={setReserve}
               keyboardType="numeric"
-              style={input}
             />
           </Card>
         );
@@ -230,11 +221,10 @@ export default function Onboarding() {
               calibrar la autonomía con precisión.
             </Muted>
             <Text style={s.text}>Barras</Text>
-            <TextInput
+            <NeuInput
               value={bars}
               onChangeText={setBars}
               keyboardType="numeric"
-              style={input}
             />
           </Card>
         );
@@ -254,22 +244,20 @@ export default function Onboarding() {
             <Text style={[s.text, !autoTrip && dim]}>
               Velocidad para avisar (km/h)
             </Text>
-            <TextInput
+            <NeuInput
               value={speed}
               onChangeText={setSpeed}
               keyboardType="numeric"
               editable={autoTrip}
-              style={[input, !autoTrip && dim]}
             />
             <Text style={[s.text, !autoTrip && dim]}>
               Distancia para avisar (m)
             </Text>
-            <TextInput
+            <NeuInput
               value={dist}
               onChangeText={setDist}
               keyboardType="numeric"
               editable={autoTrip}
-              style={[input, !autoTrip && dim]}
             />
           </Card>
         );
@@ -305,11 +293,10 @@ export default function Onboarding() {
               bicimoto. Escribe 0 para desactivarlo.
             </Muted>
             <Text style={s.text}>Días</Text>
-            <TextInput
+            <NeuInput
               value={idle}
               onChangeText={setIdle}
               keyboardType="numeric"
-              style={input}
             />
           </Card>
         );
@@ -438,9 +425,9 @@ const h = StyleSheet.create({
     flex: 1,
     height: 4,
     borderRadius: 999,
-    backgroundColor: colors.track,
+    backgroundColor: colors.surfaceBorder,
   },
-  segOn: { backgroundColor: colors.accent2 },
+  segOn: { backgroundColor: colors.accent },
   skip: { color: colors.muted, fontSize: type.small, fontWeight: "700" },
   content: {
     flexGrow: 1,
@@ -467,7 +454,7 @@ const h = StyleSheet.create({
     gap: space.sm,
     paddingTop: space.sm,
     borderTopWidth: 1,
-    borderTopColor: colors.glassBorder,
+    borderTopColor: colors.surfaceBorder,
   },
   grow: { flex: 1 },
 });

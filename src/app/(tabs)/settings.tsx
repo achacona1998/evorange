@@ -490,15 +490,10 @@ export default function Settings() {
       <View
         style={{
           borderTopWidth: 1,
-          borderTopColor: "rgba(255,255,255,0.05)",
-          backgroundColor: colors.surfaceAlt,
+          borderTopColor: colors.surfaceBorder,
+          backgroundColor: colors.surface,
           paddingHorizontal: space.md,
           paddingVertical: space.md,
-          shadowColor: "#000",
-          shadowOffset: { width: 0, height: -4 },
-          shadowOpacity: 0.3,
-          shadowRadius: 10,
-          elevation: 10,
         }}>
         <Btn label="Guardar Ajustes" onPress={save} />
       </View>

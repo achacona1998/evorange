@@ -2,15 +2,13 @@ import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
-  TextInput,
   KeyboardAvoidingView,
   ScrollView,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Btn, Card, Chip, Muted, s } from "@/ui/components";
+import { Btn, Card, Chip, Muted, NeuInput, s } from "@/ui/components";
 import { useDialog } from "@/ui/Dialog";
-import { colors } from "@/ui/theme";
 import {
   editTripDistance,
   deleteTrip,
@@ -87,16 +85,10 @@ export default function TripEdit() {
         contentContainerStyle={{ gap: 12, paddingBottom: insets.bottom + 16 }}>
         <Card>
           <Text style={s.text}>Distancia del viaje (km)</Text>
-          <TextInput
+          <NeuInput
             value={km}
             onChangeText={setKm}
             keyboardType="decimal-pad"
-            style={{
-              color: colors.text,
-              fontSize: 22,
-              borderBottomWidth: 1,
-              borderColor: colors.glassBorder,
-            }}
           />
           <Muted>
             Al guardar, el total de km de la carga se ajusta con la diferencia.
@@ -104,16 +96,10 @@ export default function TripEdit() {
         </Card>
         <Card>
           <Text style={s.text}>Peso (kg)</Text>
-          <TextInput
+          <NeuInput
             value={weightKg}
             onChangeText={setWeightKg}
             keyboardType="numeric"
-            style={{
-              color: colors.text,
-              fontSize: 18,
-              borderBottomWidth: 1,
-              borderColor: colors.glassBorder,
-            }}
           />
           <Text style={s.text}>Marcha</Text>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>

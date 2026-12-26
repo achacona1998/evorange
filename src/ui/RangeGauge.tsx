@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Animated, Easing, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
-import { colors, levelColor, type, neu } from "./theme";
+import { colors, levelColor, type, effects } from "./theme";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -59,7 +59,7 @@ export function RangeGauge({
           ? `${(left as number).toFixed(1)} km restantes`
           : "Sin datos de autonomía"
       }>
-      {/* El Anillo Neumórfico Exterior */}
+      {/* El Anillo Neumórfico Exterior DEPRECATED - Ahora superficie plana */}
       <View
         style={[
           s.gaugeBase,
@@ -67,7 +67,6 @@ export function RangeGauge({
             width: size - 20,
             height: size - 20,
             borderRadius: (size - 20) / 2,
-            ...neu.out,
           },
         ]}
       />
@@ -131,12 +130,10 @@ const s = StyleSheet.create({
   centerInfo: { alignItems: "center" },
   value: {
     color: colors.accent,
-    fontSize: type.hero,
+    fontSize: type.hero - 8,
     fontWeight: "700",
-    fontFamily: "monospace",
-    textShadowColor: "rgba(0, 242, 255, 0.4)",
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 12,
+    fontFamily: type.lcd,
+    ...effects.digitalGlow,
   },
   label: {
     color: colors.muted,

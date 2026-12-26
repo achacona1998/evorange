@@ -20,6 +20,11 @@ import { GradientBackground } from "@/ui/Background";
 import { SnackbarProvider } from "@/ui/Snackbar";
 import { DialogProvider } from "@/ui/Dialog";
 import { colors } from "@/ui/theme";
+import * as SplashScreen from "expo-splash-screen";
+import { useFonts } from "expo-font";
+
+// Mantener la splash screen visible mientras se cargan las fuentes
+SplashScreen.preventAutoHideAsync();
 
 const qc = new QueryClient();
 
@@ -39,6 +44,10 @@ const navTheme: Theme = {
 };
 
 export default function Root() {
+  const [fontsLoaded, fontError] = useFonts({
+    "DSEG7-Classic": require("../../assets/fonts/DSEG7Classic-Bold.ttf"),
+  });
+
   const { success, error } = useMigrations(db, migrations);
   // `null` = todavía no se sabe si el onboarding está hecho.
   const [onboarded, setOnboarded] = useState<boolean | null>(null);
@@ -58,13 +67,22 @@ export default function Root() {
   }, [success]);
   // Gate del onboarding: se redirige una sola vez, cuando ya se conoce el ajuste.
   useEffect(() => {
+    if (success && (fontsLoaded || fontError)) {
+      SplashScreen.hideAsync();
+    }
+  }, [success, fontsLoaded, fontError]);
+
+  // Gate del onboarding: se redirige una sola vez, cuando ya se conoce el ajuste.
+  useEffect(() => {
     if (onboarded === false && !gated.current) {
       gated.current = true;
       router.replace("/onboarding");
     }
   }, [onboarded]);
+
   if (error) return <Text>Error de base de datos: {error.message}</Text>;
-  if (!success) return null;
+  if (!success || (!fontsLoaded && !fontError)) return null;
+
   return (
     <SafeAreaProvider>
       <View style={{ flex: 1, backgroundColor: colors.bg }}>

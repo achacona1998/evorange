@@ -79,7 +79,8 @@
           "bluetoothAlwaysPermission": "EvoRange se conecta a tu batería por Bluetooth para leer su nivel de carga."
         }
       ],
-      "./src/plugins/withUpdateGradleWrapper"
+      "./src/plugins/withUpdateGradleWrapper",
+      "expo-font"
     ],
     "extra": {
       "router": {

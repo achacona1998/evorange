@@ -2,7 +2,7 @@ import React from "react";
 import { Tabs } from "expo-router";
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
 import { View, Text, Pressable, StyleSheet, type ColorValue } from "react-native";
-import { colors, neu, space } from "@/ui/theme";
+import { colors, radius, space, effects } from "@/ui/theme";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const TabIcon = ({
@@ -23,14 +23,16 @@ const TabIcon = ({
   />
 );
 
-function CustomTabBar({ state, descriptors, navigation }: any) {
+function CustomTabBar(props: any) {
+  const { state, descriptors, navigation } = props;
   const insets = useSafeAreaInsets();
 
   return (
     <View style={[s.tabBarContainer, { paddingBottom: insets.bottom + 8 }]}>
       <View style={s.dock}>
         {state.routes.map((route: any, index: number) => {
-          const { options } = descriptors[route.key];
+          const descriptor = descriptors[route.key];
+          const { options } = descriptor;
           // Si href es null, no renderizamos el botón en el dock.
           if (options.href === null) return null;
 
@@ -43,14 +45,18 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
               : route.name;
 
           const onPress = () => {
-            const event = navigation.emit({
+            // CORRECCION: Guardar referencia estable y verificar existencia para evitar crash.
+            const nav = navigation || descriptor.navigation;
+            if (!nav) return;
+
+            const event = nav.emit({
               type: "tabPress",
               target: route.key,
               canPreventDefault: true,
             });
 
             if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name, route.params);
+              nav.navigate(route.name, route.params);
             }
           };
 
@@ -157,26 +163,24 @@ const s = StyleSheet.create({
   dock: {
     flexDirection: "row",
     backgroundColor: colors.surface,
-    borderRadius: 32,
+    borderRadius: radius.xl,
     padding: 6,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.05)",
-    ...neu.out,
+    borderColor: colors.surfaceBorder,
     justifyContent: "space-around",
     alignItems: "center",
   },
   tabItem: {
     flex: 1,
     height: 58,
-    borderRadius: 26,
+    borderRadius: radius.lg,
     alignItems: "center",
     justifyContent: "center",
     gap: 2,
     marginHorizontal: 2,
   },
   tabItemActive: {
-    backgroundColor: "rgba(0,0,0,0.35)",
-    ...neu.in,
+    backgroundColor: colors.backgroundSecondary,
   },
   iconWrap: { height: 26, justifyContent: "center" },
   tabLabel: {
@@ -185,8 +189,6 @@ const s = StyleSheet.create({
     letterSpacing: 1,
   },
   tabLabelActive: {
-    textShadowColor: colors.accent,
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 8,
+    ...effects.digitalGlow,
   },
 });

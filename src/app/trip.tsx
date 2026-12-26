@@ -9,7 +9,7 @@ import {
 } from "@/ui/TripConditionsModal";
 import { RangeGauge } from "@/ui/RangeGauge";
 import { useDialog } from "@/ui/Dialog";
-import { space } from "@/ui/theme";
+import { colors, space, type, effects } from "@/ui/theme";
 import {
   useActiveTrip,
   useRange,
@@ -93,7 +93,8 @@ export default function Trip() {
                 <StatTile
                   label="Distancia"
                   icon={{ ios: "location.fill", android: "location_on" }}
-                  value={trip.distanceKm.toFixed(2) + " km"}
+                  value={trip.distanceKm.toFixed(2)}
+                  unit="km"
                 />
               </View>
               <View style={h.metricItem}>
@@ -106,8 +107,14 @@ export default function Trip() {
             </View>
             <Card>
               <View style={h.row}>
-                <Muted>Media: {avg.toFixed(1)} km/h</Muted>
-                <Muted>Máxima: {trip.maxSpeedKmh.toFixed(0)} km/h</Muted>
+                <View style={h.rowItem}>
+                  <Muted>MEDIA</Muted>
+                  <Text style={h.digitalValue}>{avg.toFixed(1)} <Text style={h.unit}>KM/H</Text></Text>
+                </View>
+                <View style={h.rowItem}>
+                  <Muted>MÁXIMA</Muted>
+                  <Text style={h.digitalValue}>{trip.maxSpeedKmh.toFixed(0)} <Text style={h.unit}>KM/H</Text></Text>
+                </View>
               </View>
             </Card>
           </>
@@ -149,4 +156,13 @@ const h = StyleSheet.create({
     justifyContent: "space-between",
     gap: space.md,
   },
+  rowItem: { gap: 4 },
+  digitalValue: {
+    color: colors.accent,
+    fontSize: 22,
+    fontWeight: "700",
+    fontFamily: type.lcd,
+    ...effects.digitalGlow,
+  },
+  unit: { fontSize: 10, color: "#888888" },
 });

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, StyleSheet, Text, Pressable, type PressableStateCallbackType } from "react-native";
 import MapView from "react-native-maps";
-import { colors, neu, radius, space } from "@/ui/theme";
+import { colors, radius, space, type, effects } from "@/ui/theme";
 import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
@@ -125,7 +125,7 @@ export default function MapScreen() {
         }}
       />
 
-      {/* Widgets Neumórficos sobre el mapa */}
+      {/* Widgets Digitales sobre el mapa */}
       <View style={[s.topWidgets, { top: insets.top + space.md }]}>
         <View style={s.speedWidget}>
           <Text style={s.speedValue}>0.0</Text>
@@ -138,7 +138,7 @@ export default function MapScreen() {
           onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
           style={({ pressed }: PressableStateCallbackType) => [
             s.actionBtn,
-            { ...(pressed ? neu.inSm : neu.out) },
+            { opacity: pressed ? 0.7 : 1 },
           ]}>
           <SymbolView
             name={{ ios: "location.fill", android: "my_location" }}
@@ -152,7 +152,7 @@ export default function MapScreen() {
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.bg },
+  container: { flex: 1, backgroundColor: colors.background },
   topWidgets: {
     position: "absolute",
     left: space.md,
@@ -165,7 +165,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: radius.md,
-    ...neu.out,
     borderWidth: 1,
     borderColor: colors.surfaceBorder,
     alignItems: "center",
@@ -174,7 +173,8 @@ const s = StyleSheet.create({
     color: colors.accent,
     fontSize: 28,
     fontWeight: "800",
-    fontFamily: "System",
+    fontFamily: type.lcd,
+    ...effects.digitalGlow,
   },
   speedUnit: {
     color: colors.muted,

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Animated, Easing, Pressable, Text, View, StyleSheet, TextInput, type TextInputProps, Switch } from "react-native";
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
 import * as Haptics from "expo-haptics";
-import { colors, neu, radius, space, type } from "./theme";
+import { colors, radius, space, type, effects } from "./theme";
 import { GlassSurface } from "./GlassSurface";
 import { Surface } from "./Surface";
 
@@ -34,7 +34,7 @@ export const Label = ({
   dim?: boolean;
 }) => <Text style={[s.text, s.label, dim && { opacity: 0.5 }]}>{children}</Text>;
 
-/** Input neumórfico encastrado (inset). */
+/** Input plano Dark Automotive. */
 export const NeuInput = (props: TextInputProps) => (
   <View style={[s.inputWrap, props.editable === false && { opacity: 0.5 }]}>
     <TextInput
@@ -45,7 +45,7 @@ export const NeuInput = (props: TextInputProps) => (
   </View>
 );
 
-/** Fila con interruptor neumórfico. */
+/** Fila con interruptor. */
 export const SwitchRow = ({
   label,
   value,
@@ -57,17 +57,15 @@ export const SwitchRow = ({
 }) => (
   <View style={s.switchRow}>
     <Text style={s.text}>{label}</Text>
-    <View style={s.switchNeu}>
-      <Switch
-        value={value}
-        onValueChange={(v) => {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          onValueChange(v);
-        }}
-        trackColor={{ false: colors.bg, true: colors.accent + "40" }}
-        thumbColor={value ? colors.accent : colors.muted}
-      />
-    </View>
+    <Switch
+      value={value}
+      onValueChange={(v) => {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        onValueChange(v);
+      }}
+      trackColor={{ false: colors.backgroundSecondary, true: colors.accent + "40" }}
+      thumbColor={value ? colors.accent : colors.muted}
+    />
   </View>
 );
 
@@ -88,11 +86,22 @@ export const Btn = ({
   const isGhost = kind === "ghost";
   const isSoft = kind === "soft";
 
-  const textColor = isPrimary
-    ? colors.accent
-    : isDanger
-      ? colors.crit
-      : colors.text;
+  let bgColor = colors.surface;
+  let textColor = colors.text;
+  let borderColor = colors.surfaceBorder;
+
+  if (isPrimary) {
+    bgColor = colors.accent;
+    textColor = "#000000";
+    borderColor = "transparent";
+  } else if (isDanger) {
+    textColor = colors.crit;
+  } else if (isSoft) {
+    bgColor = colors.backgroundSecondary;
+  } else if (isGhost) {
+    bgColor = "transparent";
+    borderColor = "transparent";
+  }
 
   return (
     <Pressable
@@ -105,24 +114,23 @@ export const Btn = ({
       style={({ pressed }) => [
         s.btnWrap,
         {
-          backgroundColor: colors.surface,
-          ...(pressed ? neu.in : neu.out),
+          backgroundColor: bgColor,
+          borderColor: borderColor,
+          opacity: pressed ? 0.8 : 1,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
-        pressed && s.pressed,
       ]}>
-      {({ pressed }) => (
-        <View style={[s.btn, small && s.btnSm]}>
-          <Text
-            style={[
-              s.btnText,
-              small && s.btnTextSm,
-              { color: textColor },
-              (isGhost || isSoft) && { fontWeight: "500", color: colors.muted },
-            ]}>
-            {label}
-          </Text>
-        </View>
-      )}
+      <View style={[s.btn, small && s.btnSm]}>
+        <Text
+          style={[
+            s.btnText,
+            small && s.btnTextSm,
+            { color: textColor },
+            (isGhost || isSoft) && { fontWeight: "500" },
+          ]}>
+          {label}
+        </Text>
+      </View>
     </Pressable>
   );
 };
@@ -140,11 +148,13 @@ export const Muted = ({ children }: { children: React.ReactNode }) => {
 export const StatTile = ({
   label,
   value,
+  unit,
   size = "md",
   icon,
 }: {
   label: string;
   value: string;
+  unit?: string;
   size?: "md" | "sm";
   icon?: { ios: SFSymbol; android: AndroidSymbol };
 }) => (
@@ -159,7 +169,9 @@ export const StatTile = ({
       ) : null}
       <Text style={s.muted}>{label}</Text>
     </View>
-    <Text style={[size === "sm" ? s.bigSm : s.big, s.lcdText]}>{value}</Text>
+    <Text style={[size === "sm" ? s.bigSm : s.big, s.lcdText, effects.digitalGlow]}>
+      {value}{unit ? <Text style={s.unitText}> {unit}</Text> : null}
+    </Text>
   </View>
 );
 
@@ -181,8 +193,8 @@ export const Chip = ({
       s.chip,
       {
         backgroundColor: colors.surface,
-        borderColor: active ? colors.accent : "transparent",
-        ...(active || pressed ? neu.inSm : neu.outSm),
+        borderColor: active ? colors.accent : colors.surfaceBorder,
+        opacity: pressed ? 0.7 : 1,
       },
     ]}>
     <View style={s.chipInner}>
@@ -230,7 +242,7 @@ export const IconButton = ({
     accessibilityLabel={label}
     style={({ pressed }) => [
       s.iconBtn,
-      { ...(pressed ? neu.inSm : neu.outSm) },
+      pressed && s.pressed,
     ]}>
     <SymbolView
       name={{ ios, android, web: android }}
@@ -313,11 +325,10 @@ export const Collapsible = ({
 
 export const s = StyleSheet.create({
   screen: { flex: 1, padding: space.md, gap: space.sm },
-  // Botón neumórfico sólido.
+  // Botón plano Dark Automotive.
   btnWrap: {
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
   },
   btn: {
     paddingVertical: 18,
@@ -326,28 +337,31 @@ export const s = StyleSheet.create({
     alignItems: "center",
   },
   btnSm: { paddingVertical: 11, paddingHorizontal: space.sm },
-  neuOut: { ...neu.out },
-  neuIn: { ...neu.in },
-  btnText: { color: colors.text, fontSize: type.label, fontWeight: "700" },
+  btnText: { fontSize: type.label, fontWeight: "700" },
   btnTextSm: { fontSize: type.small },
   tile: {
     padding: space.md,
     gap: 4,
   },
   lcdText: {
-    fontFamily: "System", // TODO: Usar fuente LCD real si está disponible
+    fontFamily: type.lcd,
     color: colors.accent,
+  },
+  unitText: {
+    fontFamily: "System",
+    fontSize: 12,
+    color: colors.muted,
+    fontWeight: "600",
   },
   iconBtn: {
     width: 40,
     height: 40,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
     borderColor: colors.surfaceBorder,
     backgroundColor: colors.surface,
-    ...neu.outSm,
   },
   iconBtnInner: {
     width: "100%",
@@ -383,11 +397,10 @@ export const s = StyleSheet.create({
     marginBottom: -4,
   },
   inputWrap: {
-    backgroundColor: colors.bg,
+    backgroundColor: colors.background,
     borderRadius: radius.md,
-    ...neu.inSm,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.2)",
+    borderColor: colors.surfaceBorder,
   },
   input: {
     color: colors.text,
@@ -401,20 +414,14 @@ export const s = StyleSheet.create({
     justifyContent: "space-between",
     paddingVertical: space.xs,
   },
-  switchNeu: {
-    backgroundColor: colors.bg,
-    borderRadius: 20,
-    ...neu.inSm,
-    padding: 2,
-  },
   chip: {
     borderWidth: 1,
-    borderRadius: 999,
+    borderRadius: radius.pill,
   },
   chipInner: {
     paddingHorizontal: space.md,
     paddingVertical: space.xs,
-    borderRadius: 999,
+    borderRadius: radius.pill,
     alignItems: "center",
   },
   chipText: { color: colors.text, fontWeight: "600" },
@@ -433,6 +440,8 @@ export const s = StyleSheet.create({
     justifyContent: "space-between",
     gap: space.sm,
     padding: space.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.surfaceBorder,
   },
   colTitle: { color: colors.text, fontSize: type.body, fontWeight: "700" },
   colBody: {

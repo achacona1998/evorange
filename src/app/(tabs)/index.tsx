@@ -9,7 +9,7 @@ import {
 import { RangeGauge } from "@/ui/RangeGauge";
 import { useSnackbar } from "@/ui/Snackbar";
 import { useDialog } from "@/ui/Dialog";
-import { colors, neu, radius, space } from "@/ui/theme";
+import { colors, radius, space, type, effects } from "@/ui/theme";
 import {
   useRange,
   useActiveTrip,
@@ -57,23 +57,21 @@ const h = StyleSheet.create({
     gap: 3,
   },
   odoDigitBox: {
-    backgroundColor: "#111",
+    backgroundColor: colors.background,
     paddingHorizontal: 4,
     paddingVertical: 2,
     borderRadius: 3,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.1)",
+    borderColor: colors.surfaceBorder,
     minWidth: 18,
     alignItems: "center",
   },
   odoText: {
-    color: colors.accent2, // Verde Neón para odómetro
-    fontSize: 18,
+    color: colors.text,
+    fontSize: 16,
     fontWeight: "700",
-    fontFamily: "monospace",
-    textShadowColor: "rgba(57, 255, 20, 0.4)",
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 6,
+    fontFamily: type.lcd,
+    ...effects.digitalGlow,
   },
   odoUnit: {
     color: colors.muted,
@@ -83,11 +81,10 @@ const h = StyleSheet.create({
   },
 
   telemetryGrid: {
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: colors.backgroundSecondary,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.05)",
-    ...neu.outSm,
+    borderColor: colors.surfaceBorder,
     overflow: "hidden",
   },
   gridRow: { flexDirection: "row" },
@@ -102,13 +99,11 @@ const h = StyleSheet.create({
     marginBottom: 6,
   },
   gridValue: {
-    color: colors.accent, // Cian Neón
-    fontSize: 24,
+    color: colors.accent,
+    fontSize: 20,
     fontWeight: "700",
-    fontFamily: "monospace",
-    textShadowColor: "rgba(0, 242, 255, 0.3)",
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 10,
+    fontFamily: type.lcd,
+    ...effects.digitalGlow,
   },
   gridUnit: {
     fontSize: 11,

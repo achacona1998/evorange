@@ -1,6 +1,6 @@
 import React from "react";
 import { View, StyleSheet, type ViewStyle } from "react-native";
-import { colors, radius, space, neu } from "./theme";
+import { colors, radius, space } from "./theme";
 
 type Props = {
   children: React.ReactNode;
@@ -13,8 +13,7 @@ type Props = {
   flush?: boolean;
 };
 
-// Superficie sólida neumórfica: sustituye al cristal para ganar
-// contraste y legibilidad sobre el gradiente oscuro.
+// Superficie plana Dark Automotive: sin relieve neumórfico.
 export function Surface({
   children,
   style,
@@ -28,7 +27,6 @@ export function Surface({
         s.wrap,
         {
           backgroundColor: tone === "alt" ? colors.surfaceAlt : colors.surface,
-          ...neu.out,
         },
         accent ? { borderLeftColor: accent, borderLeftWidth: 3 } : null,
         style,
