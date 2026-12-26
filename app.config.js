@@ -16,10 +16,13 @@ module.exports = ({ config }) => {
         (p) =>
           p !== "expo-build-properties" &&
           !(Array.isArray(p) && p[0] === "expo-build-properties") &&
-          p !== "@maplibre/maplibre-react-native",
+          p !== "@maplibre/maplibre-react-native" &&
+          p !== "./plugins/with-immersive-navigation",
       ),
 
       "@maplibre/maplibre-react-native",
+
+      "./plugins/with-immersive-navigation",
 
       [
         "expo-build-properties",
