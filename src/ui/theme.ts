@@ -1,33 +1,36 @@
 export const colors = {
-  // Paleta Dark Automotive
-  background: "#080808",
-  backgroundSecondary: "#101010",
-  surface: "#181818",
-  surfaceAlt: "#202020",
-  surfaceBorder: "#303030",
+  // Identidad visual EvoRange — Dark Automotive
+  background: "#080B0E",
+  backgroundSecondary: "#0E2A46",
+  surface: "#111A21",
+  surfaceAlt: "#17232D",
+  surfaceBorder: "#293945",
 
-  text: "#F5F5F5",
-  muted: "#888888",
-  disabled: "#555555",
+  text: "#F5F7F8",
+  muted: "#91A0AA",
+  disabled: "#56636C",
 
-  accent: "#00F0E8", // Cian Eléctrico
-  ok: "#39B86A",
-  warn: "#F4511E",
+  // Paleta oficial
+  accent: "#43AF56",
+  ok: "#43AF56",
+  warn: "#F4B942",
   crit: "#E53935",
 
-  // Alias temporales para compatibilidad durante la migración
-  bg: "#080808",
-  card: "#181818",
-  glassBorder: "#303030",
-  glassStrong: "rgba(255,255,255,0.05)",
-  accent2: "#39B86A", // Mapeado a ok (anteriormente verde neón)
+  // Alias de compatibilidad
+  bg: "#080B0E",
+  card: "#111A21",
+  glassBorder: "#293945",
+  glassStrong: "rgba(255,255,255,0.06)",
+  accent2: "#0E2A46",
 
-  // Tokens de compatibilidad para evitar errores de compilación
-  gradTop: "#0d1117",
-  gradMid: "#0a0c10",
-  gradBottom: "#000000",
-  glass: "rgba(255,255,255,0.06)",
-  glassHighlight: "rgba(255,255,255,0.05)",
+  // Gradientes
+  gradTop: "#10283A",
+  gradMid: "#0A151E",
+  gradBottom: "#080B0E",
+
+  // Superficies translúcidas
+  glass: "rgba(14,42,70,0.24)",
+  glassHighlight: "rgba(255,255,255,0.055)",
   track: "rgba(255,255,255,0.10)",
 };
 
@@ -67,12 +70,12 @@ export const digitalType = {
   small: 18,
 };
 
-// Efectos Dark Automotive
+// Efectos Dark Automotive EvoRange
 export const effects = {
   digitalGlow: {
-    textShadowColor: "rgba(0, 240, 232, 0.18)",
+    textShadowColor: "rgba(67,175,86,0.28)",
     textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 5,
+    textShadowRadius: 6,
   },
   border: {
     borderWidth: 1,
@@ -80,7 +83,7 @@ export const effects = {
   },
 };
 
-// Neumorfismo DEPRECATED - Se mantiene estructura vacía para evitar errores de importación inmediatos
+// Neumorfismo DEPRECATED — compatibilidad
 export const neu = {
   out: {},
   outSm: {},
@@ -88,18 +91,17 @@ export const neu = {
   inSm: {},
 };
 
-// Vidrio de botones (glass simulado): tinte por rol + borde/glow. El rol solo
-// cambia el color; la estructura y el relieve son idénticos en todos.
+// Vidrio de botones: tintes según su función
 export const glass = {
   primary: {
-    tintFrom: "rgba(59,130,246,0.22)", // accent @ 22%
-    tintTo: "rgba(34,211,238,0.18)", // accent2 @ 18%
-    border: "rgba(34,211,238,0.45)",
+    tintFrom: "rgba(67,175,86,0.22)",
+    tintTo: "rgba(67,175,86,0.10)",
+    border: "rgba(67,175,86,0.48)",
   },
   danger: {
-    tintFrom: "rgba(239,91,91,0.24)", // crit @ 24%
-    tintTo: "rgba(239,91,91,0.14)",
-    border: "rgba(239,91,91,0.50)",
+    tintFrom: "rgba(229,57,53,0.24)",
+    tintTo: "rgba(229,57,53,0.14)",
+    border: "rgba(229,57,53,0.50)",
   },
   neutral: {
     tintFrom: "rgba(255,255,255,0.07)",
@@ -108,16 +110,15 @@ export const glass = {
   },
 };
 
-// Velo interior de los botones: capa oscura translúcida que asegura el
-// contraste del texto sobre el vidrio translúcido.
-export const veil = "rgba(11,18,28,0.32)";
+// Velo interior de los botones
+export const veil = "rgba(8,17,24,0.42)";
 
+// Estado de autonomía
 export const levelColor = (pct: number) =>
   pct >= 0.95 ? colors.crit : pct >= 0.7 ? colors.warn : colors.ok;
 
-// Velo cálido del fondo según el estado de autonomía: se aclara cuando la
-// autonomía baja (ámbar) y más si entra en zona crítica (rojo).
+// Velo cálido del fondo según el estado de autonomía
 export const levelGlow = {
-  warn: "rgba(245,185,66,0.20)",
-  crit: "rgba(239,91,91,0.26)",
+  warn: "rgba(244,185,66,0.16)",
+  crit: "rgba(229,57,53,0.22)",
 };
