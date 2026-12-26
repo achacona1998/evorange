@@ -22,7 +22,7 @@ module.exports = ({ config }) => {
 
       "@maplibre/maplibre-react-native",
 
-      "./plugins/with-immersive-navigation",
+      "./src/plugins/with-immersive-navigation",
 
       [
         "expo-build-properties",
