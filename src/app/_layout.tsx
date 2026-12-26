@@ -139,7 +139,12 @@ export default function Root() {
                   />
                   <Stack.Screen
                     name="maintenance"
-                    options={{ title: "Mantenimiento" }}
+                    options={{
+                      title: "Mantenimiento",
+                      contentStyle: { backgroundColor: "transparent" },
+                      animation: "slide_from_right",
+                      animationDuration: 280,
+                    }}
                   />
                   <Stack.Screen
                     name="permissions"
