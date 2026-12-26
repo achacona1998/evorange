@@ -1,15 +1,21 @@
 import * as React from "react";
-import { View, StyleSheet, Text, Pressable, type PressableStateCallbackType } from "react-native";
+import {
+  View,
+  StyleSheet,
+  Text,
+  Pressable,
+  type PressableStateCallbackType,
+} from "react-native";
 import MapView from "react-native-maps";
 import { colors, radius, space, type, effects } from "@/ui/theme";
 import { SymbolView } from "expo-symbols";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { TabHeader, TabNavbar } from "@/ui/TabNavigation";
 
 const mapStyle = [
   {
     elementType: "geometry",
-    stylers: [{ color: "#212121" }],
+    stylers: [{ color: "#0E2A46" }],
   },
   {
     elementType: "labels.icon",
@@ -17,21 +23,21 @@ const mapStyle = [
   },
   {
     elementType: "labels.text.fill",
-    stylers: [{ color: "#757575" }],
+    stylers: [{ color: "#A7B6C2" }],
   },
   {
     elementType: "labels.text.stroke",
-    stylers: [{ color: "#212121" }],
+    stylers: [{ color: "#0E2A46" }],
   },
   {
     featureType: "administrative",
     elementType: "geometry",
-    stylers: [{ color: "#757575" }],
+    stylers: [{ color: "#36516A" }],
   },
   {
     featureType: "administrative.country",
     elementType: "labels.text.fill",
-    stylers: [{ color: "#9e9e9e" }],
+    stylers: [{ color: "#B5C1CA" }],
   },
   {
     featureType: "administrative.land_parcel",
@@ -40,128 +46,161 @@ const mapStyle = [
   {
     featureType: "administrative.locality",
     elementType: "labels.text.fill",
-    stylers: [{ color: "#bdbdbd" }],
+    stylers: [{ color: "#D1DAE0" }],
   },
   {
     featureType: "poi",
     elementType: "labels.text.fill",
-    stylers: [{ color: "#757575" }],
+    stylers: [{ color: "#A0B1BE" }],
   },
   {
     featureType: "poi.park",
     elementType: "geometry",
-    stylers: [{ color: "#181818" }],
+    stylers: [{ color: "#153C37" }],
   },
   {
     featureType: "poi.park",
     elementType: "labels.text.fill",
-    stylers: [{ color: "#616161" }],
-  },
-  {
-    featureType: "poi.park",
-    elementType: "labels.text.stroke",
-    stylers: [{ color: "#1b1b1b" }],
+    stylers: [{ color: "#83A99A" }],
   },
   {
     featureType: "road",
     elementType: "geometry.fill",
-    stylers: [{ color: "#2c2c2c" }],
+    stylers: [{ color: "#24405B" }],
   },
   {
     featureType: "road",
     elementType: "labels.text.fill",
-    stylers: [{ color: "#8a8a8a" }],
+    stylers: [{ color: "#B0BEC8" }],
   },
   {
     featureType: "road.arterial",
     elementType: "geometry",
-    stylers: [{ color: "#373737" }],
+    stylers: [{ color: "#2B4B67" }],
   },
   {
     featureType: "road.highway",
     elementType: "geometry",
-    stylers: [{ color: "#3c3c3c" }],
+    stylers: [{ color: "#42617A" }],
   },
   {
     featureType: "road.highway.controlled_access",
     elementType: "geometry",
-    stylers: [{ color: "#4e4e4e" }],
+    stylers: [{ color: "#52718A" }],
   },
   {
     featureType: "road.local",
     elementType: "labels.text.fill",
-    stylers: [{ color: "#616161" }],
+    stylers: [{ color: "#91A4B3" }],
   },
   {
     featureType: "transit",
     elementType: "labels.text.fill",
-    stylers: [{ color: "#757575" }],
+    stylers: [{ color: "#A0B1BE" }],
   },
   {
     featureType: "water",
     elementType: "geometry",
-    stylers: [{ color: "#000000" }],
+    stylers: [{ color: "#071827" }],
   },
   {
     featureType: "water",
     elementType: "labels.text.fill",
-    stylers: [{ color: "#3d3d3d" }],
+    stylers: [{ color: "#668397" }],
   },
 ];
 
 export default function MapScreen() {
-  const insets = useSafeAreaInsets();
-
   return (
-    <View style={s.container}>
-      <MapView
-        style={StyleSheet.absoluteFill}
-        customMapStyle={mapStyle}
-        initialRegion={{
-          latitude: 23.1136,
-          longitude: -82.3666,
-          latitudeDelta: 0.0922,
-          longitudeDelta: 0.0421,
-        }}
-      />
-
-      {/* Widgets Digitales sobre el mapa */}
-      <View style={[s.topWidgets, { top: insets.top + space.md }]}>
-        <View style={s.speedWidget}>
-          <Text style={s.speedValue}>0.0</Text>
-          <Text style={s.speedUnit}>KM/H</Text>
-        </View>
+    <View style={s.screen}>
+      <View style={s.headerSection}>
+        <TabHeader title="MAPA" />
       </View>
 
-      <View style={[s.bottomWidgets, { bottom: 100 }]}>
-        <Pressable
-          onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}
-          style={({ pressed }: PressableStateCallbackType) => [
-            s.actionBtn,
-            { opacity: pressed ? 0.7 : 1 },
-          ]}>
-          <SymbolView
-            name={{ ios: "location.fill", android: "my_location" }}
-            tintColor={colors.accent}
-            size={24}
-          />
-        </Pressable>
+      <TabNavbar />
+
+      {/* Área del mapa */}
+      <View style={s.mapContainer}>
+        <MapView
+          style={StyleSheet.absoluteFill}
+          customMapStyle={mapStyle}
+          initialRegion={{
+            latitude: 23.1136,
+            longitude: -82.3666,
+            latitudeDelta: 0.0922,
+            longitudeDelta: 0.0421,
+          }}
+        />
+
+        {/* Velocidad */}
+        <View style={s.topWidgets}>
+          <View style={s.speedWidget}>
+            <Text style={s.speedCaption}>VELOCIDAD ACTUAL</Text>
+
+            <View style={s.speedValueRow}>
+              <Text style={s.speedValue}>0.0</Text>
+              <Text style={s.speedUnit}>KM/H</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Controles del mapa */}
+        <View style={s.bottomWidgets}>
+          <Pressable
+            onPress={() =>
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+            }
+            style={({ pressed }: PressableStateCallbackType) => [
+              s.actionBtn,
+              { opacity: pressed ? 0.7 : 1 },
+              pressed && s.actionBtnPressed,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Ubicación actual">
+            <SymbolView
+              name={{
+                ios: "location.fill",
+                android: "my_location",
+                web: "my_location",
+              }}
+              tintColor={colors.accent}
+              size={23}
+            />
+          </Pressable>
+        </View>
       </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  screen: {
+    flex: 1,
+    backgroundColor: "transparent",
+    paddingTop: space.md + space.sm,
+  },
+
+  headerSection: {
+    marginBottom: space.xl + space.md + 5,
+  },
+
+  mapContainer: {
+    flex: 1,
+    position: "relative",
+    overflow: "hidden",
+  },
+
   topWidgets: {
     position: "absolute",
+    top: space.md,
     left: space.md,
     right: space.md,
-    flexDirection: "row",
-    justifyContent: "center",
+    alignItems: "center",
   },
+
   speedWidget: {
-    backgroundColor: colors.surface,
+    minWidth: 150,
+    backgroundColor: "#10283C",
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: radius.md,
@@ -169,32 +208,60 @@ const s = StyleSheet.create({
     borderColor: colors.surfaceBorder,
     alignItems: "center",
   },
+
+  speedCaption: {
+    color: colors.muted,
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1.5,
+    marginBottom: 5,
+  },
+
+  speedValueRow: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: 7,
+  },
+
   speedValue: {
     color: colors.accent,
-    fontSize: 28,
+    fontSize: 29,
     fontWeight: "800",
     fontFamily: type.lcd,
     ...effects.digitalGlow,
   },
+
   speedUnit: {
     color: colors.muted,
     fontSize: 10,
-    fontWeight: "700",
-    marginTop: -4,
+    fontWeight: "800",
+    letterSpacing: 1,
   },
+
   bottomWidgets: {
     position: "absolute",
     right: space.md,
-    gap: space.md,
+    bottom: space.lg,
   },
+
   actionBtn: {
-    width: 50,
-    height: 50,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    width: 49,
+    height: 49,
+    borderRadius: radius.pill,
+    backgroundColor: "#10283C",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
     borderColor: colors.surfaceBorder,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 7,
+    elevation: 6,
+  },
+
+  actionBtnPressed: {
+    backgroundColor: "#1A3B50",
+    borderColor: colors.accent,
   },
 });

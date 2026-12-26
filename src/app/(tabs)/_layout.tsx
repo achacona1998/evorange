@@ -1,6 +1,5 @@
 import React from "react";
 import { Tabs } from "expo-router";
-import { colors } from "@/ui/theme";
 
 export default function TabsLayout() {
   return (

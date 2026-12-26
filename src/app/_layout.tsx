@@ -131,7 +131,12 @@ export default function Root() {
                   />
                   <Stack.Screen
                     name="calibrate"
-                    options={{ title: "Calibrar" }}
+                    options={{
+                      title: "Calibrar",
+                      contentStyle: { backgroundColor: "transparent" },
+                      animation: "slide_from_right",
+                      animationDuration: 280,
+                    }}
                   />
                   <Stack.Screen
                     name="bms"

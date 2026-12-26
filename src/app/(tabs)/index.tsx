@@ -7,9 +7,8 @@ import {
   Animated,
   Pressable,
   Easing,
-  useWindowDimensions,
 } from "react-native";
-import { router, usePathname } from "expo-router";
+import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { Btn, IconButton, s as globalStyles } from "@/ui/components";
 import {
@@ -43,6 +42,7 @@ import {
   stopTracking,
 } from "@/platform/tracking/service";
 import { scheduleIdleReminder } from "@/platform/notifications";
+import { TabHeader, TabNavbar } from "@/ui/TabNavigation";
 
 const ODO_DIGIT_HEIGHT = 34;
 
@@ -87,71 +87,6 @@ function OdometerDigit({ digit }: { digit: string }) {
           </View>
         ))}
       </Animated.View>
-    </View>
-  );
-}
-
-function DashboardNavbar() {
-  const pathname = usePathname();
-  const { width } = useWindowDimensions();
-
-  const items = [
-    { label: "TABLERO", route: "/" },
-    { label: "MAPA", route: "/map" },
-    { label: "STATS", route: "/stats" },
-    { label: "HISTORIAL", route: "/history" },
-  ];
-
-  const activeIndex =
-    pathname === "/" || pathname.endsWith("/index")
-      ? 0
-      : pathname.endsWith("/map")
-        ? 1
-        : pathname.endsWith("/stats")
-          ? 2
-          : pathname.endsWith("/history")
-            ? 3
-            : 0;
-
-  const [indicatorPosition] = useState(() => new Animated.Value(activeIndex));
-
-  useEffect(() => {
-    Animated.spring(indicatorPosition, {
-      toValue: activeIndex,
-      stiffness: 180,
-      damping: 22,
-      mass: 0.8,
-      useNativeDriver: true,
-    }).start();
-  }, [activeIndex, indicatorPosition]);
-
-  const translateX = indicatorPosition.interpolate({
-    inputRange: [0, 1, 2, 3],
-    outputRange: [0, width / 4, width / 2, (width * 3) / 4],
-  });
-
-  return (
-    <View style={h.navbar}>
-      {items.map((item, index) => {
-        const active = activeIndex === index;
-
-        return (
-          <Pressable
-            key={item.route}
-            style={h.navItem}
-            onPress={() => {
-              if (!active) router.navigate(item.route as any);
-            }}>
-            <Text style={[h.navLabel, active && h.navLabelActive]}>
-              {item.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-
-      <Animated.View
-        style={[h.navIndicator, { transform: [{ translateX }] }]}
-      />
     </View>
   );
 }
@@ -706,32 +641,11 @@ export default function Home() {
 
   return (
     <ScrollView
-      style={globalStyles.screen}
+      style={[globalStyles.screen, { paddingHorizontal: 0 }]}
       contentContainerStyle={h.screen}
       showsVerticalScrollIndicator={false}>
-      {/* Encabezado */}
-      <View style={h.header}>
-        <View>
-          <Text style={h.headerTitle}>RECORRIDO</Text>
-          <Text style={h.headerSubtitle}>EVORANGE · CONTROL DE AUTONOMÍA</Text>
-        </View>
-
-        <Pressable
-          onPress={() => router.push("/settings")}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel="Ajustes">
-          <SymbolView
-            name={{
-              ios: "gearshape",
-              android: "settings",
-              web: "settings",
-            }}
-            tintColor={colors.text}
-            size={23}
-          />
-        </Pressable>
-      </View>
+      {/* Encabezado común */}
+      <TabHeader title="RECORRIDO" />
 
       {/* Modo de medición */}
       <View style={h.modeRow}>
@@ -753,7 +667,7 @@ export default function Home() {
       </View>
 
       {/* Navegación principal */}
-      <DashboardNavbar />
+      <TabNavbar />
 
       {/* Indicador de autonomía y odómetro */}
       <Animated.View

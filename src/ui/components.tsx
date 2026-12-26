@@ -1,5 +1,15 @@
 import React, { useState } from "react";
-import { Animated, Easing, Pressable, Text, View, StyleSheet, TextInput, type TextInputProps, Switch } from "react-native";
+import {
+  Animated,
+  Easing,
+  Pressable,
+  Text,
+  View,
+  StyleSheet,
+  TextInput,
+  type TextInputProps,
+  Switch,
+} from "react-native";
 import { SymbolView, type AndroidSymbol, type SFSymbol } from "expo-symbols";
 import * as Haptics from "expo-haptics";
 import { colors, radius, space, type, effects } from "./theme";
@@ -32,7 +42,9 @@ export const Label = ({
 }: {
   children: React.ReactNode;
   dim?: boolean;
-}) => <Text style={[s.text, s.label, dim && { opacity: 0.5 }]}>{children}</Text>;
+}) => (
+  <Text style={[s.text, s.label, dim && { opacity: 0.5 }]}>{children}</Text>
+);
 
 /** Input plano Dark Automotive. */
 export const NeuInput = (props: TextInputProps) => (
@@ -63,7 +75,10 @@ export const SwitchRow = ({
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         onValueChange(v);
       }}
-      trackColor={{ false: colors.backgroundSecondary, true: colors.accent + "40" }}
+      trackColor={{
+        false: colors.backgroundSecondary,
+        true: colors.accent + "40",
+      }}
       thumbColor={value ? colors.accent : colors.muted}
     />
   </View>
@@ -169,8 +184,10 @@ export const StatTile = ({
       ) : null}
       <Text style={s.muted}>{label}</Text>
     </View>
-    <Text style={[size === "sm" ? s.bigSm : s.big, s.lcdText, effects.digitalGlow]}>
-      {value}{unit ? <Text style={s.unitText}> {unit}</Text> : null}
+    <Text
+      style={[size === "sm" ? s.bigSm : s.big, s.lcdText, effects.digitalGlow]}>
+      {value}
+      {unit ? <Text style={s.unitText}> {unit}</Text> : null}
     </Text>
   </View>
 );
@@ -240,10 +257,7 @@ export const IconButton = ({
     hitSlop={10}
     accessibilityRole="button"
     accessibilityLabel={label}
-    style={({ pressed }) => [
-      s.iconBtn,
-      pressed && s.pressed,
-    ]}>
+    style={({ pressed }) => [s.iconBtn, pressed && s.pressed]}>
     <SymbolView
       name={{ ios, android, web: android }}
       tintColor={color}
@@ -324,7 +338,11 @@ export const Collapsible = ({
 };
 
 export const s = StyleSheet.create({
-  screen: { flex: 1, padding: space.md, gap: space.sm },
+  screen: {
+    flex: 1,
+    padding: space.md,
+    gap: space.sm,
+  },
   // Botón plano Dark Automotive.
   btnWrap: {
     borderRadius: radius.md,
