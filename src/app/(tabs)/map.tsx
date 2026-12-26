@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   StyleSheet,
@@ -6,123 +6,151 @@ import {
   Pressable,
   type PressableStateCallbackType,
 } from "react-native";
-import MapView, { Circle } from "react-native-maps";
+
+import {
+  Map as MapLibreMap,
+  Camera,
+  GeoJSONSource,
+  Layer,
+} from "@maplibre/maplibre-react-native";
+
+import type { MapRef, CameraRef } from "@maplibre/maplibre-react-native";
+
 import { useRange } from "@/state/queries";
 import * as Location from "expo-location";
 import type { LocationSubscription, LocationObject } from "expo-location";
+
 import { colors, radius, space, type, effects } from "@/ui/theme";
 import { SymbolView } from "expo-symbols";
 import * as Haptics from "expo-haptics";
 import { TabHeader, TabNavbar } from "@/ui/TabNavigation";
 
 type GPSStatus = "searching" | "active" | "denied" | "error";
+type MapStyleMode = "dark" | "liberty";
 
-const mapStyle = [
-  { elementType: "geometry", stylers: [{ color: "#0E2A46" }] },
-  { elementType: "labels.icon", stylers: [{ visibility: "off" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#A7B6C2" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#0E2A46" }] },
-  {
-    featureType: "administrative",
-    elementType: "geometry",
-    stylers: [{ color: "#36516A" }],
-  },
-  {
-    featureType: "administrative.country",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#B5C1CA" }],
-  },
-  {
-    featureType: "administrative.land_parcel",
-    stylers: [{ visibility: "off" }],
-  },
-  {
-    featureType: "administrative.locality",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#D1DAE0" }],
-  },
-  {
-    featureType: "poi",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#A0B1BE" }],
-  },
-  {
-    featureType: "poi.park",
-    elementType: "geometry",
-    stylers: [{ color: "#153C37" }],
-  },
-  {
-    featureType: "poi.park",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#83A99A" }],
-  },
-  {
-    featureType: "road",
-    elementType: "geometry.fill",
-    stylers: [{ color: "#24405B" }],
-  },
-  {
-    featureType: "road",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#B0BEC8" }],
-  },
-  {
-    featureType: "road.arterial",
-    elementType: "geometry",
-    stylers: [{ color: "#2B4B67" }],
-  },
-  {
-    featureType: "road.highway",
-    elementType: "geometry",
-    stylers: [{ color: "#42617A" }],
-  },
-  {
-    featureType: "road.highway.controlled_access",
-    elementType: "geometry",
-    stylers: [{ color: "#52718A" }],
-  },
-  {
-    featureType: "road.local",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#91A4B3" }],
-  },
-  {
-    featureType: "transit",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#A0B1BE" }],
-  },
-  {
-    featureType: "water",
-    elementType: "geometry",
-    stylers: [{ color: "#071827" }],
-  },
-  {
-    featureType: "water",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#668397" }],
-  },
-];
+const MAP_STYLES: Record<MapStyleMode, string> = {
+  dark: "https://tiles.openfreemap.org/styles/dark",
+  liberty: "https://tiles.openfreemap.org/styles/liberty",
+};
+
+const INITIAL_CENTER: [number, number] = [0, 0];
+
+function createCircleCoordinates(
+  longitude: number,
+  latitude: number,
+  radiusMeters: number,
+  points = 64,
+): number[][] {
+  const coordinates: number[][] = [];
+  const earthRadius = 6371000;
+
+  const angularDistance = radiusMeters / earthRadius;
+  const lat1 = (latitude * Math.PI) / 180;
+  const lon1 = (longitude * Math.PI) / 180;
+
+  for (let i = 0; i <= points; i++) {
+    const bearing = (2 * Math.PI * i) / points;
+
+    const lat2 = Math.asin(
+      Math.sin(lat1) * Math.cos(angularDistance) +
+        Math.cos(lat1) * Math.sin(angularDistance) * Math.cos(bearing),
+    );
+
+    const lon2 =
+      lon1 +
+      Math.atan2(
+        Math.sin(bearing) * Math.sin(angularDistance) * Math.cos(lat1),
+        Math.cos(angularDistance) - Math.sin(lat1) * Math.sin(lat2),
+      );
+
+    coordinates.push([(lon2 * 180) / Math.PI, (lat2 * 180) / Math.PI]);
+  }
+
+  return coordinates;
+}
 
 export default function MapScreen() {
-  const mapRef = useRef<MapView>(null);
+  const mapRef = useRef<MapRef>(null);
+  const cameraRef = useRef<CameraRef>(null);
+
   const subscriptionRef = useRef<LocationSubscription | null>(null);
-  const hasCenteredRef = useRef(false);
+
   const [followUser, setFollowUser] = useState(true);
   const followUserRef = useRef(true);
+
   const headingUpRef = useRef(false);
   const lastHeadingRef = useRef<number | null>(null);
-  const [mapType, setMapType] = useState<"standard" | "satellite">("standard");
+
+  const [mapStyleMode, setMapStyleMode] = useState<MapStyleMode>("dark");
+
   const [headingUp, setHeadingUp] = useState(false);
 
   const [location, setLocation] = useState<LocationObject | null>(null);
+
   const [gpsStatus, setGpsStatus] = useState<GPSStatus>("searching");
+
   const [hasPermission, setHasPermission] = useState(false);
+
   const range = useRange();
 
   const rangeRadius =
     range?.usable != null && Number.isFinite(range.usable) && range.usable > 0
       ? range.usable * 1000
       : null;
+
+  const coordinates = location?.coords;
+
+  const rangeGeoJSON = useMemo(() => {
+    if (!coordinates || rangeRadius == null) {
+      return {
+        type: "FeatureCollection" as const,
+        features: [],
+      };
+    }
+
+    return {
+      type: "FeatureCollection" as const,
+      features: [
+        {
+          type: "Feature" as const,
+          properties: {},
+          geometry: {
+            type: "Polygon" as const,
+            coordinates: [
+              createCircleCoordinates(
+                coordinates.longitude,
+                coordinates.latitude,
+                rangeRadius,
+              ),
+            ],
+          },
+        },
+      ],
+    };
+  }, [coordinates?.latitude, coordinates?.longitude, rangeRadius]);
+
+  const userLocationGeoJSON = useMemo(() => {
+    if (!coordinates) {
+      return {
+        type: "FeatureCollection" as const,
+        features: [],
+      };
+    }
+
+    return {
+      type: "FeatureCollection" as const,
+      features: [
+        {
+          type: "Feature" as const,
+          properties: {},
+          geometry: {
+            type: "Point" as const,
+            coordinates: [coordinates.longitude, coordinates.latitude],
+          },
+        },
+      ],
+    };
+  }, [coordinates?.latitude, coordinates?.longitude]);
 
   useEffect(() => {
     let mounted = true;
@@ -149,15 +177,14 @@ export default function MapScreen() {
         setLocation(currentPosition);
         setGpsStatus("active");
 
-        const initialRegion = {
-          latitude: currentPosition.coords.latitude,
-          longitude: currentPosition.coords.longitude,
-          latitudeDelta: 0.008,
-          longitudeDelta: 0.008,
-        };
-
-        mapRef.current?.animateToRegion(initialRegion, 800);
-        hasCenteredRef.current = true;
+        cameraRef.current?.easeTo({
+          center: [
+            currentPosition.coords.longitude,
+            currentPosition.coords.latitude,
+          ],
+          zoom: 16,
+          duration: 800,
+        });
 
         const subscription = await Location.watchPositionAsync(
           {
@@ -172,32 +199,27 @@ export default function MapScreen() {
             setGpsStatus("active");
 
             if (followUserRef.current) {
-              const heading = headingUpRef.current
-                ? newLocation.coords.heading != null &&
-                  newLocation.coords.heading >= 0
-                  ? newLocation.coords.heading
-                  : (lastHeadingRef.current ?? 0)
-                : 0;
+              let heading = 0;
 
-              if (
-                headingUpRef.current &&
-                newLocation.coords.heading != null &&
-                newLocation.coords.heading >= 0
-              ) {
-                lastHeadingRef.current = heading;
+              if (headingUpRef.current) {
+                const currentHeading = newLocation.coords.heading;
+
+                if (currentHeading != null && currentHeading >= 0) {
+                  lastHeadingRef.current = currentHeading;
+                }
+
+                heading = lastHeadingRef.current ?? 0;
               }
 
-              mapRef.current?.animateCamera(
-                {
-                  center: {
-                    latitude: newLocation.coords.latitude,
-                    longitude: newLocation.coords.longitude,
-                  },
-                  heading,
-                  pitch: headingUpRef.current ? 35 : 0,
-                },
-                { duration: 500 },
-              );
+              cameraRef.current?.easeTo({
+                center: [
+                  newLocation.coords.longitude,
+                  newLocation.coords.latitude,
+                ],
+                bearing: heading,
+                pitch: headingUpRef.current ? 35 : 0,
+                duration: 500,
+              });
             }
           },
         );
@@ -225,7 +247,7 @@ export default function MapScreen() {
   }, []);
 
   const centerOnUser = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     if (!location) return;
 
@@ -237,34 +259,32 @@ export default function MapScreen() {
       location.coords.heading != null &&
       location.coords.heading >= 0
         ? location.coords.heading
-        : 0;
+        : headingUpRef.current
+          ? (lastHeadingRef.current ?? 0)
+          : 0;
 
-    mapRef.current?.animateCamera(
-      {
-        center: {
-          latitude: location.coords.latitude,
-          longitude: location.coords.longitude,
-        },
-        heading,
-        pitch: headingUpRef.current ? 35 : 0,
-        zoom: 16,
-      },
-      { duration: 500 },
-    );
+    cameraRef.current?.easeTo({
+      center: [location.coords.longitude, location.coords.latitude],
+      bearing: heading,
+      pitch: headingUpRef.current ? 35 : 0,
+      zoom: 16,
+      duration: 500,
+    });
   };
 
   const zoomMap = async (direction: 1 | -1) => {
     try {
-      const camera = await mapRef.current?.getCamera();
+      const currentZoom = await mapRef.current?.getZoom();
 
-      if (!camera) return;
+      if (currentZoom == null) return;
 
-      mapRef.current?.animateCamera(
-        { zoom: Math.max(3, Math.min(20, (camera.zoom ?? 15) + direction)) },
-        { duration: 250 },
-      );
+      const nextZoom = Math.max(3, Math.min(20, currentZoom + direction));
 
-      Haptics.selectionAsync();
+      cameraRef.current?.zoomTo(nextZoom, {
+        duration: 250,
+      });
+
+      void Haptics.selectionAsync();
     } catch (error) {
       console.warn("No se pudo ajustar el zoom:", error);
     }
@@ -278,36 +298,42 @@ export default function MapScreen() {
 
     lastHeadingRef.current = null;
 
-    if (!location) return;
+    if (location) {
+      const currentHeading = location.coords.heading;
 
-    const heading =
-      next && location.coords.heading != null && location.coords.heading >= 0
-        ? location.coords.heading
-        : 0;
+      const heading =
+        next && currentHeading != null && currentHeading >= 0
+          ? currentHeading
+          : 0;
 
-    lastHeadingRef.current = heading;
+      lastHeadingRef.current = heading;
 
-    mapRef.current?.animateCamera(
-      {
-        center: {
-          latitude: location.coords.latitude,
-          longitude: location.coords.longitude,
-        },
-        heading,
+      cameraRef.current?.easeTo({
+        center: [location.coords.longitude, location.coords.latitude],
+        bearing: heading,
         pitch: next ? 35 : 0,
-      },
-      { duration: 450 },
-    );
+        duration: 450,
+      });
+    }
 
-    Haptics.selectionAsync();
+    void Haptics.selectionAsync();
   };
 
-  const toggleMapType = () => {
-    setMapType((current) =>
-      current === "standard" ? "satellite" : "standard",
-    );
+  const toggleMapStyle = () => {
+    setMapStyleMode((current) => (current === "dark" ? "liberty" : "dark"));
 
-    Haptics.selectionAsync();
+    void Haptics.selectionAsync();
+  };
+
+  const handleRegionWillChange = (event: {
+    nativeEvent: {
+      userInteraction?: boolean;
+    };
+  }) => {
+    if (event.nativeEvent.userInteraction && followUserRef.current) {
+      followUserRef.current = false;
+      setFollowUser(false);
+    }
   };
 
   const speed =
@@ -331,52 +357,98 @@ export default function MapScreen() {
       <TabNavbar />
 
       <View style={s.mapContainer}>
-        <MapView
+        <MapLibreMap
           ref={mapRef}
-          mapType={mapType}
+          mapStyle={MAP_STYLES[mapStyleMode]}
           style={StyleSheet.absoluteFill}
-          customMapStyle={mapStyle}
-          showsUserLocation={hasPermission}
-          showsMyLocationButton={false}
-          onPanDrag={() => {
-            if (followUserRef.current) {
-              followUserRef.current = false;
-              setFollowUser(false);
-            }
-          }}
-          loadingEnabled>
-          {location && rangeRadius != null && (
-            <Circle
-              center={{
-                latitude: location.coords.latitude,
-                longitude: location.coords.longitude,
-              }}
-              radius={rangeRadius}
-              fillColor="rgba(67, 175, 86, 0.12)"
-              strokeColor="rgba(67, 175, 86, 0.75)"
-              strokeWidth={2}
-            />
+          androidView="texture"
+          attribution
+          logo={false}
+          compass={false}
+          scaleBar={false}
+          onRegionWillChange={handleRegionWillChange}
+          onDidFailLoadingMap={() => {
+            console.warn("No se pudo cargar el mapa de OpenFreeMap.");
+          }}>
+          <Camera
+            ref={cameraRef}
+            initialViewState={{
+              center: INITIAL_CENTER,
+              zoom: 2,
+              bearing: 0,
+              pitch: 0,
+            }}
+          />
+
+          {/* Radio de autonomía */}
+          {rangeRadius != null && location && (
+            <GeoJSONSource id="range-source" data={rangeGeoJSON}>
+              <Layer
+                id="range-fill"
+                type="fill"
+                paint={{
+                  "fill-color": "#43AF56",
+                  "fill-opacity": 0.12,
+                }}
+              />
+
+              <Layer
+                id="range-outline"
+                type="line"
+                paint={{
+                  "line-color": "#43AF56",
+                  "line-opacity": 0.75,
+                  "line-width": 2,
+                }}
+              />
+            </GeoJSONSource>
           )}
-        </MapView>
+
+          {/* Ubicación GPS del usuario */}
+          {hasPermission && location && (
+            <GeoJSONSource id="user-location-source" data={userLocationGeoJSON}>
+              <Layer
+                id="user-location-halo"
+                type="circle"
+                paint={{
+                  "circle-radius": 12,
+                  "circle-color": "#43AF56",
+                  "circle-opacity": 0.2,
+                }}
+              />
+
+              <Layer
+                id="user-location-dot"
+                type="circle"
+                paint={{
+                  "circle-radius": 6,
+                  "circle-color": "#43AF56",
+                  "circle-stroke-color": "#FFFFFF",
+                  "circle-stroke-width": 2,
+                }}
+              />
+            </GeoJSONSource>
+          )}
+        </MapLibreMap>
 
         {/* Controles de zoom */}
         <View style={s.zoomControls}>
-          <Pressable style={s.controlButton} onPress={() => zoomMap(1)}>
+          <Pressable style={s.controlButton} onPress={() => void zoomMap(1)}>
             <Text style={s.controlSymbol}>+</Text>
           </Pressable>
 
           <View style={s.controlDivider} />
 
-          <Pressable style={s.controlButton} onPress={() => zoomMap(-1)}>
+          <Pressable style={s.controlButton} onPress={() => void zoomMap(-1)}>
             <Text style={s.controlSymbol}>−</Text>
           </Pressable>
         </View>
 
-        {/* Controles de navegación */}
+        {/* Estilo del mapa y orientación */}
         <View style={s.navigationControls}>
-          <Pressable style={s.controlButton} onPress={toggleMapType}>
+          <Pressable style={s.controlButton} onPress={toggleMapStyle}>
             <Text style={s.controlLabel}>
-              {mapType === "standard" ? "SAT" : "MAP"}
+              {mapStyleMode === "dark" ? "MAP" : "DARK"}
             </Text>
           </Pressable>
 
@@ -415,6 +487,7 @@ export default function MapScreen() {
                 ? range.usable.toFixed(1)
                 : "--.-"}
             </Text>
+
             <Text style={s.rangeUnit}>KM</Text>
           </View>
 
@@ -425,6 +498,7 @@ export default function MapScreen() {
                 rangeRadius == null && s.rangeStatusDotInactive,
               ]}
             />
+
             <Text style={s.rangeStatus}>
               {rangeRadius != null ? "RADIO ESTIMADO" : "SIN DATOS DISPONIBLES"}
             </Text>
@@ -450,7 +524,9 @@ export default function MapScreen() {
               }}
               tintColor={followUser ? colors.accent : colors.muted}
               size={23}
-              accessibilityState={{ selected: followUser }}
+              accessibilityState={{
+                selected: followUser,
+              }}
             />
           </Pressable>
         </View>
@@ -607,6 +683,7 @@ const s = StyleSheet.create({
     height: 1,
     backgroundColor: colors.surfaceBorder,
   },
+
   rangeWidget: {
     position: "absolute",
     top: 105,
